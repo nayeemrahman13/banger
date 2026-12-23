@@ -8,9 +8,11 @@
     "enabled": true,
     "traces": { "enabled": true }
   },
-  // Required for durable Spotify installs. Create once with:
-  //   npx wrangler kv namespace create BANGER_KV
-  //   npx wrangler kv namespace create BANGER_KV --preview
-  // then paste the returned ids here.
-  "kv_namespaces": []
+  "kv_namespaces": [
+    {
+      "binding": "BANGER_KV",
+      "id": "063c27f9d6984d3593b8759b806ae55e",
+      "preview_id": "e869f8c39de3448ba3de087016365ce6"
+    }
+  ]
 }
