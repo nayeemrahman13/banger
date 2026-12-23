@@ -357,11 +357,6 @@ async function handleAdd(request, env) {
       await addTracksToPlaylist(accessToken, user.playlistId, uris);
       for (const result of results) if (result.status === 'queued') result.status = 'added';
     }
-    if (user.refreshTokenEncrypted) {
-      const installHash = `user:${await sha256Hex(installToken)}`;
-      await kv(env).put(installHash, JSON.stringify(user));
-    }
-
     const added = results.filter((item) => item.status === 'added').length;
     const duplicates = results.filter((item) => item.status === 'duplicate').length;
     const notFound = results.filter((item) => item.status === 'not_found').length;

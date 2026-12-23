@@ -168,3 +168,51 @@ test('Spotify duplicate detection reads the current item schema', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test('Spotify add performs only one user write after token rotation', async () => {
+  const backing = new Map();
+  const writes = new Map();
+  const kv = {
+    async get(key, type) {
+      const value = backing.get(key);
+      if (value == null) return null;
+      return type === 'json' ? JSON.parse(value) : value;
+    },
+    async put(key, value) {
+      const now = Date.now();
+      if (writes.has(key) && now - writes.get(key) < 1000) throw new Error('KV write rate limit exceeded');
+      writes.set(key, now);
+      backing.set(key, String(value));
+    },
+    async delete(key) {
+      backing.delete(key);
+    },
+  };
+  const installToken = 'test-install-token-rate-limit';
+  backing.set(`user:${await sha256Hex(installToken)}`, JSON.stringify({
+    service: 'spotify',
+    clientId: 'client-123',
+    playlistId: 'playlist-1',
+    playlistName: 'Banger',
+    refreshTokenEncrypted: await encryptString('refresh-1', 'production-secret'),
+  }));
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    const value = String(url);
+    if (value === 'https://accounts.spotify.com/api/token') return Response.json({ access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600 });
+    if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') return Response.json({ items: [], next: null });
+    if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });
+    return new Response('unexpected fetch', { status: 500 });
+  };
+  try {
+    const response = await worker.fetch(request('/api/add', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${installToken}` },
+      body: JSON.stringify({ songs: [{ spotifyId: 'new-song', title: 'New Song', artist: 'Artist' }] }),
+    }), { BANGER_KV: kv, TOKEN_SECRET: 'production-secret' });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).added, 1);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
