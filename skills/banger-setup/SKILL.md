@@ -33,9 +33,10 @@ If configuration already exists, do not rerun onboarding. Load the saved playlis
 
 Ask only for missing decisions, preferably one at a time:
 
-1. Confirm the destination is Spotify and the default playlist name is **Banger**. Offer an existing playlist only if the person asks; otherwise create or reuse a playlist named exactly `Banger` through the assistant's Spotify connection. Make it private when the integration exposes visibility control; otherwise tell the person what visibility it created and let them decide whether to continue.
-2. Verify that the Spotify connection can search tracks, read the target playlist, create the playlist if needed, and add tracks. The target must be writable by this account, not merely followed. If the integration cannot do one of these, say which capability is missing instead of pretending setup succeeded.
-3. Ask which capture path the person wants:
+1. Confirm you are running in the listener's own assistant and Spotify account. If someone else is asking on the listener's behalf, give the listener the copy-paste prompt instead; do not use the requester's Spotify connection for the listener's playlist.
+2. Confirm the destination is Spotify and the default playlist name is **Banger**. Offer an existing playlist only if the person asks; otherwise create or reuse a playlist named exactly `Banger` through the assistant's Spotify connection. Make it private when the integration exposes visibility control; otherwise tell the person what visibility it created and let them decide whether to continue.
+3. Verify that the Spotify connection can search tracks, read the target playlist, create the playlist if needed, and add tracks. The target must be writable by this account, not merely followed. If the integration cannot do one of these, say which capability is missing instead of pretending setup succeeded.
+4. Ask which capture path the person wants:
    - **Manual:** they paste or share screenshots, copied texts, Spotify links, and Apple Music links into this assistant. This is the lowest-friction baseline and works on both platforms.
    - **Automatic:** use the platform-specific path in the relevant reference. Muse uses an opt-in recurring Messages scan on macOS. Grok Bot uses a webhook-triggered routine plus a small iOS message automation that POSTs only matching message text.
 4. For automatic capture, ask which senders or conversations are approved. Never scan or capture every message by default.
