@@ -7,15 +7,16 @@ export function renderSetupPage(origin) {
   <meta name="theme-color" content="#fff7ef">
   <title>Banger — texts to playlists</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ef445d'/%3E%3Ccircle cx='25' cy='32' r='7' fill='white'/%3E%3Ccircle cx='39' cy='32' r='7' fill='%23ff8a4d'/%3E%3C/svg%3E">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     :root{color-scheme:light;--bg:#fff7ef;--ink:#17141f;--muted:#686073;--card:#fffdfa;--line:#eadfd8;--hot:#ef445d;--hot2:#ff8a4d;--good:#087f46;--warn:#9a5b00;--soft:#fff0ea}
     *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff7ef 0%,#fff 48%,#fff7ef 100%);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Segoe UI,sans-serif}main{max-width:680px;margin:0 auto;padding:34px 18px 76px}
     .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--hot);font-weight:850;letter-spacing:.08em;text-transform:uppercase;font-size:13px}.eyebrow:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--hot),var(--hot2))}h1{font-size:clamp(44px,10vw,72px);line-height:.94;margin:14px 0 12px;letter-spacing:-.055em}.lede{font-size:20px;line-height:1.4;color:var(--muted);margin:0 0 26px;max-width:590px}.lede b{color:var(--ink)}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;margin:16px 0;box-shadow:0 16px 44px #9c6a4b14}.kicker{color:var(--hot);font-size:12px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;margin:0 0 8px}.panel h2{font-size:28px;line-height:1.08;margin:0 0 10px;letter-spacing:-.03em}.panel p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:13px}.ok{color:var(--good)}.warn{color:var(--warn)}
-    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.service{border:2px solid var(--line);border-radius:20px;padding:17px;background:white;cursor:pointer;text-align:left;min-height:108px}.service b{display:block;font-size:19px;margin-bottom:4px}.service span{display:block;color:var(--muted);font-size:14px;line-height:1.35}.service.active{border-color:var(--hot);background:var(--soft);box-shadow:0 8px 24px #ef445d16}
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.service{border:2px solid var(--line);border-radius:20px;padding:17px;background:white;color:var(--ink);cursor:pointer;text-align:left;min-height:108px;box-shadow:none;font-weight:400}.service b{display:block;font-size:19px;margin-bottom:4px}.service span{display:block;color:var(--muted);font-size:14px;line-height:1.35}.service.active{border-color:var(--hot);background:var(--soft);box-shadow:0 8px 24px #ef445d16}
     button,.button{width:100%;border:0;border-radius:17px;background:linear-gradient(135deg,var(--hot),var(--hot2));color:white;font-weight:850;padding:16px 18px;font:inherit;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;box-shadow:0 10px 24px #ef445d26}button.secondary,.button.secondary{background:white;color:var(--ink);border:1px solid var(--line);box-shadow:none}button.text-button{width:auto;background:none;border:0;color:var(--hot);box-shadow:none;padding:8px 0 0;margin:8px 0 0;font-weight:750}button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
-    ol{padding-left:23px;margin:12px 0}.steps li{margin:11px 0;padding-left:2px}.steps li::marker{font-weight:850;color:var(--hot)}.hidden{display:none!important}.notice{border-left:4px solid var(--hot2);background:#fff7ed;border-radius:13px;padding:12px 13px;margin-top:14px}.success{border-left-color:var(--good);background:#eefbf4}.input{width:100%;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;margin-top:10px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17141f;color:white;padding:12px 16px;border-radius:14px;box-shadow:0 10px 40px #0003;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:5}.toast.show{opacity:1}.footer{margin-top:24px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0;padding:8px 12px}
+    ol{padding-left:23px;margin:12px 0}.steps li{margin:11px 0;padding-left:2px}.steps li::marker{font-weight:850;color:var(--hot)}.hidden{display:none!important}#installPanel.unavailable ol{display:none}.notice{border-left:4px solid var(--hot2);background:#fff7ed;border-radius:13px;padding:12px 13px;margin-top:14px}.success{border-left-color:var(--good);background:#eefbf4}.input{width:100%;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;margin-top:10px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17141f;color:white;padding:12px 16px;border-radius:14px;box-shadow:0 10px 40px #0003;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:5}.toast.show{opacity:1}.footer{margin-top:24px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0;padding:8px 12px}
     @media(max-width:560px){main{padding-top:24px}.panel{padding:19px;border-radius:23px}.service-grid{grid-template-columns:1fr}h1{font-size:48px}.lede{font-size:18px}}
   </style>
 </head>
@@ -38,7 +39,7 @@ export function renderSetupPage(origin) {
     <p class="kicker">Step 2 of 4</p>
     <div id="spotifyConnect">
       <h2>Connect Spotify</h2>
-      <p class="muted">Spotify opens next, then brings you straight back here. Banger creates or finds a playlist named <b>Banger</b>.</p>
+      <p class="muted">Spotify sign-in opens from the button below, then brings you straight back here. Banger creates or finds a playlist named <b>Banger</b>.</p>
       <button id="connectSpotifyBtn" type="button">Connect Spotify</button>
       <div id="spotifyUnavailable" class="notice small hidden"><b>Spotify setup is not ready yet.</b> Check back soon; no account details are needed from you.</div>
       <div id="connectStatus" class="notice small hidden"></div>
@@ -133,9 +134,12 @@ function render(){
   else if(state.service)showOnly('connectPanel');
   else showOnly('choosePanel');
   const ready=state.service&&serverConfig.signedShortcuts&&serverConfig.signedShortcuts[state.service];
+  $('installPanel').classList.toggle('unavailable',!ready);
   $('installUnavailable').classList.toggle('hidden',!!ready);
+  $('installBtn').classList.toggle('hidden',!ready);
   $('installBtn').disabled=!ready;
   $('installBtn').textContent=state.service==='spotify'?'Copy key & add Banger':'Add Banger to iPhone';
+  $('startOverBtn').classList.toggle('hidden',!state.service);
   $('installedBtn').classList.toggle('hidden',!state.installStarted);
 }
 function choose(service){
