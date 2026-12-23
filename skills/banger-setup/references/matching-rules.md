@@ -12,7 +12,7 @@ Accept:
 - copied text containing a clear song title and artist;
 - screenshots or image cards containing a clear song title and artist.
 
-Validate hosts before resolving links: use only `open.spotify.com`, `spotify.com`, `spotify.link`, `music.apple.com`, `itunes.apple.com`, or legitimate subdomains of those Apple hosts. Do not follow lookalike domains, arbitrary shorteners, or tracking links merely because their text mentions Spotify or Apple Music.
+Validate link forms before resolving them: accept `spotify:track:` URIs directly; for HTTP(S) links use only `open.spotify.com`, `spotify.com`, `spotify.link`, `music.apple.com`, `itunes.apple.com`, or legitimate subdomains of those Apple hosts. Do not follow lookalike domains, arbitrary shorteners, or tracking links merely because their text mentions Spotify or Apple Music.
 
 Ignore album, artist, playlist, podcast, and generic music-homepage links unless the person explicitly asks to import more than one song. Do not turn ordinary conversation into songs merely because it contains capitalized words.
 
