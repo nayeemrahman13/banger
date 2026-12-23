@@ -111,6 +111,12 @@ function catalogFetch() {
   };
 }
 
+test('exact non-Latin catalog matches are accepted', async () => {
+  const html = appleSearchHtml([{ trackName: '夜に駆ける', artistName: 'YOASOBI', trackId: 10 }]);
+  const result = await extractSongs('夜に駆ける - YOASOBI', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['夜に駆ける', 'YOASOBI']]);
+});
+
 test('catalog parsing accepts localized labels and Songs-section subtitle links', async () => {
   const localized = appleSearchHtml([{ trackName: 'Espresso', artistName: 'Sabrina Carpenter', trackId: 8 }]).replace('Song', 'Chanson');
   const linked = appleSearchHtml([{ trackName: 'Espresso', artistName: 'ignored', subtitleLinks: [{ title: 'Sabrina Carpenter' }], itemKind: null, trackId: 9 }]);
