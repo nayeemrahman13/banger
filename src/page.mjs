@@ -149,7 +149,7 @@ function choose(service){
 }
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
-$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();};
+$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}
 $('connectSpotifyBtn').onclick=async()=>{
   try{
