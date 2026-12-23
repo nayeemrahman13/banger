@@ -314,11 +314,11 @@ function artistSimilarity(wanted, got) {
 
 function featuredCreditText(value) {
   const match = String(value || '').match(/[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/i);
-  return match ? match[1].replace(/\bfeat(?:uring)?\b\.?/ig, ' ').trim() : '';
+  return match ? match[1].replace(/^.*?\bfeat(?:uring)?\b\.?/i, ' ').trim() : '';
 }
 
 function splitArtistCredit(value) {
-  return String(value || '').split(/\s*(?:,|&|·|\bfeat\.?|\bfeaturing\b|\bwith\b|\band\b)\s*/i).map((part) => part.trim()).filter(Boolean);
+  return String(value || '').split(/\s*(?:,|[&＆+]|·|\bfeat\.?|\bfeaturing\b|\bwith\b|\band\b)\s*/i).map((part) => part.trim()).filter(Boolean);
 }
 
 function artistIncludesFeaturedCredit(title, artist) {
@@ -329,7 +329,10 @@ function artistIncludesFeaturedCredit(title, artist) {
 }
 
 function stripFeaturedCredit(value) {
-  return String(value || '').replace(/\s*[\[(][^\])]*\bfeat(?:uring)?\b[^\])]*[\])]/gi, ' ').replace(/\s+/g, ' ').trim();
+  return String(value || '').replace(/\s*[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/gi, (whole, inner) => {
+    const remainder = inner.replace(/\bfeat(?:uring)?\b\.?\s+.*$/i, '').trim();
+    return remainder ? ` ${remainder} ` : ' ';
+  }).replace(/\s+/g, ' ').trim();
 }
 
 function catalogMatchScore(candidate, result) {
