@@ -13,25 +13,33 @@ function newBangerShortcut(name) {
   });
 }
 
-function addInputCapture(s) {
-  const input = shortcutInput();
-  const messageBody = property(input, 'body');
-  const messageBranch = s.if(messageBody, 'has_any_value');
-
+function addAutomaticMessageCapture(s, messageValue) {
   const musicLinks = s.action(actions.text_match, {
-    text: text(messageBody),
+    text: text(messageValue),
     WFMatchTextPattern: '((music\\.apple\\.com|itunes\\.apple\\.com|open\\.spotify\\.com|spotify\\.com|spotify\\.link)/\\S*|spotify:track:)',
     WFMatchTextCaseSensitive: false,
     ShowWhenRun: false,
   });
   const linkBranch = s.if(ref(musicLinks), 'has_any_value');
-  const messageText = s.action(actions.gettext, { WFTextActionText: text(messageBody) });
+  const messageText = s.action(actions.gettext, { WFTextActionText: text(messageValue) });
   s.action(actions.setvariable, { WFInput: ref(messageText), WFVariableName: 'Banger Text' });
   s.otherwise(linkBranch);
   s.action(actions.exit, {});
   s.endIf(linkBranch);
+}
 
-  s.otherwise(messageBranch);
+function addInputCapture(s) {
+  const input = shortcutInput();
+  const messageBody = property(input, 'body');
+  const bodyBranch = s.if(messageBody, 'has_any_value');
+  addAutomaticMessageCapture(s, messageBody);
+
+  s.otherwise(bodyBranch);
+  const messageContent = property(input, 'content');
+  const contentBranch = s.if(messageContent, 'has_any_value');
+  addAutomaticMessageCapture(s, messageContent);
+
+  s.otherwise(contentBranch);
   const images = s.action(actions.detect_images, { WFInput: input });
   const imageBranch = s.if(ref(images), 'has_any_value');
   const ocr = s.action(actions.extracttextfromimage, { imageFile: ref(images), contentType: 'allText' });
@@ -45,7 +53,8 @@ function addInputCapture(s) {
   const plainText = s.action(actions.gettext, { WFTextActionText: text(ref(sharedText)) });
   s.action(actions.setvariable, { WFInput: ref(plainText), WFVariableName: 'Banger Text' });
   s.endIf(imageBranch);
-  s.endIf(messageBranch);
+  s.endIf(contentBranch);
+  s.endIf(bodyBranch);
 
   return { input, combined: variable('Banger Text') };
 }
