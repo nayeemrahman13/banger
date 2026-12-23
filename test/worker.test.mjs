@@ -51,6 +51,14 @@ test('setup start explains missing Spotify client id', async () => {
   assert.equal((await response.json()).error, 'spotify_client_id_required');
 });
 
+test('Spotify OAuth errors are escaped before rendering', async () => {
+  const response = await worker.fetch(request('/auth/spotify/callback?error=%3Cscript%3Ealert(1)%3C%2Fscript%3E'), {});
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.ok(!body.includes('<script>alert'));
+  assert.ok(body.includes('&lt;script&gt;alert'));
+});
+
 test('setup start and OAuth start create a Spotify authorize redirect', async () => {
   const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
   assert.equal(start.status, 200);

@@ -126,7 +126,7 @@ function setupPageUrl(origin, setupId) {
 }
 
 function renderOAuthResult(title, message, ok = false) {
-  return html(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:-apple-system,system-ui;background:#10131a;color:white;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:28px"><h1>${title}</h1><p style="color:${ok ? '#4ade80' : '#ffc65c'}">${message}</p><p><a style="color:#ff6b75" href="/">Back to Banger</a></p></main>`);
+  return html(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xmlEscape(title)}</title><body style="font-family:-apple-system,system-ui;background:#10131a;color:white;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:28px"><h1>${xmlEscape(title)}</h1><p style="color:${ok ? '#4ade80' : '#ffc65c'}">${xmlEscape(message)}</p><p><a style="color:#ff6b75" href="/">Back to Banger</a></p></main>`);
 }
 
 async function handleSetupStart(request, env, origin) {
@@ -224,7 +224,7 @@ async function handleSpotifyCallback(url, env, origin) {
     delete setup.pkceVerifier;
     delete setup.oauthState;
     await saveSetup(env, setup);
-    return renderOAuthResult('Spotify setup failed', xmlEscape(err.message || 'spotify_setup_failed'));
+    return renderOAuthResult('Spotify setup failed', err.message || 'spotify_setup_failed');
   }
 }
 
