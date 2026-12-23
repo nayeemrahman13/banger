@@ -110,6 +110,13 @@ https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl</textarea>
 const origin = window.location.origin;
 let service = 'spotify';
 let installToken = localStorage.getItem('banger:spotify:installToken') || null;
+const fragment = new URLSearchParams(window.location.hash.slice(1));
+const callbackInstallToken = fragment.get('install');
+if (callbackInstallToken) {
+  installToken = callbackInstallToken;
+  localStorage.setItem('banger:spotify:installToken', installToken);
+  history.replaceState(null, '', window.location.pathname + window.location.search);
+}
 const $ = (id) => document.getElementById(id);
 $('redirectUri').textContent = origin + '/auth/spotify/callback';
 function toast(message) { const t=$('toast'); t.textContent=message; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
@@ -180,11 +187,13 @@ async function pollSetup(id) {
   for (let i=0;i<30;i++) {
     const data = await fetch('/api/setup/status?id='+encodeURIComponent(id)).then(r=>r.json()).catch(()=>null);
     if (data && data.status === 'connected') {
-      installToken = data.installToken || '';
-      if (installToken) localStorage.setItem('banger:spotify:installToken', installToken);
       $('downloadBtn').disabled = !installToken;
       $('setupStatus').classList.remove('hidden');
-      $('setupStatus').innerHTML='<span class="ok">Spotify connected.</span> Playlist: <b>'+escapeHtml(data.playlistName||'Banger')+'</b>. Download the shortcut now.';
+      if (installToken) {
+        $('setupStatus').innerHTML='<span class="ok">Spotify connected.</span> Playlist: <b>'+escapeHtml(data.playlistName||'Banger')+'</b>. Download the shortcut now.';
+      } else {
+        $('setupStatus').innerHTML='<span class="warn">Spotify connected, but this browser does not have the one-time install token.</span> Reconnect here to download the shortcut.';
+      }
       return;
     }
     await new Promise(resolve=>setTimeout(resolve,1000));

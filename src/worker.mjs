@@ -96,6 +96,10 @@ function setupKey(id) {
   return `setup:${id}`;
 }
 
+function setupResultKey(id) {
+  return `setup-result:${id}`;
+}
+
 async function saveSetup(env, setup) {
   await kv(env).put(setupKey(setup.id), JSON.stringify(setup), { expirationTtl: 15 * 60 });
 }
@@ -103,6 +107,15 @@ async function saveSetup(env, setup) {
 async function loadSetup(env, id) {
   if (!id || !/^[-A-Za-z0-9_]{10,100}$/.test(id)) return null;
   return kv(env).get(setupKey(id), 'json');
+}
+
+async function saveSetupResult(env, id, result) {
+  await kv(env).put(setupResultKey(id), JSON.stringify(result), { expirationTtl: 15 * 60 });
+}
+
+async function loadSetupResult(env, id) {
+  if (!id || !/^[-A-Za-z0-9_]{10,100}$/.test(id)) return null;
+  return kv(env).get(setupResultKey(id), 'json');
 }
 
 async function putUser(env, installToken, record) {
@@ -124,8 +137,9 @@ async function decryptRefreshToken(env, user) {
   }
 }
 
-function setupPageUrl(origin, setupId) {
-  return `${origin}/?setup=${encodeURIComponent(setupId)}`;
+function setupPageUrl(origin, setupId, installToken = '') {
+  const fragment = installToken ? `#install=${encodeURIComponent(installToken)}` : '';
+  return `${origin}/?setup=${encodeURIComponent(setupId)}${fragment}`;
 }
 
 function renderOAuthResult(title, message, ok = false) {
@@ -156,18 +170,20 @@ async function handleSetupStart(request, env, origin) {
 
 async function handleSpotifyStart(url, env, origin) {
   const setup = await loadSetup(env, url.searchParams.get('setup'));
-  if (!setup || setup.status === 'expired') return renderOAuthResult('Setup expired', 'Start setup again from Banger.');
-  setup.pkceVerifier = randomToken(48);
-  setup.oauthState = randomToken(24);
-  setup.status = 'authorizing';
-  await saveSetup(env, setup);
-  await kv(env).put(`spotify-state:${setup.oauthState}`, setup.id, { expirationTtl: 15 * 60 });
+  if (!setup) return renderOAuthResult('Setup expired', 'Start setup again from Banger.');
+  const pkceVerifier = randomToken(48);
+  const oauthState = randomToken(24);
+  await kv(env).put(`spotify-state:${oauthState}`, JSON.stringify({
+    setupId: setup.id,
+    pkceVerifier,
+    createdAt: new Date().toISOString(),
+  }), { expirationTtl: 15 * 60 });
   const redirectUri = `${origin}/auth/spotify/callback`;
   const authUrl = spotifyAuthorizeUrl({
     clientId: setup.clientId,
     redirectUri,
-    state: setup.oauthState,
-    codeChallenge: await pkceChallenge(setup.pkceVerifier),
+    state: oauthState,
+    codeChallenge: await pkceChallenge(pkceVerifier),
   });
   return Response.redirect(authUrl, 302);
 }
@@ -179,26 +195,23 @@ async function handleSpotifyCallback(url, env, origin) {
   if (oauthError) return renderOAuthResult('Spotify sign-in cancelled', oauthError);
   if (!code || !state) return renderOAuthResult('Spotify sign-in failed', 'Missing authorization code or state.');
 
-  // The setup id is not sent directly to Spotify; state is single-use enough for this prototype,
-  // so scan is impossible in KV. Store state -> setup id when starting.
-  const setupId = await kv(env).get(`spotify-state:${state}`);
-  const setup = setupId ? await loadSetup(env, setupId) : null;
-  if (!setup || setup.oauthState !== state || !setup.pkceVerifier) {
+  const oauth = await kv(env).get(`spotify-state:${state}`, 'json');
+  const setup = oauth?.setupId ? await loadSetup(env, oauth.setupId) : null;
+  if (!setup || !oauth?.pkceVerifier) {
     return renderOAuthResult('Spotify sign-in failed', 'The OAuth state did not match a pending setup. Try again.');
   }
+  await kv(env).delete(`spotify-state:${state}`);
   try {
     const redirectUri = `${origin}/auth/spotify/callback`;
     const tokens = await exchangeSpotifyCode({
       clientId: setup.clientId,
       redirectUri,
       code,
-      codeVerifier: setup.pkceVerifier,
+      codeVerifier: oauth.pkceVerifier,
     });
     if (!tokens.refresh_token) throw new Error('Spotify did not return a refresh token. Revoke Banger in Spotify apps and try again.');
     const profile = await getSpotifyProfile(tokens.access_token);
-    const ensured = setup.playlistId
-      ? { playlist: { id: setup.playlistId, name: setup.playlistName }, created: false }
-      : await ensurePlaylist(tokens.access_token, setup.playlistName);
+    const ensured = await ensurePlaylist(tokens.access_token, setup.playlistName);
     const installToken = randomToken(36);
     const user = {
       version: 1,
@@ -212,36 +225,34 @@ async function handleSpotifyCallback(url, env, origin) {
       createdAt: new Date().toISOString(),
     };
     await putUser(env, installToken, user);
-    setup.status = 'connected';
-    setup.installToken = installToken;
-    setup.playlistId = user.playlistId;
-    setup.playlistName = user.playlistName;
-    delete setup.pkceVerifier;
-    delete setup.oauthState;
-    await saveSetup(env, setup);
-    await kv(env).delete(`spotify-state:${state}`);
-    return Response.redirect(setupPageUrl(origin, setup.id), 302);
+    await saveSetupResult(env, setup.id, {
+      status: 'connected',
+      playlistId: user.playlistId,
+      playlistName: user.playlistName,
+      createdAt: new Date().toISOString(),
+    });
+    return Response.redirect(setupPageUrl(origin, setup.id, installToken), 302);
   } catch (err) {
-    setup.status = 'error';
-    setup.errorMessage = err.message || 'spotify_setup_failed';
-    delete setup.pkceVerifier;
-    delete setup.oauthState;
-    await saveSetup(env, setup);
+    await saveSetupResult(env, setup.id, {
+      status: 'error',
+      errorMessage: err.message || 'spotify_setup_failed',
+      createdAt: new Date().toISOString(),
+    });
     return renderOAuthResult('Spotify setup failed', err.message || 'spotify_setup_failed');
   }
 }
 
 async function handleSetupStatus(url, env) {
-  const setup = await loadSetup(env, url.searchParams.get('id'));
+  const id = url.searchParams.get('id');
+  const setup = await loadSetup(env, id);
   if (!setup) return error('setup_not_found', 404);
-  const response = {
-    status: setup.status,
-    playlistName: setup.playlistName,
-    playlistId: setup.playlistId,
-    error: setup.errorMessage,
-  };
-  if (setup.status === 'connected') response.installToken = setup.installToken;
-  return json(response);
+  const result = await loadSetupResult(env, id);
+  return json({
+    status: result?.status || 'pending',
+    playlistName: result?.playlistName || setup.playlistName,
+    playlistId: result?.playlistId,
+    error: result?.errorMessage,
+  });
 }
 
 async function handleExtract(request) {
