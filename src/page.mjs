@@ -362,11 +362,15 @@ const callbackInstallToken=fragment.get('install');
 const callbackNonce=fragment.get('nonce');
 const pendingNonce=localStorage.getItem('banger:spotify:pendingNonce');
 if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbackNonce===pendingNonce))){
-  installToken=callbackInstallToken;
-  localStorage.setItem('banger:spotify:installToken',installToken);
-  localStorage.removeItem('banger:spotify:pendingNonce');
-  state.service='spotify';state.connected=true;state.installStarted=false;state.installed=false;state.done=false;saveState();
-  toast('Spotify connected.');
+  const replacingSavedKey=installToken&&installToken!==callbackInstallToken;
+  const accepted=!replacingSavedKey||window.confirm('This Banger link is connected to someone else\'s Spotify playlist. Replace your saved setup key with it?');
+  if(accepted){
+    installToken=callbackInstallToken;
+    localStorage.setItem('banger:spotify:installToken',installToken);
+    localStorage.removeItem('banger:spotify:pendingNonce');
+    state.service='spotify';state.connected=true;state.installStarted=false;state.installed=false;state.done=false;saveState();
+    toast('Spotify connected.');
+  }
 }
 if(callbackInstallToken)history.replaceState(null,'',window.location.pathname+window.location.search);
 if(callbackInstallToken&&!installToken){
