@@ -325,15 +325,19 @@ function splitCatalogArtistCredit(value) {
   return String(value || '').split(/\s*(?:,|·|\bfeat\.?|\bfeaturing\b|\bwith\b)\s*/i).map((part) => part.trim()).filter(Boolean);
 }
 
+function normalizeCredit(value) {
+  return normalize(value).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 function artistIncludesFeaturedCredit(title, artist) {
   const creditText = featuredCreditText(title);
   const creditParts = splitArtistCredit(creditText);
   if (!creditParts.length) return false;
   const catalogParts = splitCatalogArtistCredit(artist);
-  const catalogExactParts = new Set(catalogParts.map((part) => normalize(part)));
-  if (creditParts.every((part) => catalogExactParts.has(normalize(part)))) return true;
-  const credit = normalize(creditText);
-  return catalogParts.some((part) => normalize(part) === credit);
+  const catalogExactParts = new Set(catalogParts.map((part) => normalizeCredit(part)));
+  if (creditParts.every((part) => catalogExactParts.has(normalizeCredit(part)))) return true;
+  const credit = normalizeCredit(creditText);
+  return catalogParts.some((part) => normalizeCredit(part) === credit);
 }
 
 function stripFeaturedCredit(value) {
@@ -343,6 +347,14 @@ function stripFeaturedCredit(value) {
   }).replace(/\s+/g, ' ').trim();
 }
 
+function collapseLiveVersionDetails(value) {
+  return String(value || '')
+    .replace(/[\[(]\s*live\b[^\])]*[\])]/gi, ' live ')
+    .replace(/\s+-\s+live\b.*$/i, ' live')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function catalogMatchScore(candidate, result) {
   const featureMovedToArtistCredit = hasFeaturedCredit(candidate.title)
     && !hasFeaturedCredit(result.trackName)
@@ -350,14 +362,14 @@ function catalogMatchScore(candidate, result) {
   const titleScore = Math.max(
     textSimilarity(candidate.title, result.trackName),
     textSimilarity(candidate.title, stripVersionSuffix(result.trackName)) * 0.93,
-    featureMovedToArtistCredit ? textSimilarity(stripFeaturedCredit(candidate.title), stripFeaturedCredit(result.trackName)) : 0,
+    featureMovedToArtistCredit ? textSimilarity(collapseLiveVersionDetails(stripFeaturedCredit(candidate.title)), collapseLiveVersionDetails(stripFeaturedCredit(result.trackName))) : 0,
   );
   const artistScore = artistSimilarity(candidate.artist, result.artistName);
   return {
     titleScore,
     artistScore,
     exactArtist: normalize(candidate.artist) === normalize(result.artistName),
-    exactTitle: normalize(stripFeaturedCredit(candidate.title)) === normalize(stripFeaturedCredit(result.trackName)),
+    exactTitle: normalize(collapseLiveVersionDetails(stripFeaturedCredit(candidate.title))) === normalize(collapseLiveVersionDetails(stripFeaturedCredit(result.trackName))),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
 }

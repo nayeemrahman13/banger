@@ -161,6 +161,18 @@ test('full-width and plus separators join featured artist credits', async () => 
   }
 });
 
+test('and joins the same featured guests as ampersands', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Guest One and Guest Two', trackId: 58 }]);
+  const result = await extractSongs('Base Song (feat. Guest One & Guest Two) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song', 'Main Artist · Guest One and Guest Two']]);
+});
+
+test('live venue details still satisfy requested live versions', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song (Live at Venue)', artistName: 'Main Artist · Guest Artist', trackId: 59 }]);
+  const result = await extractSongs('Base Song (Live feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (Live at Venue)', 'Main Artist · Guest Artist']]);
+});
+
 test('studio collaborations do not satisfy requested live versions', async () => {
   const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Guest Artist', trackId: 54 }]);
   const result = await extractSongs('Base Song (Live feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
