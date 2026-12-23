@@ -130,7 +130,7 @@ export function renderSetupPage(origin) {
     .notice{border-radius:14px;background:#fff7ef;border:1px solid rgba(36,24,33,.07);padding:12px 13px;margin-top:14px;color:var(--muted)}
     .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
     .input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;font-size:16px;margin-top:10px}
-    .handoff-qr{display:grid;place-items:center;background:#f5f5f7;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 4px}
+    .handoff-qr{display:grid;place-items:center;background:#fff7ef;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 4px}
     .handoff-qr svg{display:block;width:min(220px,58vw);height:auto}
     .handoff-url{color:var(--muted);font-size:14px;text-align:center;word-break:break-all;margin-top:10px}
     .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);background:rgba(29,29,31,.92);backdrop-filter:blur(16px);color:white;padding:11px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out);pointer-events:none;max-width:calc(100vw - 32px);z-index:5;font-size:14px}
@@ -144,7 +144,9 @@ export function renderSetupPage(origin) {
       button.text-button:hover{color:var(--ink)}
     }
     @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
-    @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px;margin-bottom:18px}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
+    .panel h2:focus:not(:focus-visible){outline:none}
+    @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px;margin-bottom:18px}.hero-art{height:26px;margin-bottom:14px}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.service{min-height:64px;padding-top:10px;padding-bottom:10px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
+    @media(max-height:800px) and (pointer:fine){main{padding-top:14px}.topbar{margin-bottom:18px}.progress{margin-bottom:16px}h1{font-size:42px;margin-bottom:8px}.lede{font-size:17px;margin-bottom:14px}.hero-art{height:24px;margin-bottom:14px}.panel{padding:16px 18px}.panel h2{font-size:24px}.handoff-qr{padding:10px;margin-top:10px}.handoff-qr svg{width:150px}}
     @media (prefers-reduced-motion:reduce){
       *,*:before,*:after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
       .panel:not(.hidden){animation:none}
