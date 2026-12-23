@@ -1,6 +1,8 @@
 const URL_RE = /https?:\/\/[^\s<>"'()\]]+/gi;
 const SPOTIFY_TRACK_RE = /(?:open\.spotify\.com\/(?:[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]+)/i;
-const APPLE_HOST_RE = /(?:music|itunes)\.apple\.com/i;
+function isAppleMusicHost(host) {
+  return host === 'music.apple.com' || host === 'itunes.apple.com' || host.endsWith('.music.apple.com');
+}
 
 export function normalizeWhitespace(value) {
   return String(value || '').replace(/\r/g, '\n').replace(/[\t\u00a0]+/g, ' ').trim();
@@ -65,7 +67,7 @@ export function parseMusicUrl(rawUrl) {
     if (/^\/(?:[a-z-]+\/)?album\//i.test(url.pathname)) return { service: 'spotify', kind: 'album', url: url.toString() };
     return null;
   }
-  if (APPLE_HOST_RE.test(host)) {
+  if (isAppleMusicHost(host)) {
     const parts = url.pathname.split('/').filter(Boolean);
     const songIndex = parts.findIndex((part) => part === 'song');
     const albumIndex = parts.findIndex((part) => part === 'album');
