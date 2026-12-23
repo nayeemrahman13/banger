@@ -7,8 +7,8 @@
   "scripts": {
     "build:shortcuts": "node scripts/generate-shortcut-templates.mjs",
     "test": "npm run build:shortcuts && node --test test/*.test.mjs",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy"
+    "dev": "wrangler dev --env dev",
+    "deploy": "wrangler deploy --env production"
   },
   "keywords": [
     "cloudflare-worker",

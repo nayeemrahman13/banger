@@ -63,6 +63,17 @@ test('setup start requires a browser nonce', async () => {
   assert.equal((await response.json()).error, 'client_nonce_required');
 });
 
+test('production setup fails before OAuth when TOKEN_SECRET is missing', async () => {
+  const response = await worker.fetch(postJson('/api/setup/start', {
+    service: 'spotify',
+    playlistName: 'Banger',
+    clientId: 'client-123',
+    clientNonce: 'nonce-12345678901234567890',
+  }), { BANGER_KV: {}, REQUIRE_TOKEN_SECRET: 'true' });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, 'token_secret_required');
+});
+
 test('Spotify OAuth errors are escaped before rendering', async () => {
   const response = await worker.fetch(request('/auth/spotify/callback?error=%3Cscript%3Ealert(1)%3C%2Fscript%3E'), {});
   assert.equal(response.status, 200);

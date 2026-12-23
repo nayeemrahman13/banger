@@ -71,6 +71,7 @@ function tokenSecret(env) {
   const secret = env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET;
   if (secret) return secret;
   if (env.BANGER_KV) {
+    if (env.REQUIRE_TOKEN_SECRET === 'true') throw new Error('TOKEN_SECRET must be configured before storing Spotify tokens');
     if (!globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET) globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET = randomToken(48);
     return globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET;
   }
@@ -164,6 +165,11 @@ async function handleSetupStart(request, env, origin) {
   }
   const clientNonce = String(body.clientNonce || '');
   if (!/^[A-Za-z0-9_-]{20,128}$/.test(clientNonce)) return error('client_nonce_required', 400);
+  try {
+    tokenSecret(env);
+  } catch {
+    return error('token_secret_required', 503, { detail: 'Set TOKEN_SECRET before connecting Spotify.' });
+  }
   const setup = {
     id: randomToken(18),
     service,

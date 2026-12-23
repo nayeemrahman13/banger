@@ -1,5 +1,5 @@
 {
-  "name": "banger",
+  "name": "banger-dev",
   "main": "src/worker.mjs",
   "compatibility_date": "2026-12-22",
   "workers_dev": true,
@@ -8,11 +8,27 @@
     "enabled": true,
     "traces": { "enabled": true }
   },
-  "kv_namespaces": [
-    {
-      "binding": "BANGER_KV",
-      "id": "063c27f9d6984d3593b8759b806ae55e",
-      "preview_id": "e869f8c39de3448ba3de087016365ce6"
+  "env": {
+    "dev": {
+      "name": "banger-dev",
+      "kv_namespaces": [
+        {
+          "binding": "BANGER_KV",
+          "id": "e869f8c39de3448ba3de087016365ce6"
+        }
+      ]
+    },
+    "production": {
+      "name": "banger",
+      "kv_namespaces": [
+        {
+          "binding": "BANGER_KV",
+          "id": "063c27f9d6984d3593b8759b806ae55e"
+        }
+      ],
+      "vars": {
+        "REQUIRE_TOKEN_SECRET": "true"
+      }
     }
-  ]
+  }
 }
