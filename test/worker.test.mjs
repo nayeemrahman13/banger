@@ -84,6 +84,18 @@ test('setup start and OAuth start create a Spotify authorize redirect', async ()
 });
 
 test('mocked Spotify setup and add flow completes end to end', async () => {
+  const backing = new Map();
+  const env = {
+    BANGER_KV: {
+      async get(key, type) {
+        const value = backing.get(key);
+        if (value == null) return null;
+        return type === 'json' ? JSON.parse(value) : value;
+      },
+      async put(key, value) { backing.set(key, value); },
+      async delete(key) { backing.delete(key); },
+    },
+  };
   const realFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (url, init = {}) => {
@@ -109,12 +121,12 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
   };
 
   try {
-    const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123', clientNonce: 'nonce-12345678901234567890' }), {});
+    const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123', clientNonce: 'nonce-12345678901234567890' }), env);
     const { authUrl } = await start.json();
-    const oauth = await worker.fetch(new Request(authUrl), {});
+    const oauth = await worker.fetch(new Request(authUrl), env);
     const authorize = new URL(oauth.headers.get('location'));
     const state = authorize.searchParams.get('state');
-    const callback = await worker.fetch(request(`/auth/spotify/callback?code=code-1&state=${encodeURIComponent(state)}`), {});
+    const callback = await worker.fetch(request(`/auth/spotify/callback?code=code-1&state=${encodeURIComponent(state)}`), env);
     assert.equal(callback.status, 302);
     const redirectUrl = new URL(callback.headers.get('location'));
     const setupId = redirectUrl.searchParams.get('setup');
@@ -122,7 +134,7 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
     const installToken = fragment.get('install');
     assert.ok(installToken);
     assert.equal(fragment.get('nonce'), 'nonce-12345678901234567890');
-    const status = await worker.fetch(request(`/api/setup/status?id=${encodeURIComponent(setupId)}`), {});
+    const status = await worker.fetch(request(`/api/setup/status?id=${encodeURIComponent(setupId)}`), env);
     const setup = await status.json();
     assert.equal(setup.status, 'connected');
     assert.equal(setup.installToken, undefined);
@@ -131,7 +143,7 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${installToken}` },
       body: JSON.stringify({ text: 'Song One - Artist One' }),
-    }), {});
+    }), env);
     assert.equal(add.status, 200);
     const result = await add.json();
     assert.equal(result.added, 1);

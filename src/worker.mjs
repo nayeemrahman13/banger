@@ -70,7 +70,10 @@ function kv(env) {
 function tokenSecret(env) {
   const secret = env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET;
   if (secret) return secret;
-  if (env.BANGER_KV) throw new Error('TOKEN_SECRET must be configured before storing Spotify tokens');
+  if (env.BANGER_KV) {
+    if (!globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET) globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET = randomToken(48);
+    return globalThis.__BANGER_EPHEMERAL_TOKEN_SECRET;
+  }
   return 'banger-local-development-secret';
 }
 
