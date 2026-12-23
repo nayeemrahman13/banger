@@ -66,7 +66,7 @@ function deterministicIds(xml) {
 }
 
 function buildSpotify() {
-  const s = newBangerShortcut('Banger for Spotify');
+  const s = newBangerShortcut('Banger');
   const token = s.action(actions.gettext, { WFTextActionText: INSTALL_TOKEN });
   const { combined } = addInputCapture(s);
   const response = s.action(actions.downloadurl, {
@@ -87,7 +87,7 @@ function buildSpotify() {
 }
 
 function buildApple() {
-  const s = newBangerShortcut('Banger for Apple Music');
+  const s = newBangerShortcut('Banger');
   const playlist = s.action(actions.gettext, { WFTextActionText: PLAYLIST });
   const { combined } = addInputCapture(s);
   const response = s.action(actions.downloadurl, {
