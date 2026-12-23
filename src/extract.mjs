@@ -252,6 +252,10 @@ export function inferTextCandidates(text, { includeAdjacent = true } = {}) {
   return candidates;
 }
 
+function hasFeaturedCredit(value) {
+  return /[\[(][^\])]*\bfeat(?:uring)?\b[^\])]*[\])]/i.test(String(value || ''));
+}
+
 function stripVersionSuffix(value) {
   return String(value || '')
     .replace(/\s*[\[(][^\])]*(?:version|remix|edit|live|acoustic|vacation|radio|deluxe|remastered|feat\.?|featuring\b)[^\])]*[\])]/gi, ' ')
@@ -287,12 +291,13 @@ function textSimilarity(wanted, got) {
   const coreA = normalize(stripVersionSuffix(wanted));
   const coreB = normalize(stripVersionSuffix(got));
   let score = 0;
-  if (coreA && coreB && coreA === coreB) score = 0.97;
+  const featureCoresComparable = !hasFeaturedCredit(wanted) || hasFeaturedCredit(got);
+  if (featureCoresComparable && coreA && coreB && coreA === coreB) score = 0.97;
   const containmentScore = (left, right) => {
     if (!left || !right || (!left.includes(right) && !right.includes(left))) return 0;
     return 0.86 * (Math.min(left.length, right.length) / Math.max(left.length, right.length));
   };
-  score = Math.max(score, containmentScore(a, b), containmentScore(coreA, coreB));
+  score = Math.max(score, containmentScore(a, b), featureCoresComparable ? containmentScore(coreA, coreB) : 0);
   const length = Math.max(a.length, b.length);
   const characterScore = length ? 1 - (levenshtein(a, b) / length) : 0;
   const wantedTokens = new Set(a.split(' ').filter(Boolean));
@@ -316,6 +321,7 @@ function catalogMatchScore(candidate, result) {
   return {
     titleScore,
     artistScore,
+    exactArtist: normalize(candidate.artist) === normalize(result.artistName),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
 }
@@ -392,7 +398,7 @@ async function validateTextCandidate(candidate, fetchImpl, country) {
   for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
     const scored = catalogMatchScore(candidate, result);
-    if (!best || scored.score > best.score) best = { ...scored, result };
+    if (!best || scored.score > best.score || (scored.score === best.score && scored.exactArtist && !best.exactArtist)) best = { ...scored, result };
   }
   if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;
   return {
@@ -417,7 +423,7 @@ function keyFor(song) {
 }
 
 function normalize(value) {
-  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
+  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\uFE00-\uFE0F\u200D]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
 export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = true, country = 'US' } = {}) {

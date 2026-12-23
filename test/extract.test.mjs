@@ -123,6 +123,27 @@ test('one named collaborator matches joined catalog artists', async () => {
   assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Collab Song', 'First Artist · Second Artist']]);
 });
 
+test('requested collaborations do not validate as solo tracks', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist', trackId: 43 }]);
+  const result = await extractSongs('Base Song (feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('exact artist credits beat earlier collaboration rows', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Same Title', artistName: 'Main Artist · Guest Artist', trackId: 44 },
+    { trackName: 'Same Title', artistName: 'Main Artist', trackId: 45 },
+  ]);
+  const result = await extractSongs('Same Title - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Same Title', 'Main Artist']]);
+});
+
+test('emoji variation selectors do not weaken exact short titles', async () => {
+  const html = appleSearchHtml([{ trackName: 'Love', artistName: 'Artist', trackId: 46 }]);
+  const result = await extractSongs('Love ❤️ - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Love', 'Artist']]);
+});
+
 test('omitted featured credits still match the base song title', async () => {
   const html = appleSearchHtml([{ trackName: 'Base Song (feat. Guest Artist)', artistName: 'Main Artist', trackId: 42 }]);
   const result = await extractSongs('Base Song - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
