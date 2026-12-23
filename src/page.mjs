@@ -3,43 +3,167 @@ export function renderSetupPage(origin) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff7ef">
-  <title>Banger — texts to playlists</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ef445d'/%3E%3Ccircle cx='25' cy='32' r='7' fill='white'/%3E%3Ccircle cx='39' cy='32' r='7' fill='%23ff8a4d'/%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f5f5f7">
+  <meta name="color-scheme" content="light">
+  <title>Banger — songs from texts</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Cpath d='M40 16v24.5a8.5 8.5 0 1 1-4-7.2V22l14-3v19.5' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
-    :root{color-scheme:light;--bg:#fff7ef;--ink:#17141f;--muted:#686073;--card:#fffdfa;--line:#eadfd8;--hot:#ef445d;--hot2:#ff8a4d;--good:#087f46;--warn:#9a5b00;--soft:#fff0ea}
-    *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff7ef 0%,#fff 48%,#fff7ef 100%);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Segoe UI,sans-serif}main{max-width:680px;margin:0 auto;padding:34px 18px 76px}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--hot);font-weight:850;letter-spacing:.08em;text-transform:uppercase;font-size:13px}.eyebrow:before{content:"";width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--hot),var(--hot2))}h1{font-size:clamp(44px,10vw,72px);line-height:.94;margin:14px 0 12px;letter-spacing:-.055em}.lede{font-size:20px;line-height:1.4;color:var(--muted);margin:0 0 26px;max-width:590px}.lede b{color:var(--ink)}
-    .panel{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px;margin:16px 0;box-shadow:0 16px 44px #9c6a4b14}.kicker{color:var(--hot);font-size:12px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;margin:0 0 8px}.panel h2{font-size:28px;line-height:1.08;margin:0 0 10px;letter-spacing:-.03em}.panel p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:13px}.ok{color:var(--good)}.warn{color:var(--warn)}
-    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.service{border:2px solid var(--line);border-radius:20px;padding:17px;background:white;color:var(--ink);cursor:pointer;text-align:left;min-height:108px;box-shadow:none;font-weight:400}.service b{display:block;font-size:19px;margin-bottom:4px}.service span{display:block;color:var(--muted);font-size:14px;line-height:1.35}.service.active{border-color:var(--hot);background:var(--soft);box-shadow:0 8px 24px #ef445d16}
-    button,.button{width:100%;border:0;border-radius:17px;background:linear-gradient(135deg,var(--hot),var(--hot2));color:white;font-weight:850;padding:16px 18px;font:inherit;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;box-shadow:0 10px 24px #ef445d26}button.secondary,.button.secondary{background:white;color:var(--ink);border:1px solid var(--line);box-shadow:none}button.text-button{width:auto;background:none;border:0;color:var(--hot);box-shadow:none;padding:8px 0 0;margin:8px 0 0;font-weight:750}button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
-    ol{padding-left:23px;margin:12px 0}.steps li{margin:11px 0;padding-left:2px}.steps li::marker{font-weight:850;color:var(--hot)}.hidden{display:none!important}#installPanel.unavailable ol{display:none}.notice{border-left:4px solid var(--hot2);background:#fff7ed;border-radius:13px;padding:12px 13px;margin-top:14px}.success{border-left-color:var(--good);background:#eefbf4}.input{width:100%;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;margin-top:10px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#17141f;color:white;padding:12px 16px;border-radius:14px;box-shadow:0 10px 40px #0003;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);z-index:5}.toast.show{opacity:1}.footer{margin-top:24px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0;padding:8px 12px}
-    @media(max-width:560px){main{padding-top:24px}.panel{padding:19px;border-radius:23px}.service-grid{grid-template-columns:1fr}h1{font-size:48px}.lede{font-size:18px}}
+    :root{
+      color-scheme:light;
+      --bg:#f5f5f7;
+      --surface:#fff;
+      --ink:#1d1d1f;
+      --muted:#6e6e73;
+      --line:rgba(0,0,0,.09);
+      --blue:#0071e3;
+      --blue-soft:#f0f7ff;
+      --green:#1db954;
+      --pink:#fa2d48;
+      --fill:#e8e8ed;
+      --ease-out:cubic-bezier(.23,1,.32,1);
+    }
+    *{box-sizing:border-box}
+    html{
+      -webkit-tap-highlight-color:transparent;
+      -webkit-text-size-adjust:100%;
+      background:var(--bg);
+    }
+    body{
+      margin:0;
+      min-height:100svh;
+      background:var(--bg);
+      color:var(--ink);
+      font:16px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+      font-optical-sizing:auto;
+      text-rendering:optimizeLegibility;
+    }
+    main{
+      width:min(100% - 32px,600px);
+      margin:0 auto;
+      padding:calc(20px + env(safe-area-inset-top,0px)) 0 calc(44px + env(safe-area-inset-bottom,0px));
+    }
+    .topbar{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:36px}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em}
+    .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--ink);color:white;font-size:15px;line-height:1}
+    .step-label{color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+    .progress{height:3px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:10px 0 28px}
+    .progress span{display:block;width:100%;height:100%;background:var(--blue);border-radius:inherit;transform:scaleX(.25);transform-origin:left;transition:transform 220ms var(--ease-out)}
+    h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:700}
+    .lede{font-size:20px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);margin:0 0 30px;max-width:34rem}
+    .lede b{color:var(--ink);font-weight:650}
+    .panel{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 1px 2px rgba(0,0,0,.03),0 16px 40px rgba(0,0,0,.045);
+    }
+    .panel:not(.hidden){animation:panel-in 180ms var(--ease-out) both}
+    @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .kicker{color:var(--muted);font-size:13px;font-weight:650;margin:0 0 7px;font-variant-numeric:tabular-nums}
+    .panel h2{font-size:27px;line-height:1.12;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
+    .panel p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:14px;line-height:1.42}.ok{color:#008a45}.warn{color:#9f5800}
+    .service-grid{display:grid;gap:10px;margin-top:18px}
+    .service{
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:13px;
+      width:100%;
+      min-height:74px;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px 44px 14px 14px;
+      background:var(--surface);
+      color:var(--ink);
+      cursor:pointer;
+      text-align:left;
+      font-weight:400;
+      box-shadow:none;
+    }
+    .service-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;color:white;font-size:19px;font-weight:700}
+    .service-icon.spotify{background:var(--green)}.service-icon.apple{background:linear-gradient(135deg,#fc5c7d,var(--pink))}
+    .service-copy{display:block;min-width:0}.service-copy b{display:block;font-size:17px;letter-spacing:-.01em;margin-bottom:2px}.service-copy span{display:block;color:var(--muted);font-size:14px;line-height:1.35}
+    .service:after{content:"›";position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#c7c7cc;font-size:25px;font-weight:400;transition:transform 140ms var(--ease-out),color 140ms}
+    .service.active{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 1px var(--blue) inset}
+    .service.active:after{color:var(--blue);transform:translateY(-50%) translateX(2px)}
+    button,.button{
+      width:100%;
+      min-height:52px;
+      border:0;
+      border-radius:999px;
+      background:var(--blue);
+      color:white;
+      font:inherit;
+      font-weight:650;
+      letter-spacing:-.01em;
+      padding:14px 20px;
+      cursor:pointer;
+      text-decoration:none;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      margin:18px 0 0;
+      box-shadow:none;
+      touch-action:manipulation;
+      user-select:none;
+      -webkit-user-select:none;
+      transition:transform 120ms var(--ease-out),background 120ms,opacity 120ms;
+    }
+    button:active,.button:active,.service:active{transform:scale(.98)}
+    button.secondary,.button.secondary{background:var(--fill);color:var(--ink)}
+    button.text-button{width:auto;min-height:0;background:none;border:0;color:var(--muted);padding:8px 4px;margin:8px 0 0;font-size:14px;font-weight:500}
+    button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+    ol{padding-left:23px;margin:14px 0 2px}.steps li{margin:11px 0;padding-left:3px}.steps li::marker{font-weight:700;color:var(--blue)}
+    .hidden{display:none!important}#installPanel.unavailable ol{display:none}
+    .notice{border-radius:14px;background:#f5f5f7;border:1px solid rgba(0,0,0,.055);padding:12px 13px;margin-top:14px;color:var(--muted)}
+    .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
+    .input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;font-size:16px;margin-top:10px}
+    .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);background:rgba(29,29,31,.92);backdrop-filter:blur(16px);color:white;padding:11px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out);pointer-events:none;max-width:calc(100vw - 32px);z-index:5;font-size:14px}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .footer{margin-top:22px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0}
+    @media (hover:hover) and (pointer:fine){
+      .service:hover{border-color:rgba(0,0,0,.18)}
+      .service.active:hover{border-color:var(--blue)}
+      button:not(:disabled):hover,.button:hover{filter:brightness(.96)}
+      button.secondary:not(:disabled):hover{background:#dedee3}
+      button.text-button:hover{color:var(--ink)}
+    }
+    @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
+    @media (prefers-reduced-motion:reduce){
+      *,*:before,*:after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+      .panel:not(.hidden){animation:none}
+    }
   </style>
 </head>
 <body>
 <main>
-  <div class="eyebrow">Banger</div>
-  <h1>Texts in.<br>Playlist out.</h1>
-  <p class="lede">When a friend texts you songs, Banger adds them to a playlist named <b>Banger</b>. Set it up once on this iPhone.</p>
+  <div class="topbar">
+    <div class="brand"><span class="mark">♪</span><span>Banger</span></div>
+    <div class="step-label" id="progressLabel">Step 1 of 4</div>
+  </div>
+  <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+  <h1>Every texted song, saved.</h1>
+  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on this iPhone.</p>
 
   <section class="panel" id="choosePanel">
-    <p class="kicker">Step 1 of 4</p>
+    <p class="kicker">Choose service</p>
     <h2>Where should songs go?</h2>
     <div class="service-grid">
-      <button class="service" id="pickSpotify" type="button"><b>Spotify</b><span>Connect once. Banger adds matches to your Spotify playlist.</span></button>
-      <button class="service" id="pickApple" type="button"><b>Apple Music</b><span>No account sign-in. Your iPhone adds matches in Music.</span></button>
+      <button class="service" id="pickSpotify" type="button"><span class="service-icon spotify">≋</span><span class="service-copy"><b>Spotify</b><span>Connect once. Banger adds matches for you.</span></span></button>
+      <button class="service" id="pickApple" type="button"><span class="service-icon apple">♪</span><span class="service-copy"><b>Apple Music</b><span>No sign-in. Your iPhone adds songs in Music.</span></span></button>
     </div>
   </section>
 
   <section class="panel hidden" id="connectPanel">
-    <p class="kicker">Step 2 of 4</p>
+    <p class="kicker">Connect</p>
     <div id="spotifyConnect">
       <h2>Connect Spotify</h2>
-      <p class="muted">Spotify sign-in opens from the button below, then brings you straight back here. Banger creates or finds a playlist named <b>Banger</b>.</p>
+      <p class="muted">Sign in once, then come straight back here. Banger creates or finds a playlist named <b>Banger</b>.</p>
       <button id="connectSpotifyBtn" type="button">Connect Spotify</button>
       <div id="spotifyUnavailable" class="notice small hidden"><b>Spotify setup is not ready yet.</b> Check back soon; no account details are needed from you.</div>
       <div id="connectStatus" class="notice small hidden"></div>
@@ -49,26 +173,26 @@ export function renderSetupPage(origin) {
     </div>
     <div id="appleConnect" class="hidden">
       <h2>Create the playlist</h2>
-      <p class="muted">In the Music app, create a playlist named exactly <b>Banger</b>. Then come back here.</p>
+      <p class="muted">In Music, create a playlist named exactly <b>Banger</b>. Then come back here.</p>
       <a class="button" href="music://">Open Music</a>
       <button class="secondary" id="appleReadyBtn" type="button">I created the playlist</button>
     </div>
   </section>
 
   <section class="panel hidden" id="installPanel">
-    <p class="kicker">Step 3 of 4</p>
+    <p class="kicker">Install</p>
     <h2>Add Banger to this iPhone</h2>
     <div id="spotifyInstall">
       <ol class="steps">
         <li>Tap the button below. Your setup key copies itself.</li>
-        <li>If the file opens in Files, tap <b>Banger for Spotify</b>.</li>
+        <li>If the file opens in Files, tap <b>Banger</b>.</li>
         <li>When the installer asks for the setup key, paste it.</li>
       </ol>
     </div>
     <div id="appleInstall" class="hidden">
       <ol class="steps">
         <li>Tap the button below.</li>
-        <li>If the file opens in Files, tap <b>Banger for Apple Music</b>.</li>
+        <li>If the file opens in Files, tap <b>Banger</b>.</li>
         <li>Tap <b>Add Shortcut</b>.</li>
       </ol>
     </div>
@@ -79,7 +203,7 @@ export function renderSetupPage(origin) {
   </section>
 
   <section class="panel hidden" id="automationPanel">
-    <p class="kicker">Step 4 of 4</p>
+    <p class="kicker">Automate</p>
     <h2>Auto-add new texts</h2>
     <ol class="steps">
       <li>In <b>Shortcuts</b>, open <b>Automation</b> and tap <b>+</b>.</li>
@@ -108,7 +232,8 @@ let serverConfig={signedShortcuts:{}};
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel']) $(panel).classList.toggle('hidden',panel!==id);const element=$(id);if(element)element.scrollIntoView({behavior:'smooth',block:'start'});}
+function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel']) $(panel).classList.toggle('hidden',panel!==id);}
+function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
 function friendlyError(code){
   const messages={
     spotify_client_id_required:'Spotify setup is not ready yet.',
@@ -122,6 +247,9 @@ function friendlyError(code){
 }
 function serviceName(){return state.service==='apple'?'Apple Music':'Spotify';}
 function render(){
+  const step=currentStep();
+  $('progressLabel').textContent='Step '+step+' of 4';
+  $('progressFill').style.transform='scaleX('+(step/4)+')';
   $('pickSpotify').classList.toggle('active',state.service==='spotify');
   $('pickApple').classList.toggle('active',state.service==='apple');
   $('spotifyConnect').classList.toggle('hidden',state.service!=='spotify');
