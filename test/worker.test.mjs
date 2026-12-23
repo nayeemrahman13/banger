@@ -20,7 +20,7 @@ test('setup page and config render', async () => {
   const page = await worker.fetch(request('/'), {});
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /Songs from texts/);
+  assert.match(html, /Songs from <em>texts<\/em>/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   assert.equal(scripts.length, 2);
   for (const script of scripts) new vm.Script(script);

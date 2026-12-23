@@ -6,7 +6,7 @@ export function renderSetupPage(origin) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="theme-color" content="#fff7ef">
   <meta name="color-scheme" content="light">
   <title>Banger — songs from texts</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Cpath d='M40 16v24.5a8.5 8.5 0 1 1-4-7.2V22l14-3v19.5' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -15,16 +15,16 @@ export function renderSetupPage(origin) {
   <style>
     :root{
       color-scheme:light;
-      --bg:#f5f5f7;
-      --surface:#fff;
-      --ink:#1d1d1f;
-      --muted:#6e6e73;
-      --line:rgba(0,0,0,.09);
-      --blue:#0071e3;
-      --blue-soft:#f0f7ff;
+      --bg:#fff7ef;
+      --surface:#fffdf9;
+      --ink:#241821;
+      --muted:#76646e;
+      --line:rgba(36,24,33,.11);
+      --blue:#f43f5e;
+      --blue-soft:#fff0f3;
       --green:#1db954;
       --pink:#fa2d48;
-      --fill:#e8e8ed;
+      --fill:#f3e7df;
       --ease-out:cubic-bezier(.23,1,.32,1);
     }
     *{box-sizing:border-box}
@@ -49,11 +49,16 @@ export function renderSetupPage(origin) {
     }
     .topbar{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:36px}
     .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em}
-    .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--ink);color:white;font-size:15px;line-height:1}
+    .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#ff7a18,var(--blue) 58%,#8b2fd6);color:white;font-size:15px;line-height:1;box-shadow:0 4px 12px rgba(244,63,94,.28)}
     .step-label{color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
     .progress{height:3px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:10px 0 28px}
     .progress span{display:block;width:100%;height:100%;background:var(--blue);border-radius:inherit;transform:scaleX(.25);transform-origin:left;transition:transform 220ms var(--ease-out)}
-    h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:700}
+    h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:800}
+    h1 em{font-family:ui-serif,"New York",Georgia,serif;font-style:italic;font-weight:700;letter-spacing:-.055em;color:var(--blue)}
+    .hero-art{display:flex;align-items:end;gap:5px;height:42px;margin:0 0 20px}
+    .hero-art i{display:block;width:7px;border-radius:99px;background:linear-gradient(180deg,#ffb020,var(--blue));animation:eq 1.8s var(--ease-out) infinite alternate;box-shadow:0 2px 8px rgba(244,63,94,.16)}
+    .hero-art i:nth-child(1){height:18px}.hero-art i:nth-child(2){height:34px;animation-delay:.15s}.hero-art i:nth-child(3){height:25px;animation-delay:.3s}.hero-art i:nth-child(4){height:40px;animation-delay:.45s}.hero-art i:nth-child(5){height:21px;animation-delay:.6s}
+    @keyframes eq{to{transform:scaleY(.55);opacity:.72}}
     .lede{font-size:20px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);margin:0 0 30px;max-width:34rem}
     .lede b{color:var(--ink);font-weight:650}
     .panel{
@@ -61,7 +66,7 @@ export function renderSetupPage(origin) {
       border:1px solid var(--line);
       border-radius:24px;
       padding:24px;
-      box-shadow:0 1px 2px rgba(0,0,0,.03),0 16px 40px rgba(0,0,0,.045);
+      box-shadow:0 1px 2px rgba(36,24,33,.035),0 16px 40px rgba(96,45,62,.07);
     }
     .panel:not(.hidden){animation:panel-in 180ms var(--ease-out) both}
     @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -122,7 +127,7 @@ export function renderSetupPage(origin) {
     button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     ol{padding-left:23px;margin:14px 0 2px}.steps li{margin:11px 0;padding-left:3px}.steps li::marker{font-weight:700;color:var(--blue)}
     .hidden{display:none!important}#installPanel.unavailable ol{display:none}
-    .notice{border-radius:14px;background:#f5f5f7;border:1px solid rgba(0,0,0,.055);padding:12px 13px;margin-top:14px;color:var(--muted)}
+    .notice{border-radius:14px;background:#fff7ef;border:1px solid rgba(36,24,33,.07);padding:12px 13px;margin-top:14px;color:var(--muted)}
     .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
     .input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;font-size:16px;margin-top:10px}
     .handoff-qr{display:grid;place-items:center;background:#f5f5f7;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 4px}
@@ -153,8 +158,9 @@ export function renderSetupPage(origin) {
     <div class="step-label" id="progressLabel">Step 1 of 4</div>
   </div>
   <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
-  <h1>Songs from texts, saved.</h1>
+  <h1>Songs from <em>texts</em>, saved.</h1>
   <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
+  <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <section class="panel" id="choosePanel">
     <p class="kicker">Choose service</p>
