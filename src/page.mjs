@@ -287,6 +287,28 @@ function toast(message){const t=$('toast');t.textContent=message;t.classList.add
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel','handoffPanel']) $(panel).classList.toggle('hidden',panel!==id);const heading=$(id)?.querySelector('h2');if(heading){heading.tabIndex=-1;setTimeout(()=>heading.focus({preventScroll:true}),0);}}
 function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
+function currentView(){if(state.done)return 'done';if(state.installed)return 'automation';if(state.installStarted||state.connected)return 'install';if(state.service)return 'connect';return 'choose';}
+let pushedViews=0;
+function pushCurrentView(){const key=currentView();if(history.state?.bangerView===key)return;history.pushState({bangerView:key},'');pushedViews+=1;}
+function applyView(key){
+  if(key==='choose'){
+    state.service=null;state.connected=false;state.installStarted=false;state.installed=false;state.done=false;
+  }else if(key==='connect'){
+    if(!state.service)return;
+    state.connected=false;state.installStarted=false;state.installed=false;state.done=false;
+  }else if(key==='install'){
+    if(!state.service)return;
+    state.connected=true;state.installStarted=true;state.installed=false;state.done=false;
+  }else if(key==='automation'){
+    if(!state.service)return;
+    state.connected=true;state.installStarted=true;state.installed=true;state.done=false;
+  }else if(key==='done'){
+    if(!state.service)return;
+    state.connected=true;state.installStarted=true;state.installed=true;state.done=true;
+  }else return;
+  saveState();render();
+}
+window.addEventListener('popstate',(event)=>applyView(event.state?.bangerView));
 function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function handoffUrl(){const base=window.location.origin+'/';return installToken?base+'#install='+encodeURIComponent(installToken)+'&handoff=1':base;}
 function renderHandoff(){
@@ -351,10 +373,11 @@ function choose(service){
   state.done=false;
   saveState();
   render();
+  pushCurrentView();
 }
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
-$('backToServicesBtn').onclick=()=>{state.service=null;state.connected=false;state.installStarted=false;state.installed=false;state.done=false;saveState();render();};
+$('backToServicesBtn').onclick=()=>{if(pushedViews>0){history.back();return;}applyView('choose');};
 $('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();};
 $('copyHandoffBtn').onclick=async()=>{const url=handoffUrl();try{await navigator.clipboard.writeText(url);toast('Setup link copied.');}catch{toast('Copy did not work. Scan the code instead.');}};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}
@@ -372,7 +395,7 @@ $('connectSpotifyBtn').onclick=async()=>{
     $('connectSpotifyBtn').disabled=false;
   }
 };
-$('appleReadyBtn').onclick=()=>{state.connected=true;saveState();render();};
+$('appleReadyBtn').onclick=()=>{state.connected=true;saveState();render();pushCurrentView();};
 async function copySetupKey(){
   if(!installToken)return true;
   try{await navigator.clipboard.writeText(installToken);return true;}catch{
@@ -390,8 +413,8 @@ $('installBtn').onclick=async()=>{
   $('installHelp').classList.remove('hidden');
   window.location.href=state.service==='spotify'?'/shortcut/spotify':'/shortcut/apple';
 };
-$('installedBtn').onclick=()=>{state.installed=true;saveState();render();};
-$('doneBtn').onclick=()=>{state.done=true;saveState();render();};
+$('installedBtn').onclick=()=>{state.installed=true;saveState();render();pushCurrentView();};
+$('doneBtn').onclick=()=>{state.done=true;saveState();render();pushCurrentView();};
 const fragment=new URLSearchParams(window.location.hash.slice(1));
 const callbackInstallToken=fragment.get('install');
 const callbackNonce=fragment.get('nonce');
@@ -419,6 +442,7 @@ async function refreshConfig(){
   $('serverTools').classList.toggle('hidden',!new URLSearchParams(window.location.search).has('dev'));
   render();
 }
+history.replaceState({bangerView:currentView()},'',window.location.pathname+window.location.search+window.location.hash);
 refreshConfig();
 render();
 </script>
