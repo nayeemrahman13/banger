@@ -37,6 +37,21 @@ function addResultNotification(s, response, fallback) {
   });
 }
 
+function xmlEscapeText(value) {
+  return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function importQuestionXml(question) {
+  return `\t<dict>\n\t\t<key>ActionIndex</key>\n\t\t<integer>${question.actionIndex}</integer>\n\t\t<key>Category</key>\n\t\t<string>Parameter</string>\n\t\t<key>DefaultValue</key>\n\t\t<string>${xmlEscapeText(question.defaultValue)}</string>\n\t\t<key>ParameterKey</key>\n\t\t<string>${xmlEscapeText(question.parameterKey)}</string>\n\t\t<key>Text</key>\n\t\t<string>${xmlEscapeText(question.text)}</string>\n\t</dict>`;
+}
+
+function withImportQuestions(xml, questions) {
+  if (!questions.length) return xml;
+  const body = questions.map(importQuestionXml).join('\n');
+  const block = `\t<key>WFWorkflowImportQuestions</key>\n\t<array>\n${body}\n\t</array>\n`;
+  return xml.replace('\t<key>WFWorkflowImportQuestions</key>\n\t<array/>\n', block);
+}
+
 function withClipboardFallback(xml) {
   const behavior = '\t<key>WFWorkflowNoInputBehavior</key>\n\t<dict>\n\t\t<key>Name</key>\n\t\t<string>WFWorkflowNoInputBehaviorGetClipboard</string>\n\t\t<key>Parameters</key>\n\t\t<dict/>\n\t</dict>\n';
   return xml.replace('\t<key>WFWorkflowActions</key>\n', behavior + '\t<key>WFWorkflowActions</key>\n');
@@ -52,6 +67,7 @@ function deterministicIds(xml) {
 
 function buildSpotify() {
   const s = newBangerShortcut('Banger for Spotify');
+  const token = s.action(actions.gettext, { WFTextActionText: INSTALL_TOKEN });
   const { combined } = addInputCapture(s);
   const response = s.action(actions.downloadurl, {
     WFURL: `${API}/api/add`,
@@ -59,14 +75,20 @@ function buildSpotify() {
     WFHTTPBodyType: 'JSON',
     WFJSONValues: { text: ref(combined), source: 'shortcut' },
     ShowHeaders: true,
-    WFHTTPHeaders: { Authorization: `Bearer ${INSTALL_TOKEN}` },
+    WFHTTPHeaders: { Authorization: text('Bearer ', ref(token)) },
   });
   addResultNotification(s, response, '');
-  return withClipboardFallback(s.toXml());
+  return withImportQuestions(withClipboardFallback(s.toXml()), [{
+    actionIndex: 0,
+    parameterKey: 'WFTextActionText',
+    text: 'Paste your Banger setup key',
+    defaultValue: INSTALL_TOKEN,
+  }]);
 }
 
 function buildApple() {
   const s = newBangerShortcut('Banger for Apple Music');
+  const playlist = s.action(actions.gettext, { WFTextActionText: PLAYLIST });
   const { combined } = addInputCapture(s);
   const response = s.action(actions.downloadurl, {
     WFURL: `${API}/api/extract`,
@@ -97,12 +119,12 @@ function buildApple() {
   });
   s.action(actions.addtoplaylist, {
     WFInput: ref(first),
-    WFPlaylistName: PLAYLIST,
+    WFPlaylistName: text(ref(playlist)),
   });
   s.endRepeatEach(group);
   s.action(actions.notification, {
     WFNotificationActionTitle: 'Banger',
-    WFNotificationActionBody: `Finished adding matches to ${PLAYLIST}. Review the playlist for any low-confidence matches.`,
+    WFNotificationActionBody: text('Finished adding matches to ', ref(playlist), '. Review the playlist for any low-confidence matches.'),
   });
   return withClipboardFallback(s.toXml());
 }

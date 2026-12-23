@@ -1,6 +1,7 @@
 import { extractSongs } from './extract.mjs';
 import { renderSetupPage } from './page.mjs';
 import { SHORTCUT_TEMPLATES } from './shortcut-templates.mjs';
+import { SIGNED_SHORTCUTS } from './signed-shortcuts.mjs';
 import { decryptString, encryptString, pkceChallenge, randomToken, sha256Hex } from './crypto.mjs';
 import {
   ensurePlaylist,
@@ -418,6 +419,34 @@ async function handleShortcut(request, env, origin) {
   });
 }
 
+function signedShortcutData(service, env) {
+  const data = SIGNED_SHORTCUTS[service];
+  if (!data) return null;
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+function signedShortcutUrl(service, env) {
+  return service === 'spotify' ? env.SPOTIFY_SHORTCUT_URL || '' : env.APPLE_SHORTCUT_URL || '';
+}
+
+function handleSignedShortcut(service, env) {
+  const externalUrl = signedShortcutUrl(service, env);
+  if (externalUrl) return Response.redirect(externalUrl, 302);
+  const bytes = signedShortcutData(service, env);
+  if (!bytes) return error('signed_shortcut_unavailable', 404);
+  const filename = service === 'spotify' ? 'Banger for Spotify.shortcut' : 'Banger for Apple Music.shortcut';
+  return new Response(bytes, {
+    headers: {
+      'content-type': 'application/octet-stream',
+      'content-disposition': `attachment; filename="${filename}"`,
+      'cache-control': 'public, max-age=300',
+    },
+  });
+}
+
 async function handleMe(request, env) {
   const user = await getUser(env, bearerToken(request));
   if (!user) return error('invalid_install_token', 401);
@@ -438,7 +467,9 @@ export default {
     try {
       if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/setup')) return html(renderSetupPage(origin));
       if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, service: 'banger' });
-      if (request.method === 'GET' && url.pathname === '/api/config') return json({ spotifyClientIdConfigured: Boolean(configuredSpotifyClientId(env)), tokenSecretConfigured: Boolean(env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET), storage: env.BANGER_KV ? 'kv' : 'memory' });
+      if (request.method === 'GET' && url.pathname === '/shortcut/spotify') return handleSignedShortcut('spotify', env);
+      if (request.method === 'GET' && url.pathname === '/shortcut/apple') return handleSignedShortcut('apple', env);
+      if (request.method === 'GET' && url.pathname === '/api/config') return json({ spotifyClientIdConfigured: Boolean(configuredSpotifyClientId(env)), tokenSecretConfigured: Boolean(env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET), storage: env.BANGER_KV ? 'kv' : 'memory', signedShortcuts: { spotify: Boolean(SIGNED_SHORTCUTS.spotify || signedShortcutUrl('spotify', env)), apple: Boolean(SIGNED_SHORTCUTS.apple || signedShortcutUrl('apple', env)) } });
       if (request.method === 'POST' && url.pathname === '/api/extract') return handleExtract(request);
       if (request.method === 'POST' && url.pathname === '/api/add') return handleAdd(request, env);
       if (request.method === 'POST' && url.pathname === '/api/setup/start') return handleSetupStart(request, env, origin);

@@ -7,7 +7,7 @@ The target experience is: a friend sends songs in Messages; Banger notices them 
 - iOS Shortcuts cannot read historical Messages threads. There is no “get conversation with person” action exposed to shortcuts.
 - iOS **can** trigger a Shortcut when a new message arrives. The trigger can filter by sender and/or message content and can run immediately. The message object is available as automation input, including its content and sender.
 - iOS does not support Web Share Target in Safari/PWAs, so an installed web app cannot appear in the system share sheet on iPhone.
-- Modern Shortcuts imports signed shortcut files. Signing requires a Mac signed into iCloud. A Cloudflare Worker cannot sign one.
+- Modern Shortcuts imports signed shortcut files. Verified on a clean macOS 26.6.2 VM: both `people-who-know-me` and `anyone` signing require iCloud, and unsigned files are refused. A Cloudflare Worker cannot sign one.
 - Apple Music API user writes require Apple Developer Program credentials. For a free-tier shortcut prototype, Apple Music adds should happen with on-device Music/Shortcuts actions instead.
 - Spotify user writes are practical in a Worker using Authorization Code with PKCE and refresh tokens.
 
@@ -174,10 +174,10 @@ The current prototype exposes confidence internally but is intentionally permiss
 
 ## Signing/distribution options
 
-1. **Manual recipe:** fully inspectable but slowest setup.
-2. **Unsigned template download:** useful on older iOS/macOS combinations and as source material; rejected by modern Shortcuts.
-3. **Sign on a Mac:** `shortcuts sign --mode anyone --input unsigned.shortcut --output signed.shortcut`; best prototype distribution if Nayeem has a Mac.
-4. **iCloud shared link:** best user experience once a canonical signed shortcut exists; requires someone to create/upload it through iCloud.
+1. **Reusable signed installer:** generate one generic Spotify shortcut and one generic Apple Music shortcut, sign them once on an iCloud-signed-in Mac, and serve those token-free builds from the Worker. Spotify personalization moves into an import question asking for the listener's setup key; Apple Music needs no personal value. This is the best prototype path.
+2. **iCloud shared link:** even better recipient UX once the canonical generic shortcut exists, but creating the link still requires an Apple device signed into iCloud. Banger supports canonical links through `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL`.
+3. **Manual recipe:** fully inspectable but too slow and error-prone for normal setup.
+4. **Unsigned template download:** useful as source material, but verified as rejected by modern Shortcuts.
 5. **Native app:** expensive but the only robust long-term distribution path.
 
-The repo implements the generation side of 2 and documents 1/3/4.
+The repo implements 1's generation, export, and serving path. It still needs one Apple-device signing event outside the Worker; that is an Apple platform requirement, not an implementation gap the Worker can remove.

@@ -26,7 +26,16 @@ test('setup page and config render', async () => {
   new vm.Script(script);
   const config = await worker.fetch(request('/api/config'), {});
   assert.equal(config.status, 200);
-  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory' });
+  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory', signedShortcuts: { spotify: false, apple: false } });
+  assert.ok(!html.includes('Demo mode'));
+  assert.ok(!html.includes('manual setup'));
+  assert.ok(!html.includes('OCR'));
+});
+
+test('signed shortcut route is explicit when no signed build exists', async () => {
+  const response = await worker.fetch(request('/shortcut/spotify'), {});
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error, 'signed_shortcut_unavailable');
 });
 
 test('extract endpoint returns candidates and Apple query text', async () => {
@@ -44,6 +53,18 @@ test('Apple shortcut generation substitutes playlist and API URL', async () => {
   assert.match(xml, /https:\/\/banger\.test\/api\/extract/);
   assert.match(xml, /Banger &amp; Friends/);
   assert.match(xml, /is\.workflow\.actions\.searchitunes/);
+});
+
+test('Spotify shortcut template carries a setup-key import question', async () => {
+  const backing = new Map();
+  const installToken = 'token-abc-12345678901234567890';
+  backing.set('user:' + await sha256Hex(installToken), JSON.stringify({ service: 'spotify' }));
+  const env = { BANGER_KV: { async get(key, type) { const value = backing.get(key); return value == null ? null : type === 'json' ? JSON.parse(value) : value; } } };
+  const response = await worker.fetch(postJson('/api/shortcut', { service: 'spotify', installToken }), env);
+  assert.equal(response.status, 200);
+  const xml = await response.text();
+  assert.match(xml, /Paste your Banger setup key/);
+  assert.ok(xml.includes(installToken));
 });
 
 test('Spotify shortcut generation requires a connected install', async () => {
