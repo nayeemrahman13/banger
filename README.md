@@ -102,8 +102,8 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    shortcuts sign --mode anyone --input "Banger for Spotify.shortcut" --output "Banger for Spotify signed.shortcut"
    shortcuts sign --mode anyone --input "Banger for Apple Music.shortcut" --output "Banger for Apple Music signed.shortcut"
    # copy the signed files back, then upload them to this deployment:
-   npx wrangler kv key put installer:spotify --path "Banger for Spotify signed.shortcut" --binding BANGER_KV --env production
-   npx wrangler kv key put installer:apple --path "Banger for Apple Music signed.shortcut" --binding BANGER_KV --env production
+   npx wrangler kv key put installer:spotify --path "Banger for Spotify signed.shortcut" --binding BANGER_KV --env production --remote
+   npx wrangler kv key put installer:apple --path "Banger for Apple Music signed.shortcut" --binding BANGER_KV --env production --remote
    ```
 
    The Spotify installer asks once for the listener's setup key; the Apple Music installer has no personal value embedded. If canonical iCloud sharing links are created instead, configure `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL` and Banger will send installers there.
