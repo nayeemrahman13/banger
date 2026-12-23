@@ -112,11 +112,14 @@ let service = 'spotify';
 let installToken = localStorage.getItem('banger:spotify:installToken') || null;
 const fragment = new URLSearchParams(window.location.hash.slice(1));
 const callbackInstallToken = fragment.get('install');
-if (callbackInstallToken) {
+const callbackNonce = fragment.get('nonce');
+const pendingNonce = localStorage.getItem('banger:spotify:pendingNonce');
+if (callbackInstallToken && callbackNonce && callbackNonce === pendingNonce) {
   installToken = callbackInstallToken;
   localStorage.setItem('banger:spotify:installToken', installToken);
-  history.replaceState(null, '', window.location.pathname + window.location.search);
+  localStorage.removeItem('banger:spotify:pendingNonce');
 }
+if (callbackInstallToken) history.replaceState(null, '', window.location.pathname + window.location.search);
 const $ = (id) => document.getElementById(id);
 $('redirectUri').textContent = origin + '/auth/spotify/callback';
 function toast(message) { const t=$('toast'); t.textContent=message; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
@@ -175,9 +178,12 @@ $('setupBtn').onclick = async () => {
   }
   try {
     $('setupBtn').disabled = true;
-    const data = await api('/api/setup/start',{service:'spotify',playlistName,clientId:$('clientId').value.trim()});
+    const clientNonce = crypto.randomUUID() + crypto.randomUUID();
+    localStorage.setItem('banger:spotify:pendingNonce', clientNonce);
+    const data = await api('/api/setup/start',{service:'spotify',playlistName,clientId:$('clientId').value.trim(),clientNonce});
     window.location.href = data.authUrl;
   } catch (error) {
+    localStorage.removeItem('banger:spotify:pendingNonce');
     $('setupStatus').classList.remove('hidden');
     $('setupStatus').innerHTML='<span class="warn">'+escapeHtml(error.message)+'</span>';
   } finally { $('setupBtn').disabled=false; }

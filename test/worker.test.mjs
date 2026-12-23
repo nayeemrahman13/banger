@@ -52,6 +52,12 @@ test('setup start explains missing Spotify client id', async () => {
   assert.equal((await response.json()).error, 'spotify_client_id_required');
 });
 
+test('setup start requires a browser nonce', async () => {
+  const response = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'client_nonce_required');
+});
+
 test('Spotify OAuth errors are escaped before rendering', async () => {
   const response = await worker.fetch(request('/auth/spotify/callback?error=%3Cscript%3Ealert(1)%3C%2Fscript%3E'), {});
   assert.equal(response.status, 200);
@@ -61,7 +67,7 @@ test('Spotify OAuth errors are escaped before rendering', async () => {
 });
 
 test('setup start and OAuth start create a Spotify authorize redirect', async () => {
-  const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
+  const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123', clientNonce: 'nonce-12345678901234567890' }), {});
   assert.equal(start.status, 200);
   const { authUrl } = await start.json();
   const oauth = await worker.fetch(new Request(authUrl), {});
@@ -98,7 +104,7 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
   };
 
   try {
-    const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
+    const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123', clientNonce: 'nonce-12345678901234567890' }), {});
     const { authUrl } = await start.json();
     const oauth = await worker.fetch(new Request(authUrl), {});
     const authorize = new URL(oauth.headers.get('location'));
@@ -107,8 +113,10 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
     assert.equal(callback.status, 302);
     const redirectUrl = new URL(callback.headers.get('location'));
     const setupId = redirectUrl.searchParams.get('setup');
-    const installToken = new URLSearchParams(redirectUrl.hash.slice(1)).get('install');
+    const fragment = new URLSearchParams(redirectUrl.hash.slice(1));
+    const installToken = fragment.get('install');
     assert.ok(installToken);
+    assert.equal(fragment.get('nonce'), 'nonce-12345678901234567890');
     const status = await worker.fetch(request(`/api/setup/status?id=${encodeURIComponent(setupId)}`), {});
     const setup = await status.json();
     assert.equal(setup.status, 'connected');

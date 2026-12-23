@@ -137,9 +137,12 @@ async function decryptRefreshToken(env, user) {
   }
 }
 
-function setupPageUrl(origin, setupId, installToken = '') {
-  const fragment = installToken ? `#install=${encodeURIComponent(installToken)}` : '';
-  return `${origin}/?setup=${encodeURIComponent(setupId)}${fragment}`;
+function setupPageUrl(origin, setupId, installToken = '', clientNonce = '') {
+  const fragment = new URLSearchParams();
+  if (installToken) fragment.set('install', installToken);
+  if (clientNonce) fragment.set('nonce', clientNonce);
+  const suffix = fragment.size ? `#${fragment}` : '';
+  return `${origin}/?setup=${encodeURIComponent(setupId)}${suffix}`;
 }
 
 function renderOAuthResult(title, message, ok = false) {
@@ -156,11 +159,14 @@ async function handleSetupStart(request, env, origin) {
       detail: 'Set SPOTIFY_CLIENT_ID on the Worker or paste a Spotify app client ID in setup.',
     });
   }
+  const clientNonce = String(body.clientNonce || '');
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(clientNonce)) return error('client_nonce_required', 400);
   const setup = {
     id: randomToken(18),
     service,
     playlistName: playlistNameFrom(body),
     clientId,
+    clientNonce,
     status: 'pending',
     createdAt: new Date().toISOString(),
   };
@@ -231,7 +237,7 @@ async function handleSpotifyCallback(url, env, origin) {
       playlistName: user.playlistName,
       createdAt: new Date().toISOString(),
     });
-    return Response.redirect(setupPageUrl(origin, setup.id, installToken), 302);
+    return Response.redirect(setupPageUrl(origin, setup.id, installToken, setup.clientNonce), 302);
   } catch (err) {
     await saveSetupResult(env, setup.id, {
       status: 'error',
