@@ -409,7 +409,7 @@ async function handleShortcut(request, env, origin) {
     .replaceAll('__BANGER_API_URL__', xmlEscape(origin))
     .replaceAll('__BANGER_INSTALL_TOKEN__', xmlEscape(installToken))
     .replaceAll('__BANGER_PLAYLIST_NAME__', xmlEscape(playlistName));
-  const filename = service === 'spotify' ? 'Banger for Spotify.shortcut' : 'Banger for Apple Music.shortcut';
+  const filename = 'Banger.shortcut';
   return new Response(xml, {
     headers: {
       'content-type': 'application/octet-stream',
@@ -437,7 +437,7 @@ function handleSignedShortcut(service, env) {
   if (externalUrl) return Response.redirect(externalUrl, 302);
   const bytes = signedShortcutData(service, env);
   if (!bytes) return error('signed_shortcut_unavailable', 404);
-  const filename = service === 'spotify' ? 'Banger for Spotify.shortcut' : 'Banger for Apple Music.shortcut';
+  const filename = 'Banger.shortcut';
   return new Response(bytes, {
     headers: {
       'content-type': 'application/octet-stream',
