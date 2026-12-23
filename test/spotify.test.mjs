@@ -31,3 +31,13 @@ test('searchSpotifyTrack rejects an artist match with an unrelated title', async
   const match = await searchSpotifyTrack('token', { title: 'A Totally Different Song', artist: 'Carly Rae Jepsen' }, { fetchImpl });
   assert.equal(match, null);
 });
+
+test('searchSpotifyTrack matches apostrophes dropped by OCR', async () => {
+  const fetchImpl = async () => Response.json({
+    tracks: {
+      items: [{ id: 'queen', uri: 'spotify:track:queen', name: 'Don’t Stop Me Now', artists: [{ name: 'Queen' }] }],
+    },
+  });
+  const match = await searchSpotifyTrack('token', { title: 'Dont Stop Me Now', artist: 'Queen' }, { fetchImpl });
+  assert.equal(match?.spotifyId, 'queen');
+});

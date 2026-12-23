@@ -121,7 +121,7 @@ export async function ensurePlaylist(accessToken, playlistName, options, ownerId
 }
 
 function normalize(value) {
-  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['’‘`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
 function scoreTrack(candidate, title, artist) {
