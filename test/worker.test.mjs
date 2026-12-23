@@ -157,6 +157,9 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
     if (value.startsWith('https://api.spotify.com/v1/search?')) {
       return Response.json({ tracks: { items: [{ id: 'track-1', uri: 'spotify:track:track-1', name: 'Song One', artists: [{ name: 'Artist One' }], external_urls: { spotify: 'https://open.spotify.com/track/track-1' } }] } });
     }
+    if (value.startsWith('https://itunes.apple.com/search?')) {
+      return Response.json({ results: [{ kind: 'song', trackName: 'Song One', artistName: 'Artist One', trackId: 1, trackViewUrl: 'https://music.apple.com/us/song/song-one/1' }] });
+    }
     if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') return Response.json({ items: [] });
     if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });
     return new Response('unexpected fetch', { status: 500 });

@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractSongs, extractUrls, inferTextCandidates, parseMusicUrl } from '../src/extract.mjs';
 test('ordinary chat without music wording yields no songs', async () => {
-  const result = await extractSongs('happy birthday!\nhope you have the best day\nsee you next weekend');
+  const emptyFetch = async () => Response.json({ results: [] });
+  const result = await extractSongs('happy birthday!\nhope you have the best day\nsee you next weekend', { fetchImpl: emptyFetch });
   assert.deepEqual(result.songs, []);
   assert.deepEqual(result.appleQueries, []);
 });
@@ -59,4 +60,51 @@ test('extractSongs dedupes direct-link metadata against matching text', async ()
   const result = await extractSongs('Cut To The Feeling - Carly Rae Jepsen\nhttps://open.spotify.com/track/abc', { fetchImpl });
   assert.equal(result.songs.length, 1);
   assert.equal(result.songs[0].service, 'spotify');
+});
+
+
+function catalogFetch() {
+  return async (url) => {
+    const term = new URL(String(url)).searchParams.get('term')?.toLowerCase() || '';
+    const results = [];
+    if (term.includes('espresso') || term.includes('expresso') || term.includes('sabrina') || term.includes('carpentar')) {
+      results.push(
+        { kind: 'song', trackName: 'Espresso (On Vacation Version)', artistName: 'Sabrina Carpenter', collectionName: 'Espresso', trackId: 2 },
+        { kind: 'song', trackName: 'Espresso', artistName: 'Sabrina Carpenter', collectionName: "Short n' Sweet", trackId: 1 },
+      );
+    }
+    if (term.includes('pink') || term.includes('pony') || term.includes('chappell') || term.includes('roan')) {
+      results.push({ kind: 'song', trackName: 'Pink Pony Club', artistName: 'Chappell Roan', collectionName: 'The Rise and Fall of a Midwest Princess', trackId: 3 });
+    }
+    return Response.json({ results });
+  };
+}
+
+test('text extraction validates, pairs, and corrects music candidates conservatively', async () => {
+  const cases = [
+    {
+      name: 'screenshot UI noise',
+      text: "9:41\nEspresso\nSabrina Carpenter\nShort n' Sweet\nLyrics\nShare",
+      expected: [['Espresso', 'Sabrina Carpenter']],
+    },
+    {
+      name: 'adjacent songs do not cross-pair',
+      text: 'pink pony club\nchappell roan\nespresso\nsabrina carpenter',
+      expected: [['Pink Pony Club', 'Chappell Roan'], ['Espresso', 'Sabrina Carpenter']],
+    },
+    {
+      name: 'typos canonicalize',
+      text: 'expresso - Sabrina Carpentar',
+      expected: [['Espresso', 'Sabrina Carpenter']],
+    },
+    {
+      name: 'chat wording is stripped',
+      text: 'you have to listen to Pink Pony Club by Chappell Roan',
+      expected: [['Pink Pony Club', 'Chappell Roan']],
+    },
+  ];
+  for (const item of cases) {
+    const result = await extractSongs(item.text, { fetchImpl: catalogFetch() });
+    assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), item.expected, item.name);
+  }
 });

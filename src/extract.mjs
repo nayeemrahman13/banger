@@ -172,7 +172,7 @@ function noiseLine(line) {
   if (/^\d{1,2}:\d{2}(?:\s?[ap]m)?$/i.test(value)) return true;
   if (/^(mon|tue|wed|thu|fri|sat|sun)/i.test(value) && value.length < 35) return true;
   if (/^https?:\/\//i.test(value)) return true;
-  if (/^(apple music|spotify|song|album|playlist)$/i.test(value)) return true;
+  if (/^(apple music|spotify|song|album|playlist|lyrics|share|more|queue|playing|paused|repeat|shuffle|explicit|done|close|now playing)$/i.test(value)) return true;
   if (/^(open in|listen on)\b/i.test(value) && value.length < 45) return true;
   return false;
 }
@@ -193,6 +193,14 @@ function plausiblePart(value) {
   return /[\p{L}]/u.test(value);
 }
 
+function stripIntentPrefix(value) {
+  let result = String(value || '').trim().replace(/^["']+|["']+$/g, '');
+  const cue = result.match(/\b(?:listen to|hear|playing|play|check out|stream|add)\s+(.+)$/i);
+  if (cue?.[1]) result = cue[1].trim();
+  result = result.replace(/^(?:then|so|well|oh|hey|yo)[,\s]+/i, '');
+  return result.replace(/^["']+|["']+$/g, '').trim();
+}
+
 function splitDelimited(line) {
   const patterns = [
     /^(.{2,80}?)\s+[–—]\s+(.{2,80})$/,
@@ -202,18 +210,18 @@ function splitDelimited(line) {
   for (const pattern of patterns) {
     const match = line.match(pattern);
     if (match && plausiblePart(match[1]) && plausiblePart(match[2])) {
-      return { title: match[1].trim(), artist: match[2].trim() };
+      return { title: stripIntentPrefix(match[1]), artist: stripIntentPrefix(match[2]) };
     }
   }
   const dot = line.match(/^(.{2,80}?)\s+·\s+(.{2,80})$/);
   if (dot && plausiblePart(dot[1]) && plausiblePart(dot[2])) {
     // Streaming pages commonly render Artist · Title.
-    return { title: dot[2].trim(), artist: dot[1].trim() };
+    return { title: stripIntentPrefix(dot[2]), artist: stripIntentPrefix(dot[1]) };
   }
   return null;
 }
 
-export function inferTextCandidates(text, { includeAdjacent = false } = {}) {
+export function inferTextCandidates(text, { includeAdjacent = true } = {}) {
   const lines = normalizeWhitespace(text)
     .split('\n')
     .map(cleanCandidateLine)
@@ -238,6 +246,118 @@ export function inferTextCandidates(text, { includeAdjacent = false } = {}) {
     }
   }
   return candidates;
+}
+
+function stripVersionSuffix(value) {
+  return String(value || '')
+    .replace(/\s*[\[(][^\])]*(?:version|remix|edit|live|acoustic|vacation|radio|deluxe|remastered)[^\])]*[\])]/gi, ' ')
+    .replace(/\s+-\s+(?:single|ep|remix|version|live|acoustic).*$/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a, b) {
+  if (a === b) return 0;
+  if (!a) return b.length;
+  if (!b) return a.length;
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function textSimilarity(wanted, got) {
+  const a = normalize(wanted);
+  const b = normalize(got);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const coreA = normalize(stripVersionSuffix(wanted));
+  const coreB = normalize(stripVersionSuffix(got));
+  let score = 0;
+  if (coreA && coreB && coreA === coreB) score = 0.97;
+  if (a.includes(b) || b.includes(a) || (coreA && coreB && (coreA.includes(coreB) || coreB.includes(coreA)))) {
+    score = Math.max(score, 0.86);
+  }
+  const length = Math.max(a.length, b.length);
+  const characterScore = length ? 1 - (levenshtein(a, b) / length) : 0;
+  const wantedTokens = new Set(a.split(' ').filter(Boolean));
+  const gotTokens = new Set(b.split(' ').filter(Boolean));
+  const overlap = [...wantedTokens].filter((token) => gotTokens.has(token)).length;
+  const tokenScore = overlap / Math.max(1, Math.min(wantedTokens.size, gotTokens.size));
+  return Math.max(score, characterScore, tokenScore * 0.88);
+}
+
+function artistSimilarity(wanted, got) {
+  const artistParts = String(got || '').split(/\s*(?:,|&|\bfeat\.?|\bfeaturing\b|\bwith\b)\s*/i).filter(Boolean);
+  return Math.max(textSimilarity(wanted, got), ...artistParts.map((part) => textSimilarity(wanted, part)));
+}
+
+function catalogMatchScore(candidate, result) {
+  const titleScore = Math.max(
+    textSimilarity(candidate.title, result.trackName),
+    textSimilarity(candidate.title, stripVersionSuffix(result.trackName)) * 0.93,
+  );
+  const artistScore = artistSimilarity(candidate.artist, result.artistName);
+  return {
+    titleScore,
+    artistScore,
+    score: (titleScore * 0.68) + (artistScore * 0.32),
+  };
+}
+
+async function searchItunes(fetchImpl, term, country) {
+  const params = new URLSearchParams({ term, entity: 'song', limit: '10', country });
+  try {
+    const data = await fetchJson(fetchImpl, `https://itunes.apple.com/search?${params}`, {}, 5000);
+    return data.results || [];
+  } catch {
+    return [];
+  }
+}
+
+function artistQueryTerms(artist) {
+  const words = String(artist || '').split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
+  return [...new Set([words[0], words[words.length - 1]].filter(Boolean))];
+}
+
+async function validateTextCandidate(candidate, fetchImpl, country) {
+  const terms = artistQueryTerms(candidate.artist);
+  const queries = [...new Set([
+    `${candidate.title} ${candidate.artist}`.trim(),
+    ...terms.map((term) => `${candidate.title} ${term}`.trim()),
+  ])].slice(0, 3);
+  const groups = await Promise.all(queries.map((query) => searchItunes(fetchImpl, query, country)));
+  let best = null;
+  for (const result of groups.flat()) {
+    if (!result?.trackName || !result?.artistName) continue;
+    const scored = catalogMatchScore(candidate, result);
+    if (!best || scored.score > best.score) best = { ...scored, result };
+  }
+  if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;
+  return {
+    ...candidate,
+    title: best.result.trackName,
+    artist: best.result.artistName,
+    album: best.result.collectionName,
+    appleTrackId: best.result.trackId,
+    storeUrl: best.result.trackViewUrl,
+    confidence: Math.min(0.93, 0.68 + (best.score * 0.25)),
+    matched: true,
+  };
+}
+
+async function validateTextCandidates(candidates, fetchImpl, country) {
+  const validated = await Promise.all(candidates.slice(0, 8).map((candidate) => validateTextCandidate(candidate, fetchImpl, country)));
+  return validated.filter(Boolean);
 }
 
 function keyFor(song) {
@@ -275,9 +395,8 @@ export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = 
     songs.push(...direct.map((parsed) => ({ ...parsed, confidence: 0.95 })));
   }
 
-  for (const candidate of inferTextCandidates(text)) {
-    songs.push(candidate);
-  }
+  const textCandidates = await validateTextCandidates(inferTextCandidates(text), fetchImpl, country);
+  songs.push(...textCandidates);
 
   const seen = new Set();
   const canonicalSeen = new Set();
