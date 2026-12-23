@@ -352,7 +352,7 @@ function collapseLiveVersionDetails(value) {
   return String(value || '')
     .replace(/[\[(]\s*live\b[^\])]*[\])]/gi, ' live ')
     .replace(/\s+-\s+live\b.*$/i, ' live')
-    .replace(/\blive\s+(?:at|from|in)\b.*$/i, 'live')
+    .replace(/(.+\s)live\s+(?:at|from|in)\b.*$/i, '$1live')
     .replace(/\s+/g, ' ')
     .trim();
 }

@@ -182,6 +182,12 @@ test('venues sharing a feature parenthetical still match', async () => {
   assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (Live at Venue)', 'Main Artist · Guest Artist']]);
 });
 
+test('ordinary titles beginning with live are not collapsed', async () => {
+  const html = appleSearchHtml([{ trackName: 'Live in the City', artistName: 'Main Artist · Guest Artist', trackId: 64 }]);
+  const result = await extractSongs('Live in the Moment (feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('artist names beginning with and stay distinct', async () => {
   const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · And One', trackId: 63 }]);
   const result = await extractSongs('Base Song (feat. One) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
