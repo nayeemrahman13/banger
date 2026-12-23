@@ -145,6 +145,9 @@ test('Spotify duplicate detection reads the current item schema', async () => {
     calls.push([init.method || 'GET', value]);
     if (value === 'https://accounts.spotify.com/api/token') return Response.json({ access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600 });
     if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') {
+      if (!new URL(value).searchParams.get('offset')) {
+        return Response.json({ items: [], next: 'https://api.spotify.com/v1/playlists/playlist-1/items?offset=100&limit=100' });
+      }
       return Response.json({ items: [{ item: { uri: 'spotify:track:existing', id: 'existing' } }], next: null });
     }
     if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });

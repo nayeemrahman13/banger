@@ -290,11 +290,15 @@ async function refreshUserAccessToken(env, user, installToken) {
 async function existingPlaylistUris(accessToken, playlistId) {
   const uris = new Set();
   try {
-    const data = await spotifyRequest(`/playlists/${encodeURIComponent(playlistId)}/items?limit=100&fields=items(track(uri,id),item(uri,id)),next`, accessToken);
-    for (const entry of data?.items || []) {
-      const item = entry?.item || entry?.track;
-      if (item?.uri) uris.add(item.uri);
-      if (item?.id) uris.add(`spotify:track:${item.id}`);
+    let nextPath = `/playlists/${encodeURIComponent(playlistId)}/items?limit=100&fields=items(track(uri,id),item(uri,id)),next`;
+    for (let page = 0; page < 20 && nextPath; page += 1) {
+      const data = await spotifyRequest(nextPath, accessToken);
+      for (const entry of data?.items || []) {
+        const item = entry?.item || entry?.track;
+        if (item?.uri) uris.add(item.uri);
+        if (item?.id) uris.add(`spotify:track:${item.id}`);
+      }
+      nextPath = data?.next ? data.next.replace('https://api.spotify.com/v1', '') : null;
     }
   } catch {
     // Duplicate prevention is best-effort; adding should still proceed.
