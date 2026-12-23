@@ -404,7 +404,7 @@ async function validateTextCandidate(candidate, fetchImpl, country) {
 }
 
 async function validateTextCandidates(candidates, fetchImpl, country) {
-  const validated = await Promise.all(candidates.slice(0, 8).map((candidate) => validateTextCandidate(candidate, fetchImpl, country)));
+  const validated = await Promise.all(candidates.slice(0, 12).map((candidate) => validateTextCandidate(candidate, fetchImpl, country)));
   return validated.filter(Boolean);
 }
 

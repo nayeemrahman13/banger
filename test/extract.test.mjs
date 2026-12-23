@@ -111,6 +111,24 @@ function catalogFetch() {
   };
 }
 
+test('five alternating screenshot rows are all validated', async () => {
+  const pairs = [
+    ['Alpha Song', 'Artist One'],
+    ['Beta Song', 'Artist Two'],
+    ['Gamma Song', 'Artist Three'],
+    ['Delta Song', 'Artist Four'],
+    ['Omega Song', 'Artist Five'],
+  ];
+  const fetchImpl = async (url) => {
+    const term = new URL(String(url)).searchParams.get('term')?.toLowerCase() || '';
+    const index = pairs.findIndex(([title, artist]) => term.includes(title.toLowerCase()) && term.includes(artist.toLowerCase()));
+    return new Response(appleSearchHtml(index >= 0 ? [{ trackName: pairs[index][0], artistName: pairs[index][1], trackId: 20 + index }] : []), { status: 200 });
+  };
+  const text = pairs.flatMap((pair) => pair).join('\n');
+  const result = await extractSongs(text, { fetchImpl });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), pairs);
+});
+
 test('short title fragments do not validate longer requested songs', async () => {
   const html = appleSearchHtml([{ trackName: 'One', artistName: 'U2', trackId: 11 }]);
   const result = await extractSongs('One Tree Hill - U2', { fetchImpl: async () => new Response(html, { status: 200 }) });
