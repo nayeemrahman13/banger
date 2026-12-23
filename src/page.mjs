@@ -6,22 +6,25 @@ export function renderSetupPage(origin) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#fff7ef">
+  <meta name="theme-color" content="#171419">
   <meta name="color-scheme" content="light">
   <title>Banger — songs from texts</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Cpath d='M40 16v24.5a8.5 8.5 0 1 1-4-7.2V22l14-3v19.5' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ff4d67'/%3E%3Cpath d='M40 16v24.5a8.5 8.5 0 1 1-4-7.2V22l14-3v19.5' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <style>
     :root{
       color-scheme:light;
-      --bg:#fff7ef;
+      --bg:#171419;
       --surface:#fffdf9;
       --ink:#241821;
-      --muted:#76646e;
-      --line:rgba(36,24,33,.11);
-      --blue:#f43f5e;
+      --muted:#71616c;
+      --line:rgba(36,24,33,.12);
+      --blue:#ff4d67;
       --blue-soft:#fff0f3;
+      --hero:#fffaf5;
+      --hero-muted:#b9adb8;
+      --hero-line:rgba(255,255,255,.13);
       --green:#1db954;
       --pink:#fa2d48;
       --fill:#f3e7df;
@@ -37,7 +40,7 @@ export function renderSetupPage(origin) {
       margin:0;
       min-height:100svh;
       background:var(--bg);
-      color:var(--ink);
+      color:var(--hero);
       font:16px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
       font-optical-sizing:auto;
       text-rendering:optimizeLegibility;
@@ -49,24 +52,30 @@ export function renderSetupPage(origin) {
     }
     .topbar{display:flex;align-items:center;justify-content:space-between;min-height:34px;margin-bottom:36px}
     .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.01em}
-    .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#ff7a18,var(--blue) 58%,#8b2fd6);color:white;font-size:15px;line-height:1;box-shadow:0 4px 12px rgba(244,63,94,.28)}
-    .step-label{color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
-    .progress{height:3px;border-radius:99px;background:rgba(0,0,0,.08);overflow:hidden;margin:10px 0 28px}
+    .mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--blue);color:white;font-size:15px;line-height:1;box-shadow:0 4px 14px rgba(255,77,103,.3)}
+    .step-label{color:var(--hero-muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+    .progress{height:3px;border-radius:99px;background:var(--hero-line);overflow:hidden;margin:10px 0 28px}
     .progress span{display:block;width:100%;height:100%;background:var(--blue);border-radius:inherit;transform:scaleX(.25);transform-origin:left;transition:transform 220ms var(--ease-out)}
-    h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:800}
-    h1 em{font-family:ui-serif,"New York",Georgia,serif;font-style:italic;font-weight:700;letter-spacing:-.055em;color:var(--blue)}
-    .hero-art{display:flex;align-items:end;gap:5px;height:42px;margin:0 0 20px}
-    .hero-art i{display:block;width:7px;border-radius:99px;background:linear-gradient(180deg,#ffb020,var(--blue));animation:eq 1.8s var(--ease-out) infinite alternate;box-shadow:0 2px 8px rgba(244,63,94,.16)}
-    .hero-art i:nth-child(1){height:18px}.hero-art i:nth-child(2){height:34px;animation-delay:.15s}.hero-art i:nth-child(3){height:25px;animation-delay:.3s}.hero-art i:nth-child(4){height:40px;animation-delay:.45s}.hero-art i:nth-child(5){height:21px;animation-delay:.6s}
-    @keyframes eq{to{transform:scaleY(.55);opacity:.72}}
-    .lede{font-size:20px;line-height:1.38;letter-spacing:-.01em;color:var(--muted);margin:0 0 30px;max-width:34rem}
-    .lede b{color:var(--ink);font-weight:650}
+    h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:800;color:var(--hero)}
+    h1 em{font-style:normal;color:var(--blue);letter-spacing:-.05em}
+    .story{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:10px;margin:30px 0 0;max-width:560px}
+    .story-card{min-height:96px;border-radius:16px;padding:13px;display:flex;flex-direction:column;justify-content:space-between}
+    .story-message{background:#241d26;border:1px solid var(--hero-line);color:var(--hero);transform:rotate(-1deg)}
+    .story-playlist{background:var(--surface);color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.24);transform:rotate(1deg)}
+    .story-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:750}
+    .story-message .story-label{color:#a99eaa}.story-playlist .story-label{color:var(--muted)}
+    .story-card b{font-size:15px;letter-spacing:-.01em;line-height:1.25}
+    .story-arrow{color:var(--blue);font-size:25px;text-align:center;font-weight:800}
+    .story-status{color:#008a45;font-size:12px;font-weight:700}
+    .lede{font-size:20px;line-height:1.38;letter-spacing:-.01em;color:var(--hero-muted);margin:0;max-width:34rem}
+    .lede b{color:var(--hero);font-weight:650}
     .panel{
       background:var(--surface);
+      color:var(--ink);
       border:1px solid var(--line);
-      border-radius:24px;
+      border-radius:20px;
       padding:24px;
-      box-shadow:0 1px 2px rgba(36,24,33,.035),0 16px 40px rgba(96,45,62,.07);
+      box-shadow:0 24px 80px rgba(0,0,0,.34);
     }
     .panel:not(.hidden){animation:panel-in 180ms var(--ease-out) both}
     @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -102,7 +111,7 @@ export function renderSetupPage(origin) {
       min-height:52px;
       border:0;
       border-radius:999px;
-      background:var(--blue);
+      background:var(--ink);
       color:white;
       font:inherit;
       font-weight:650;
@@ -135,18 +144,28 @@ export function renderSetupPage(origin) {
     .handoff-url{color:var(--muted);font-size:14px;text-align:center;word-break:break-all;margin-top:10px}
     .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);background:rgba(29,29,31,.92);backdrop-filter:blur(16px);color:white;padding:11px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out);pointer-events:none;max-width:calc(100vw - 32px);z-index:5;font-size:14px}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    .footer{margin-top:22px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0}
+    .footer{margin-top:22px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0}.footer .text-button{color:var(--hero-muted)}
+    @media(min-width:900px){
+      main{width:min(100% - 64px,1120px);display:grid;grid-template-columns:minmax(0,1fr) 420px;column-gap:72px;align-items:start}
+      .topbar,.progress{grid-column:1/-1}
+      .hero{grid-column:1;padding-top:44px}
+      .panel{grid-column:2;grid-row:3;margin-top:44px}
+      .footer{grid-column:1/-1}
+      h1{font-size:clamp(52px,5.7vw,68px)}
+      .lede{font-size:21px}
+      .story{margin-top:36px}
+    }
     @media (hover:hover) and (pointer:fine){
       .service:hover{border-color:rgba(0,0,0,.18)}
       .service.active:hover{border-color:var(--blue)}
       button:not(:disabled):hover,.button:hover{filter:brightness(.96)}
       button.secondary:not(:disabled):hover{background:#dedee3}
-      button.text-button:hover{color:var(--ink)}
+      button.text-button:hover{color:var(--hero)}
     }
     @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
     .panel h2:focus{outline:none}
-    @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px;margin-bottom:18px}.hero-art{height:26px;margin-bottom:14px}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.service{min-height:64px;padding-top:10px;padding-bottom:10px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
-    @media(max-height:800px) and (pointer:fine){main{padding-top:14px}.topbar{margin-bottom:18px}.progress{margin-bottom:16px}h1{font-size:42px;margin-bottom:8px}.lede{font-size:17px;margin-bottom:14px}.hero-art{height:24px;margin-bottom:14px}.panel{padding:16px 18px}.panel h2{font-size:24px}.handoff-qr{padding:10px;margin-top:10px}.handoff-qr svg{width:150px}}
+    @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px}.story{display:none}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.service{min-height:64px;padding-top:10px;padding-bottom:10px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
+    @media(max-height:600px){main{padding-top:calc(8px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:10px}.progress{margin-bottom:10px}h1{font-size:29px;margin-bottom:6px}.lede{font-size:15.5px;line-height:1.32}.story{display:none}.panel{padding:14px;border-radius:18px}.kicker{margin-bottom:4px}.panel h2{font-size:21px;margin-bottom:6px}.service-grid{gap:8px;margin-top:10px}.service{min-height:56px;gap:10px;padding:8px 36px 8px 8px;border-radius:14px}.service-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:16px}.service-copy b{font-size:15px}.service-copy span{font-size:13px;line-height:1.25}}
     @media (prefers-reduced-motion:reduce){
       *,*:before,*:after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
       .panel:not(.hidden){animation:none}
@@ -160,9 +179,15 @@ export function renderSetupPage(origin) {
     <div class="step-label" id="progressLabel">Step 1 of 4</div>
   </div>
   <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
-  <h1>Songs from <em>texts</em>, saved.</h1>
-  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
-  <div class="hero-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="hero">
+    <h1>Songs from <em>texts</em>, saved.</h1>
+    <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
+    <div class="story" aria-hidden="true">
+      <div class="story-card story-message"><span class="story-label">Text message</span><b>“Pink Pony Club”</b></div>
+      <div class="story-arrow">→</div>
+      <div class="story-card story-playlist"><span class="story-label">Banger playlist</span><b>Pink Pony Club</b><span class="story-status">Added</span></div>
+    </div>
+  </div>
 
   <section class="panel" id="choosePanel">
     <p class="kicker">Choose service</p>
