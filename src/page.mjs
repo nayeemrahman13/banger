@@ -224,13 +224,13 @@ $('downloadBtn').onclick = async () => {
 
 $('copyRecipeBtn').onclick = async () => {
   const playlistName = $('playlistName').value.trim() || 'Banger';
-  const recipe = 'Banger manual shortcut setup\n\nBackend: '+origin+'\nPlaylist: '+playlistName+'\n\n1. In Shortcuts, create a shortcut named Banger. In its details, accept text, images, and URLs; set “If there is no input” to Get Clipboard.\n2. Add Get Images from Shortcut Input, then Extract Text from Image.\n3. Add Get Text from Shortcut Input, then Combine Text with the shared text and OCR text separated by new lines.\n4. Add Get Contents of URL: POST '+origin+(service==='spotify'?'/api/add':'/api/extract')+' as JSON with text set to Combined Text and source set to shortcut.\n'+(service==='spotify'?'5. Add an Authorization header: Bearer '+ (installToken || '<install token>') +'. Read summary from the response and show it as a notification.\n':'5. Read appleQueriesText, split it by new lines, repeat each line, Find iTunes Store Items (Music → Songs, limit 1), take the first item, and add it to playlist '+playlistName+'.\n')+'\nThen create the Message automation from step 4 on the Banger setup page.';
+  const recipe = 'Banger manual shortcut setup\\n\\nBackend: '+origin+'\\nPlaylist: '+playlistName+'\\n\\n1. In Shortcuts, create a shortcut named Banger. In its details, accept text, images, and URLs; set “If there is no input” to Get Clipboard.\\n2. Add Get Images from Shortcut Input, then Extract Text from Image.\\n3. Add Get Text from Shortcut Input, then Combine Text with the shared text and OCR text separated by new lines.\\n4. Add Get Contents of URL: POST '+origin+(service==='spotify'?'/api/add':'/api/extract')+' as JSON with text set to Combined Text and source set to shortcut.\\n'+(service==='spotify'?'5. Add an Authorization header: Bearer '+ (installToken || '<install token>') +'. Read summary from the response and show it as a notification.\\n':'5. Read appleQueriesText, split it by new lines, repeat each line, Find iTunes Store Items (Music → Songs, limit 1), take the first item, and add it to playlist '+playlistName+'.\\n')+'\\nThen create the Message automation from step 4 on the Banger setup page.';
   await navigator.clipboard.writeText(recipe);
   toast('Manual setup copied');
 };
 
 $('copyAutomationBtn').onclick = async () => {
-  await navigator.clipboard.writeText('Banger message automation\n\n1. Shortcuts → Automation → + → Message.\n2. Sender: choose the friend, or Message Contains: spotify.com / music.apple.com.\n3. Choose Run Immediately.\n4. Add Run Shortcut → Banger. If asked for input, choose Shortcut Input → Content.');
+  await navigator.clipboard.writeText('Banger message automation\\n\\n1. Shortcuts → Automation → + → Message.\\n2. Sender: choose the friend, or Message Contains: spotify.com / music.apple.com.\\n3. Choose Run Immediately.\\n4. Add Run Shortcut → Banger. If asked for input, choose Shortcut Input → Content.');
   toast('Automation steps copied');
 };
 </script>

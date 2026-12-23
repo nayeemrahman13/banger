@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import worker from '../src/worker.mjs';
 import { encryptString, sha256Hex } from '../src/crypto.mjs';
 
@@ -18,7 +19,11 @@ function postJson(path, body) {
 test('setup page and config render', async () => {
   const page = await worker.fetch(request('/'), {});
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /Texts in/);
+  const html = await page.text();
+  assert.match(html, /Texts in/);
+  const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
+  assert.ok(script);
+  new vm.Script(script);
   const config = await worker.fetch(request('/api/config'), {});
   assert.equal(config.status, 200);
   assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory' });
