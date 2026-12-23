@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ensurePlaylist } from '../src/spotify.mjs';
+
+test('ensurePlaylist skips a same-name followed playlist and creates a writable one', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init = {}) => {
+    const value = String(url);
+    calls.push([init.method || 'GET', value]);
+    if (value.startsWith('https://api.spotify.com/v1/me/playlists?') && (init.method || 'GET') === 'GET') {
+      return Response.json({ items: [{ id: 'read-only', name: 'Banger', owner: { id: 'someone-else' }, collaborative: false }], next: null });
+    }
+    if (value === 'https://api.spotify.com/v1/me/playlists' && init.method === 'POST') {
+      return Response.json({ id: 'created', name: 'Banger' });
+    }
+    return new Response('unexpected', { status: 500 });
+  };
+
+  const result = await ensurePlaylist('token', 'Banger', { fetchImpl }, 'user-1');
+  assert.equal(result.created, true);
+  assert.equal(result.playlist.id, 'created');
+  assert.ok(calls.some(([method, url]) => method === 'POST' && url === 'https://api.spotify.com/v1/me/playlists'));
+});

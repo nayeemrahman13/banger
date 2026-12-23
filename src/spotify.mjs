@@ -101,10 +101,11 @@ export async function listUserPlaylists(accessToken, options) {
   return items;
 }
 
-export async function ensurePlaylist(accessToken, playlistName, options) {
+export async function ensurePlaylist(accessToken, playlistName, options, ownerId = '') {
   const wanted = (playlistName || 'Banger').trim() || 'Banger';
   const playlists = await listUserPlaylists(accessToken, options);
-  const existing = playlists.find((playlist) => playlist.name?.toLowerCase() === wanted.toLowerCase());
+  const existing = playlists.find((playlist) => playlist.name?.toLowerCase() === wanted.toLowerCase()
+    && (!ownerId || playlist.owner?.id === ownerId || playlist.collaborative));
   if (existing) return { playlist: existing, created: false };
   const playlist = await spotifyRequest('/me/playlists', accessToken, {
     ...options,

@@ -211,7 +211,7 @@ async function handleSpotifyCallback(url, env, origin) {
     });
     if (!tokens.refresh_token) throw new Error('Spotify did not return a refresh token. Revoke Banger in Spotify apps and try again.');
     const profile = await getSpotifyProfile(tokens.access_token);
-    const ensured = await ensurePlaylist(tokens.access_token, setup.playlistName);
+    const ensured = await ensurePlaylist(tokens.access_token, setup.playlistName, undefined, profile.id);
     const installToken = randomToken(36);
     const user = {
       version: 1,
