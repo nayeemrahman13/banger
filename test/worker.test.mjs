@@ -20,7 +20,7 @@ test('setup page and config render', async () => {
   const page = await worker.fetch(request('/'), {});
   assert.equal(page.status, 200);
   const html = await page.text();
-  assert.match(html, /Every texted song/);
+  assert.match(html, /Songs from texts/);
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   assert.equal(scripts.length, 2);
   for (const script of scripts) new vm.Script(script);
@@ -105,12 +105,13 @@ test('production setup fails before OAuth when TOKEN_SECRET is missing', async (
   assert.equal((await response.json()).error, 'token_secret_required');
 });
 
-test('Spotify OAuth errors are escaped before rendering', async () => {
+test('Spotify OAuth cancellation renders a safe branded page', async () => {
   const response = await worker.fetch(request('/auth/spotify/callback?error=%3Cscript%3Ealert(1)%3C%2Fscript%3E'), {});
   assert.equal(response.status, 200);
   const body = await response.text();
   assert.ok(!body.includes('<script>alert'));
-  assert.ok(body.includes('&lt;script&gt;alert'));
+  assert.match(body, /Nothing was connected/);
+  assert.match(body, /#f5f5f7/);
 });
 
 test('setup start and OAuth start create a Spotify authorize redirect', async () => {
@@ -157,8 +158,9 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
     if (value.startsWith('https://api.spotify.com/v1/search?')) {
       return Response.json({ tracks: { items: [{ id: 'track-1', uri: 'spotify:track:track-1', name: 'Song One', artists: [{ name: 'Artist One' }], external_urls: { spotify: 'https://open.spotify.com/track/track-1' } }] } });
     }
-    if (value.startsWith('https://itunes.apple.com/search?')) {
-      return Response.json({ results: [{ kind: 'song', trackName: 'Song One', artistName: 'Artist One', trackId: 1, trackViewUrl: 'https://music.apple.com/us/song/song-one/1' }] });
+    if (value.startsWith('https://music.apple.com/')) {
+      const data = { data: [{ data: { sections: [{ items: [{ id: 'song-1', title: 'Song One', subtitle: 'Song · Artist One', itemKind: 'songs', contentDescriptor: { kind: 'song', identifiers: { storeAdamID: '1' }, url: 'https://music.apple.com/us/song/song-one/1' } }] }] } }] };
+      return new Response(`<script type="application/json" id="serialized-server-data">${JSON.stringify(data)}</script>`, { status: 200 });
     }
     if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') return Response.json({ items: [] });
     if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });

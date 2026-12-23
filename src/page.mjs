@@ -139,6 +139,7 @@ export function renderSetupPage(origin) {
       button.text-button:hover{color:var(--ink)}
     }
     @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
+    @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px;margin-bottom:18px}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
     @media (prefers-reduced-motion:reduce){
       *,*:before,*:after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
       .panel:not(.hidden){animation:none}
@@ -152,15 +153,15 @@ export function renderSetupPage(origin) {
     <div class="step-label" id="progressLabel">Step 1 of 4</div>
   </div>
   <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
-  <h1>Every texted song, saved.</h1>
-  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone.</p>
+  <h1>Songs from texts, saved.</h1>
+  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
 
   <section class="panel" id="choosePanel">
     <p class="kicker">Choose service</p>
     <h2>Where should songs go?</h2>
     <div class="service-grid">
       <button class="service" id="pickSpotify" type="button"><span class="service-icon spotify">≋</span><span class="service-copy"><b>Spotify</b><span>Connect once. Banger adds matches for you.</span></span></button>
-      <button class="service" id="pickApple" type="button"><span class="service-icon apple">♪</span><span class="service-copy"><b>Apple Music</b><span>No sign-in. Your iPhone adds songs in Music.</span></span></button>
+      <button class="service" id="pickApple" type="button"><span class="service-icon apple">♪</span><span class="service-copy"><b>Apple Music</b><span>No sign-in. Your device adds songs in Music.</span></span></button>
     </div>
   </section>
 
@@ -168,8 +169,9 @@ export function renderSetupPage(origin) {
     <p class="kicker">Connect</p>
     <div id="spotifyConnect">
       <h2>Connect Spotify</h2>
-      <p class="muted">Sign in once, then come straight back here. Banger creates or finds a playlist named <b>Banger</b>.</p>
+      <p class="muted">Sign in once; Spotify returns you here automatically. Banger creates or finds a playlist named <b>Banger</b>.</p>
       <button id="connectSpotifyBtn" type="button">Connect Spotify</button>
+      <button class="text-button" id="backToServicesBtn" type="button">‹ Choose a different service</button>
       <div id="spotifyUnavailable" class="notice small hidden"><b>Spotify setup is not ready yet.</b> Check back soon; no account details are needed from you.</div>
       <div id="connectStatus" class="notice small hidden"></div>
       <div id="serverTools" class="hidden">
@@ -186,22 +188,22 @@ export function renderSetupPage(origin) {
 
   <section class="panel hidden" id="installPanel">
     <p class="kicker">Install</p>
-    <h2>Add Banger to this iPhone</h2>
+    <h2>Add Banger to this device</h2>
     <div id="spotifyInstall">
       <ol class="steps">
-        <li>Tap the button below. Your setup key copies itself.</li>
-        <li>If the file opens in Files, tap <b>Banger</b>.</li>
-        <li>When the installer asks for the setup key, paste it.</li>
+        <li>Tap the button below. Your setup key copies itself and the installer downloads.</li>
+        <li>Open the download. If Safari shows Files instead, tap <b>Banger</b> there.</li>
+        <li>When the installer asks for the setup key, paste it, then tap <b>Add Shortcut</b>.</li>
       </ol>
     </div>
     <div id="appleInstall" class="hidden">
       <ol class="steps">
-        <li>Tap the button below.</li>
-        <li>If the file opens in Files, tap <b>Banger</b>.</li>
+        <li>Tap the button below. The installer downloads.</li>
+        <li>Open the download. If Safari shows Files instead, tap <b>Banger</b> there.</li>
         <li>Tap <b>Add Shortcut</b>.</li>
       </ol>
     </div>
-    <button id="installBtn" type="button">Add Banger to iPhone</button>
+    <button id="installBtn" type="button">Add Banger</button>
     <div id="installUnavailable" class="notice small hidden"><b>The iPhone installer is not ready yet.</b> Check back soon.</div>
     <div class="notice success small hidden" id="installHelp">After Banger appears in Shortcuts, continue here.</div>
     <button class="secondary hidden" id="installedBtn" type="button">Banger is in Shortcuts</button>
@@ -212,16 +214,17 @@ export function renderSetupPage(origin) {
     <h2>Auto-add new texts</h2>
     <ol class="steps">
       <li>In <b>Shortcuts</b>, open <b>Automation</b> and tap <b>+</b>.</li>
-      <li>Choose <b>Message</b>, pick the sender, and choose <b>Run Immediately</b>.</li>
-      <li>Add <b>Run Shortcut → Banger</b>. If asked for input, choose <b>Shortcut Input</b>, then <b>Content</b>.</li>
+      <li>Choose <b>Message</b>. Pick the sender, leave the message filter empty, and choose <b>Run Immediately</b>.</li>
+      <li>Tap <b>New Blank Automation</b>, add <b>Run Shortcut</b>, choose <b>Banger</b>, and leave <b>Input</b> set to <b>Message</b>.</li>
     </ol>
-    <p class="muted small">This only sees new texts. For an existing conversation, copy the messages or share a screenshot to Banger once.</p>
+    <p class="muted small">Banger checks new messages on your iPhone first and ignores ones without a music link. When a link is present, the message text goes to Banger's server to identify the song. Screenshots or text you share on purpose are sent the same way.</p>
     <button id="doneBtn" type="button">Done</button>
   </section>
 
   <section class="panel hidden" id="donePanel">
     <h2>You’re set.</h2>
-    <p class="muted">New matching texts will go into your <b>Banger</b> playlist. Keep the setup key private; it can add songs to that playlist.</p>
+    <p class="muted" id="doneCopy">New matching texts will go into your <b>Banger</b> playlist.</p>
+    <p class="muted small" id="doneKeyCopy">Keep the setup key private; it can add songs to that playlist.</p>
   </section>
 
   <section class="panel hidden" id="handoffPanel">
@@ -247,7 +250,7 @@ let serverConfig={signedShortcuts:{}};
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel','handoffPanel']) $(panel).classList.toggle('hidden',panel!==id);}
+function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel','handoffPanel']) $(panel).classList.toggle('hidden',panel!==id);const heading=$(id)?.querySelector('h2');if(heading){heading.tabIndex=-1;setTimeout(()=>heading.focus({preventScroll:true}),0);}}
 function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
 function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function handoffUrl(){const base=window.location.origin+'/';return installToken?base+'#install='+encodeURIComponent(installToken)+'&handoff=1':base;}
@@ -274,7 +277,7 @@ function serviceName(){return state.service==='apple'?'Apple Music':'Spotify';}
 function render(){
   const step=currentStep();
   $('progressLabel').textContent='Step '+step+' of 4';
-  $('progressFill').style.transform='scaleX('+(step/4)+')';
+  $('progressFill').style.transform='scaleX('+((state.done?4:step-1)/4)+')';
   if(!isAppleMobile()){
     renderHandoff();
     showOnly('handoffPanel');
@@ -299,9 +302,11 @@ function render(){
   $('installUnavailable').classList.toggle('hidden',!!ready);
   $('installBtn').classList.toggle('hidden',!ready);
   $('installBtn').disabled=!ready;
-  $('installBtn').textContent=state.service==='spotify'?'Copy key & add Banger':'Add Banger to iPhone';
+  $('installBtn').textContent=state.service==='spotify'?'Copy key & add Banger':'Add Banger';
   $('startOverBtn').classList.toggle('hidden',!state.service);
   $('installedBtn').classList.toggle('hidden',!state.installStarted);
+  $('installHelp').classList.toggle('hidden',!state.installStarted);
+  $('doneKeyCopy').classList.toggle('hidden',state.service!=='spotify');
 }
 function choose(service){
   state.service=service;
@@ -314,6 +319,7 @@ function choose(service){
 }
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
+$('backToServicesBtn').onclick=()=>{state.service=null;state.connected=false;state.installStarted=false;state.installed=false;state.done=false;saveState();render();};
 $('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();};
 $('copyHandoffBtn').onclick=async()=>{const url=handoffUrl();try{await navigator.clipboard.writeText(url);toast('Setup link copied.');}catch{toast('Copy did not work. Scan the code instead.');}};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}

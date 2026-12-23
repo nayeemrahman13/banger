@@ -314,30 +314,72 @@ function catalogMatchScore(candidate, result) {
   };
 }
 
-async function searchItunes(fetchImpl, term, country) {
-  const params = new URLSearchParams({ term, entity: 'song', limit: '10', country });
+function repairMojibake(value) {
+  const input = String(value || '');
+  if (!/[âÂ]/.test(input)) return input;
+  const bytes = [];
+  for (const char of input) {
+    const code = char.charCodeAt(0);
+    if (code > 255) return input;
+    bytes.push(code);
+  }
   try {
-    const data = await fetchJson(fetchImpl, `https://itunes.apple.com/search?${params}`, {}, 5000);
-    return data.results || [];
+    return new TextDecoder().decode(new Uint8Array(bytes));
+  } catch {
+    return input;
+  }
+}
+
+function appleSearchResults(htmlText) {
+  const match = String(htmlText || '').match(/<script type="application\/json" id="serialized-server-data">([\s\S]*?)<\/script>/);
+  if (!match) return [];
+  let data;
+  try {
+    data = JSON.parse(decodeEntities(match[1]));
+  } catch {
+    return [];
+  }
+  const sections = data?.data?.[0]?.data?.sections || [];
+  const seen = new Set();
+  const results = [];
+  for (const section of sections) {
+    for (const item of section?.items || []) {
+      const descriptor = item?.contentDescriptor || {};
+      if (item?.itemKind !== 'songs' && descriptor.kind !== 'song') continue;
+      const subtitle = repairMojibake(item?.subtitle);
+      const parts = subtitle.split('·').map((part) => part.trim()).filter(Boolean);
+      if (parts[0]?.toLowerCase() !== 'song' || parts.length < 2) continue;
+      const id = descriptor.identifiers?.storeAdamID || item.id;
+      if (!item.title || !id || seen.has(id)) continue;
+      seen.add(id);
+      results.push({
+        trackName: item.title,
+        artistName: parts.slice(1).join(' · '),
+        trackId: id,
+        trackViewUrl: descriptor.url,
+      });
+    }
+  }
+  return results.slice(0, 10);
+}
+
+async function searchCatalog(fetchImpl, term, country) {
+  const storefront = /^[a-z]{2}$/i.test(country || '') ? country.toLowerCase() : 'us';
+  const params = new URLSearchParams({ term });
+  try {
+    const htmlText = await fetchText(fetchImpl, `https://music.apple.com/${storefront}/search?${params}`, {
+      headers: { 'user-agent': 'Mozilla/5.0 Banger/0.1' },
+    }, 8000);
+    return appleSearchResults(htmlText);
   } catch {
     return [];
   }
 }
 
-function artistQueryTerms(artist) {
-  const words = String(artist || '').split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word));
-  return [...new Set([words[0], words[words.length - 1]].filter(Boolean))];
-}
-
 async function validateTextCandidate(candidate, fetchImpl, country) {
-  const terms = artistQueryTerms(candidate.artist);
-  const queries = [...new Set([
-    `${candidate.title} ${candidate.artist}`.trim(),
-    ...terms.map((term) => `${candidate.title} ${term}`.trim()),
-  ])].slice(0, 3);
-  const groups = await Promise.all(queries.map((query) => searchItunes(fetchImpl, query, country)));
   let best = null;
-  for (const result of groups.flat()) {
+  const results = await searchCatalog(fetchImpl, `${candidate.title} ${candidate.artist}`.trim(), country);
+  for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
     const scored = catalogMatchScore(candidate, result);
     if (!best || scored.score > best.score) best = { ...scored, result };
@@ -348,7 +390,7 @@ async function validateTextCandidate(candidate, fetchImpl, country) {
     title: best.result.trackName,
     artist: best.result.artistName,
     album: best.result.collectionName,
-    appleTrackId: best.result.trackId,
+    catalogId: best.result.trackId,
     storeUrl: best.result.trackViewUrl,
     confidence: Math.min(0.93, 0.68 + (best.score * 0.25)),
     matched: true,

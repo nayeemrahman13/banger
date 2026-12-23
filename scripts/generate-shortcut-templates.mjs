@@ -1,5 +1,5 @@
 import { writeFile } from 'node:fs/promises';
-import { Shortcut, actions, ref, repeatItem, shortcutInput, text } from 'shortcutkit';
+import { Shortcut, actions, property, ref, repeatItem, shortcutInput, text, variable } from 'shortcutkit';
 
 const API = '__BANGER_API_URL__';
 const INSTALL_TOKEN = '__BANGER_INSTALL_TOKEN__';
@@ -15,14 +15,39 @@ function newBangerShortcut(name) {
 
 function addInputCapture(s) {
   const input = shortcutInput();
-  const images = s.action(actions.detect_images, { WFInput: input });
-  const ocr = s.action(actions.extracttextfromimage, { imageFile: ref(images), contentType: 'allText' });
-  const sharedText = s.action(actions.detect_text, { WFInput: input });
-  const combined = s.action(actions.text_combine, {
-    text: text(ref(sharedText), '\n', ref(ocr)),
-    WFTextSeparator: 'New Lines',
+  const messageBody = property(input, 'body');
+  const messageBranch = s.if(messageBody, 'has_any_value');
+
+  const musicLinks = s.action(actions.text_match, {
+    text: text(messageBody),
+    WFMatchTextPattern: '(music\\.apple\\.com|itunes\\.apple\\.com|spotify\\.com|spotify\\.link|spotify:track:)',
+    WFMatchTextCaseSensitive: false,
+    ShowWhenRun: false,
   });
-  return { input, images, ocr, sharedText, combined };
+  const linkBranch = s.if(ref(musicLinks), 'has_any_value');
+  const messageText = s.action(actions.gettext, { WFTextActionText: text(messageBody) });
+  s.action(actions.setvariable, { WFInput: ref(messageText), WFVariableName: 'Banger Text' });
+  s.otherwise(linkBranch);
+  s.action(actions.exit, {});
+  s.endIf(linkBranch);
+
+  s.otherwise(messageBranch);
+  const images = s.action(actions.detect_images, { WFInput: input });
+  const imageBranch = s.if(ref(images), 'has_any_value');
+  const ocr = s.action(actions.extracttextfromimage, { imageFile: ref(images), contentType: 'allText' });
+  const imageSharedText = s.action(actions.detect_text, { WFInput: input });
+  const imageCombined = s.action(actions.gettext, {
+    WFTextActionText: text(ref(imageSharedText), '\n', ref(ocr)),
+  });
+  s.action(actions.setvariable, { WFInput: ref(imageCombined), WFVariableName: 'Banger Text' });
+  s.otherwise(imageBranch);
+  const sharedText = s.action(actions.detect_text, { WFInput: input });
+  const plainText = s.action(actions.gettext, { WFTextActionText: text(ref(sharedText)) });
+  s.action(actions.setvariable, { WFInput: ref(plainText), WFVariableName: 'Banger Text' });
+  s.endIf(imageBranch);
+  s.endIf(messageBranch);
+
+  return { input, combined: variable('Banger Text') };
 }
 
 function addResultNotification(s, response, fallback) {
@@ -73,7 +98,7 @@ function buildSpotify() {
     WFURL: `${API}/api/add`,
     WFHTTPMethod: 'POST',
     WFHTTPBodyType: 'JSON',
-    WFJSONValues: { text: ref(combined), source: 'shortcut' },
+    WFJSONValues: { text: combined, source: 'shortcut' },
     ShowHeaders: true,
     WFHTTPHeaders: { Authorization: text('Bearer ', ref(token)) },
   });
@@ -94,7 +119,7 @@ function buildApple() {
     WFURL: `${API}/api/extract`,
     WFHTTPMethod: 'POST',
     WFHTTPBodyType: 'JSON',
-    WFJSONValues: { text: ref(combined), source: 'shortcut' },
+    WFJSONValues: { text: combined, source: 'shortcut' },
   });
   const queryText = s.action(actions.getvalueforkey, {
     WFInput: ref(response),

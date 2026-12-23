@@ -150,7 +150,7 @@ function setupPageUrl(origin, setupId, installToken = '', clientNonce = '') {
 }
 
 function renderOAuthResult(title, message, ok = false) {
-  return html(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xmlEscape(title)}</title><body style="font-family:-apple-system,system-ui;background:#10131a;color:white;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:28px"><h1>${xmlEscape(title)}</h1><p style="color:${ok ? '#4ade80' : '#ffc65c'}">${xmlEscape(message)}</p><p><a style="color:#ff6b75" href="/">Back to Banger</a></p></main>`);
+  return html(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f7"><title>${xmlEscape(title)}</title><body style="font-family:-apple-system,BlinkMacSystemFont,system-ui;background:#f5f5f7;color:#1d1d1f;display:grid;place-items:center;min-height:100vh;margin:0"><main style="max-width:520px;margin:16px;padding:28px;background:white;border:1px solid rgba(0,0,0,.09);border-radius:24px;box-shadow:0 16px 40px rgba(0,0,0,.045)"><h1 style="letter-spacing:-.025em">${xmlEscape(title)}</h1><p style="color:${ok ? '#008a45' : '#6e6e73'};line-height:1.45">${xmlEscape(message)}</p><p><a style="color:#0071e3;font-weight:650;text-decoration:none" href="/">Back to Banger</a></p></main>`);
 }
 
 async function handleSetupStart(request, env, origin) {
@@ -207,7 +207,7 @@ async function handleSpotifyCallback(url, env, origin) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const oauthError = url.searchParams.get('error');
-  if (oauthError) return renderOAuthResult('Spotify sign-in cancelled', oauthError);
+  if (oauthError) return renderOAuthResult('Spotify sign-in cancelled', 'Nothing was connected. Go back to Banger whenever you want to try again.');
   if (!code || !state) return renderOAuthResult('Spotify sign-in failed', 'Missing authorization code or state.');
 
   const oauth = await kv(env).get(`spotify-state:${state}`, 'json');

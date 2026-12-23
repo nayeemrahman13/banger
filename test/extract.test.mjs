@@ -63,20 +63,36 @@ test('extractSongs dedupes direct-link metadata against matching text', async ()
 });
 
 
+function appleSearchHtml(entries) {
+  const items = entries.map((entry, index) => ({
+    id: `top-search-section - top - ${entry.trackId || index + 1}`,
+    title: entry.trackName,
+    subtitle: `Song · ${entry.artistName}`,
+    itemKind: 'songs',
+    contentDescriptor: {
+      kind: 'song',
+      identifiers: { storeAdamID: String(entry.trackId || index + 1) },
+      url: entry.trackViewUrl,
+    },
+  }));
+  const data = { data: [{ data: { sections: [{ items }] } }] };
+  return `<script type="application/json" id="serialized-server-data">${JSON.stringify(data)}</script>`;
+}
+
 function catalogFetch() {
   return async (url) => {
     const term = new URL(String(url)).searchParams.get('term')?.toLowerCase() || '';
     const results = [];
     if (term.includes('espresso') || term.includes('expresso') || term.includes('sabrina') || term.includes('carpentar')) {
       results.push(
-        { kind: 'song', trackName: 'Espresso (On Vacation Version)', artistName: 'Sabrina Carpenter', collectionName: 'Espresso', trackId: 2 },
-        { kind: 'song', trackName: 'Espresso', artistName: 'Sabrina Carpenter', collectionName: "Short n' Sweet", trackId: 1 },
+        { trackName: 'Espresso (On Vacation Version)', artistName: 'Sabrina Carpenter', trackId: 2 },
+        { trackName: 'Espresso', artistName: 'Sabrina Carpenter', trackId: 1 },
       );
     }
     if (term.includes('pink') || term.includes('pony') || term.includes('chappell') || term.includes('roan')) {
-      results.push({ kind: 'song', trackName: 'Pink Pony Club', artistName: 'Chappell Roan', collectionName: 'The Rise and Fall of a Midwest Princess', trackId: 3 });
+      results.push({ trackName: 'Pink Pony Club', artistName: 'Chappell Roan', trackId: 3 });
     }
-    return Response.json({ results });
+    return new Response(appleSearchHtml(results), { status: 200 });
   };
 }
 
