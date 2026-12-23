@@ -132,6 +132,7 @@ function scoreTrack(candidate, title, artist) {
   let score = 0;
   if (gotTitle === wantedTitle) score += 5;
   else if (gotTitle.includes(wantedTitle) || wantedTitle.includes(gotTitle)) score += 3;
+  if (score === 0) return 0;
   if (!wantedArtist) score += 1;
   else if (gotArtists === wantedArtist) score += 5;
   else if (gotArtists.includes(wantedArtist) || wantedArtist.includes(gotArtists)) score += 3;

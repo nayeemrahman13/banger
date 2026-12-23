@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ensurePlaylist } from '../src/spotify.mjs';
+import { ensurePlaylist, searchSpotifyTrack } from '../src/spotify.mjs';
 
 test('ensurePlaylist skips a same-name followed playlist and creates a writable one', async () => {
   const calls = [];
@@ -20,4 +20,14 @@ test('ensurePlaylist skips a same-name followed playlist and creates a writable 
   assert.equal(result.created, true);
   assert.equal(result.playlist.id, 'created');
   assert.ok(calls.some(([method, url]) => method === 'POST' && url === 'https://api.spotify.com/v1/me/playlists'));
+});
+
+test('searchSpotifyTrack rejects an artist match with an unrelated title', async () => {
+  const fetchImpl = async () => Response.json({
+    tracks: {
+      items: [{ id: 'wrong', uri: 'spotify:track:wrong', name: 'Cut To The Feeling', artists: [{ name: 'Carly Rae Jepsen' }] }],
+    },
+  });
+  const match = await searchSpotifyTrack('token', { title: 'A Totally Different Song', artist: 'Carly Rae Jepsen' }, { fetchImpl });
+  assert.equal(match, null);
 });
