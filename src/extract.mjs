@@ -348,13 +348,17 @@ function appleSearchResults(htmlText) {
       if (item?.itemKind !== 'songs' && descriptor.kind !== 'song') continue;
       const subtitle = repairMojibake(item?.subtitle);
       const parts = subtitle.split('·').map((part) => part.trim()).filter(Boolean);
-      if (parts[0]?.toLowerCase() !== 'song' || parts.length < 2) continue;
+      const linkedArtists = Array.isArray(item?.subtitleLinks)
+        ? item.subtitleLinks.map((link) => repairMojibake(link?.title)).filter(Boolean)
+        : [];
+      const artistName = linkedArtists.length ? linkedArtists.join(' · ') : parts.slice(1).join(' · ');
+      if (!artistName) continue;
       const id = descriptor.identifiers?.storeAdamID || item.id;
       if (!item.title || !id || seen.has(id)) continue;
       seen.add(id);
       results.push({
         trackName: item.title,
-        artistName: parts.slice(1).join(' · '),
+        artistName,
         trackId: id,
         trackViewUrl: descriptor.url,
       });

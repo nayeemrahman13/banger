@@ -82,7 +82,8 @@ function appleSearchHtml(entries) {
     id: `top-search-section - top - ${entry.trackId || index + 1}`,
     title: entry.trackName,
     subtitle: `Song · ${entry.artistName}`,
-    itemKind: 'songs',
+    subtitleLinks: entry.subtitleLinks,
+    itemKind: entry.itemKind || 'songs',
     contentDescriptor: {
       kind: 'song',
       identifiers: { storeAdamID: String(entry.trackId || index + 1) },
@@ -109,6 +110,15 @@ function catalogFetch() {
     return new Response(appleSearchHtml(results), { status: 200 });
   };
 }
+
+test('catalog parsing accepts localized labels and Songs-section subtitle links', async () => {
+  const localized = appleSearchHtml([{ trackName: 'Espresso', artistName: 'Sabrina Carpenter', trackId: 8 }]).replace('Song', 'Chanson');
+  const linked = appleSearchHtml([{ trackName: 'Espresso', artistName: 'ignored', subtitleLinks: [{ title: 'Sabrina Carpenter' }], itemKind: null, trackId: 9 }]);
+  for (const html of [localized, linked]) {
+    const result = await extractSongs('espresso - sabrina carpenter', { fetchImpl: async () => new Response(html, { status: 200 }) });
+    assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Espresso', 'Sabrina Carpenter']]);
+  }
+});
 
 test('text extraction validates, pairs, and corrects music candidates conservatively', async () => {
   const cases = [
