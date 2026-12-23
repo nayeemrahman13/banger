@@ -62,25 +62,19 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    npx wrangler login    # or use CLOUDFLARE_API_TOKEN
    ```
 
-2. Create KV namespaces.
+2. Create production and preview KV namespaces.
 
    ```bash
    npx wrangler kv namespace create BANGER_KV
    npx wrangler kv namespace create BANGER_KV --preview
    ```
 
-3. Paste the returned ids into `wrangler.jsonc`:
+3. Put the returned IDs in `wrangler.jsonc` under the matching environment: production in `env.production.kv_namespaces[0].id`, preview in `env.dev.kv_namespaces[0].id`. Do not use the IDs committed for Nayeem's deployment in another Cloudflare account.
 
-   ```jsonc
-   "kv_namespaces": [
-     { "binding": "BANGER_KV", "id": "production-id", "preview_id": "preview-id" }
-   ]
-   ```
-
-4. Create the token encryption secret. Use a random value of at least 32 bytes.
+4. Create the token encryption secret for the production environment. Use a random value of at least 32 bytes.
 
    ```bash
-   openssl rand -base64 48 | npx wrangler secret put TOKEN_SECRET
+   openssl rand -base64 48 | npx wrangler secret put TOKEN_SECRET --env production
    ```
 
 5. Create a Spotify application at https://developer.spotify.com/dashboard:
@@ -89,23 +83,21 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    - no client secret is needed because Banger uses PKCE
    - copy the client id
 
-6. Configure the public Spotify client id. It is not a secret.
+   Spotify Development Mode is limited to 5 authorized users per client ID, requires Premium, and allows one client ID per developer. That is enough for the current personal prototype, not a public launch.
+
+6. Configure the public Spotify client ID for production. It is not a secret, so `vars` is the clearest option; using Wrangler secrets also works.
 
    ```bash
-   npx wrangler secret put SPOTIFY_CLIENT_ID   # simplest operational path
+   npx wrangler secret put SPOTIFY_CLIENT_ID --env production
    ```
 
-   Alternatively paste a client id into the setup page's advanced field. For a real shared deployment, put the client id in `wrangler.jsonc` `vars` instead, since it is public.
-
-7. Deploy.
+7. Deploy production.
 
    ```bash
    npm run deploy
    ```
 
 8. Open `https://<your-worker>.workers.dev/` on the iPhone and follow setup.
-
-> Note: this session's stored Cloudflare token was invalid, so deployment could not be verified live. Local Worker execution and endpoint tests were verified with Wrangler.
 
 ## Using it
 
