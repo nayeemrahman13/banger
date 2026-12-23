@@ -363,7 +363,7 @@ const callbackNonce=fragment.get('nonce');
 const pendingNonce=localStorage.getItem('banger:spotify:pendingNonce');
 if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbackNonce===pendingNonce))){
   const replacingSavedKey=installToken&&installToken!==callbackInstallToken;
-  const accepted=!replacingSavedKey||window.confirm('This Banger link is connected to someone else\'s Spotify playlist. Replace your saved setup key with it?');
+  const accepted=!replacingSavedKey||window.confirm('This Banger link is connected to someone else\\'s Spotify playlist. Replace your saved setup key with it?');
   if(accepted){
     installToken=callbackInstallToken;
     localStorage.setItem('banger:spotify:installToken',installToken);
