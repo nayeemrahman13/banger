@@ -321,16 +321,24 @@ function splitArtistCredit(value) {
   return String(value || '').split(/\s*(?:,|[&＆+]|·|\bfeat\.?|\bfeaturing\b|\bwith\b|\band\b)\s*/i).map((part) => part.trim()).filter(Boolean);
 }
 
+function splitCatalogArtistCredit(value) {
+  return String(value || '').split(/\s*(?:,|·|\bfeat\.?|\bfeaturing\b|\bwith\b)\s*/i).map((part) => part.trim()).filter(Boolean);
+}
+
 function artistIncludesFeaturedCredit(title, artist) {
-  const creditParts = splitArtistCredit(featuredCreditText(title));
+  const creditText = featuredCreditText(title);
+  const creditParts = splitArtistCredit(creditText);
   if (!creditParts.length) return false;
-  const artistParts = new Set(splitArtistCredit(artist).map((part) => normalize(part)));
-  return creditParts.every((part) => artistParts.has(normalize(part)));
+  const catalogParts = splitCatalogArtistCredit(artist);
+  const catalogExactParts = new Set(catalogParts.map((part) => normalize(part)));
+  if (creditParts.every((part) => catalogExactParts.has(normalize(part)))) return true;
+  const credit = normalize(creditText);
+  return catalogParts.some((part) => normalize(part) === credit);
 }
 
 function stripFeaturedCredit(value) {
   return String(value || '').replace(/\s*[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/gi, (whole, inner) => {
-    const remainder = inner.replace(/\bfeat(?:uring)?\b\.?\s+.*$/i, '').trim();
+    const remainder = inner.replace(/\bfeat(?:uring)?\b\.?\s*.*$/i, '').trim();
     return remainder ? ` ${remainder} ` : ' ';
   }).replace(/\s+/g, ' ').trim();
 }
@@ -342,7 +350,7 @@ function catalogMatchScore(candidate, result) {
   const titleScore = Math.max(
     textSimilarity(candidate.title, result.trackName),
     textSimilarity(candidate.title, stripVersionSuffix(result.trackName)) * 0.93,
-    featureMovedToArtistCredit ? textSimilarity(stripVersionSuffix(candidate.title), stripVersionSuffix(result.trackName)) : 0,
+    featureMovedToArtistCredit ? textSimilarity(stripFeaturedCredit(candidate.title), stripFeaturedCredit(result.trackName)) : 0,
   );
   const artistScore = artistSimilarity(candidate.artist, result.artistName);
   return {

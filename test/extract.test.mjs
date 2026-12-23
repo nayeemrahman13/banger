@@ -161,6 +161,27 @@ test('full-width and plus separators join featured artist credits', async () => 
   }
 });
 
+test('studio collaborations do not satisfy requested live versions', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Guest Artist', trackId: 54 }]);
+  const result = await extractSongs('Base Song (Live feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('plus inside a band name is not a featured-artist separator', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Mike + The Mechanics', trackId: 55 }]);
+  const result = await extractSongs('Base Song (feat. Mike) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('cramped feature credits keep exact-title precedence', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Base Song (Remix)', artistName: 'Main Artist · Guest Artist', trackId: 56 },
+    { trackName: 'Base Song', artistName: 'Main Artist · Guest Artist', trackId: 57 },
+  ]);
+  const result = await extractSongs('Base Song (feat.Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song', 'Main Artist · Guest Artist']]);
+});
+
 test('partial artist names do not validate wrong collaborations', async () => {
   const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Future Islands', trackId: 50 }]);
   const result = await extractSongs('Base Song (feat. Future) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
