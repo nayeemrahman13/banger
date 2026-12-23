@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.mjs';
+import { encryptString, sha256Hex } from '../src/crypto.mjs';
 
 function request(path, init = {}) {
   return new Request(`https://banger.test${path}`, init);
@@ -123,6 +124,43 @@ test('mocked Spotify setup and add flow completes end to end', async () => {
     assert.equal(result.added, 1);
     assert.equal(result.results[0].status, 'added');
     assert.ok(calls.some(([method, url]) => method === 'POST' && url === 'https://api.spotify.com/v1/playlists/playlist-1/items'));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('Spotify duplicate detection reads the current item schema', async () => {
+  const installToken = 'test-install-token-current-schema';
+  globalThis.__BANGER_MEMORY_KV.set(`user:${await sha256Hex(installToken)}`, JSON.stringify({
+    service: 'spotify',
+    clientId: 'client-123',
+    playlistId: 'playlist-1',
+    playlistName: 'Banger',
+    refreshTokenEncrypted: await encryptString('refresh-1', 'banger-local-development-secret'),
+  }));
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const value = String(url);
+    calls.push([init.method || 'GET', value]);
+    if (value === 'https://accounts.spotify.com/api/token') return Response.json({ access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600 });
+    if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') {
+      return Response.json({ items: [{ item: { uri: 'spotify:track:existing', id: 'existing' } }], next: null });
+    }
+    if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });
+    return new Response('unexpected fetch', { status: 500 });
+  };
+  try {
+    const response = await worker.fetch(request('/api/add', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${installToken}` },
+      body: JSON.stringify({ songs: [{ spotifyId: 'existing', title: 'Existing', artist: 'Artist' }] }),
+    }), {});
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.equal(result.duplicates, 1);
+    assert.equal(result.added, 0);
+    assert.ok(!calls.some(([method, url]) => method === 'POST' && url === 'https://api.spotify.com/v1/playlists/playlist-1/items'));
   } finally {
     globalThis.fetch = realFetch;
   }
