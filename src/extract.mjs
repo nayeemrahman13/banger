@@ -193,8 +193,12 @@ function plausiblePart(value) {
   return /[\p{L}]/u.test(value);
 }
 
+function stripOuterQuotes(value) {
+  return String(value || '').trim().replace(/^["']+|["']+$/g, '').trim();
+}
+
 function stripIntentPrefix(value) {
-  let result = String(value || '').trim().replace(/^["']+|["']+$/g, '');
+  let result = stripOuterQuotes(value);
   const cue = result.match(/\b(?:listen to|hear|playing|play|check out|stream|add)\s+(.+)$/i);
   if (cue?.[1]) result = cue[1].trim();
   result = result.replace(/^(?:then|so|well|oh|hey|yo)[,\s]+/i, '');
@@ -210,13 +214,13 @@ function splitDelimited(line) {
   for (const pattern of patterns) {
     const match = line.match(pattern);
     if (match && plausiblePart(match[1]) && plausiblePart(match[2])) {
-      return { title: stripIntentPrefix(match[1]), artist: stripIntentPrefix(match[2]) };
+      return { title: stripIntentPrefix(match[1]), artist: stripOuterQuotes(match[2]) };
     }
   }
   const dot = line.match(/^(.{2,80}?)\s+·\s+(.{2,80})$/);
   if (dot && plausiblePart(dot[1]) && plausiblePart(dot[2])) {
     // Streaming pages commonly render Artist · Title.
-    return { title: stripIntentPrefix(dot[2]), artist: stripIntentPrefix(dot[1]) };
+    return { title: stripIntentPrefix(dot[2]), artist: stripOuterQuotes(dot[1]) };
   }
   return null;
 }

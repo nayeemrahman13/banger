@@ -111,6 +111,12 @@ function catalogFetch() {
   };
 }
 
+test('literal artist names are not truncated as chat wording', async () => {
+  const html = appleSearchHtml([{ trackName: 'All We Do', artistName: 'Oh Wonder', trackId: 31 }]);
+  const result = await extractSongs('All We Do - Oh Wonder', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['All We Do', 'Oh Wonder']]);
+});
+
 test('a song titled More is not mistaken for a screenshot control', async () => {
   const html = appleSearchHtml([{ trackName: 'More', artistName: 'Usher', trackId: 30 }]);
   const result = await extractSongs('More\nUsher', { fetchImpl: async () => new Response(html, { status: 200 }) });
