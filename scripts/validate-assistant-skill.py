@@ -6,6 +6,11 @@ import json
 import re
 import sys
 
+try:
+    import yaml
+except ImportError:  # pragma: no cover - depends on the validator environment
+    yaml = None
+
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugin.json"
 SKILL_DIR = ROOT / "skills" / "banger-setup"
@@ -34,6 +39,27 @@ ALLOWED_MANIFEST_FIELDS = {
 NAME_RE = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,62}[a-z0-9])?$")
 
 errors = []
+
+
+if yaml is not None:
+    class UniqueKeyLoader(yaml.SafeLoader):
+        pass
+
+    def construct_unique_mapping(loader, node, deep=False):
+        mapping = {}
+        for key_node, value_node in node.value:
+            key = loader.construct_object(key_node, deep=True)
+            if key in mapping:
+                raise ValueError(f"duplicate YAML key: {key}")
+            mapping[key] = loader.construct_object(value_node, deep=True)
+        return mapping
+
+    UniqueKeyLoader.add_constructor(
+        yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+        construct_unique_mapping,
+    )
+else:
+    UniqueKeyLoader = None
 
 
 def fail(message):
@@ -78,19 +104,31 @@ def validate_skill():
         fail("SKILL.md frontmatter is not closed")
         return
     frontmatter = "\n".join(lines[1:end])
-    fields = {}
-    for line in frontmatter.splitlines():
-        match = re.match(r"^([a-z][a-z0-9-]*):\s*(.*)$", line)
-        if match:
-            fields[match.group(1)] = match.group(2).strip().strip('"')
+    if yaml is None:
+        fail("PyYAML is required to validate SKILL.md frontmatter (python3 -m pip install pyyaml)")
+        return
+    try:
+        fields = yaml.load(frontmatter, Loader=UniqueKeyLoader)
+    except (yaml.YAMLError, ValueError) as exc:
+        fail(f"SKILL.md frontmatter is invalid YAML: {exc}")
+        return
+    if not isinstance(fields, dict):
+        fail("SKILL.md frontmatter must be a YAML mapping")
+        return
     if fields.get("name") != "banger-setup":
         fail("SKILL.md frontmatter name must be banger-setup")
-    description = fields.get("description", "")
-    if not description or len(description) > 1024:
-        fail("SKILL.md description is missing or over 1024 characters")
-    compatibility = fields.get("compatibility", "")
-    if len(compatibility) > 500:
-        fail("SKILL.md compatibility is over 500 characters")
+    description = fields.get("description")
+    if not isinstance(description, str) or not description.strip() or len(description) > 1024:
+        fail("SKILL.md description is missing, not a string, or over 1024 characters")
+    compatibility = fields.get("compatibility")
+    if compatibility is not None and (not isinstance(compatibility, str) or len(compatibility) > 500):
+        fail("SKILL.md compatibility is not a string or is over 500 characters")
+    metadata = fields.get("metadata")
+    if metadata is not None and (
+        not isinstance(metadata, dict)
+        or any(not isinstance(key, str) or not isinstance(value, str) for key, value in metadata.items())
+    ):
+        fail("SKILL.md metadata must be a mapping of string keys to string values")
     body = "\n".join(lines[end + 1:])
     for reference in REFERENCES:
         if f"references/{reference}" not in body:
