@@ -254,7 +254,7 @@ export function inferTextCandidates(text, { includeAdjacent = true } = {}) {
 
 function stripVersionSuffix(value) {
   return String(value || '')
-    .replace(/\s*[\[(][^\])]*(?:version|remix|edit|live|acoustic|vacation|radio|deluxe|remastered)[^\])]*[\])]/gi, ' ')
+    .replace(/\s*[\[(][^\])]*(?:version|remix|edit|live|acoustic|vacation|radio|deluxe|remastered|feat\.?|featuring\b)[^\])]*[\])]/gi, ' ')
     .replace(/\s+-\s+(?:single|ep|remix|version|live|acoustic).*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -303,7 +303,7 @@ function textSimilarity(wanted, got) {
 }
 
 function artistSimilarity(wanted, got) {
-  const artistParts = String(got || '').split(/\s*(?:,|&|\bfeat\.?|\bfeaturing\b|\bwith\b)\s*/i).filter(Boolean);
+  const artistParts = String(got || '').split(/\s*(?:,|&|·|\bfeat\.?|\bfeaturing\b|\bwith\b)\s*/i).filter(Boolean);
   return Math.max(textSimilarity(wanted, got), ...artistParts.map((part) => textSimilarity(wanted, part)));
 }
 
@@ -417,7 +417,7 @@ function keyFor(song) {
 }
 
 function normalize(value) {
-  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
 export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = true, country = 'US' } = {}) {

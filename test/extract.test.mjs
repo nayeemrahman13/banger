@@ -111,6 +111,24 @@ function catalogFetch() {
   };
 }
 
+test('non-Latin vowel marks distinguish different titles', async () => {
+  const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
+  const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('one named collaborator matches joined catalog artists', async () => {
+  const html = appleSearchHtml([{ trackName: 'Collab Song', artistName: 'ignored', subtitleLinks: [{ title: 'First Artist' }, { title: 'Second Artist' }], trackId: 41 }]);
+  const result = await extractSongs('Collab Song - Second Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Collab Song', 'First Artist · Second Artist']]);
+});
+
+test('omitted featured credits still match the base song title', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song (feat. Guest Artist)', artistName: 'Main Artist', trackId: 42 }]);
+  const result = await extractSongs('Base Song - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (feat. Guest Artist)', 'Main Artist']]);
+});
+
 test('literal artist names are not truncated as chat wording', async () => {
   const html = appleSearchHtml([{ trackName: 'All We Do', artistName: 'Oh Wonder', trackId: 31 }]);
   const result = await extractSongs('All We Do - Oh Wonder', { fetchImpl: async () => new Response(html, { status: 200 }) });
