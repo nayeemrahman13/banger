@@ -26,18 +26,26 @@ test('setup page and config render', async () => {
   new vm.Script(script);
   const config = await worker.fetch(request('/api/config'), {});
   assert.equal(config.status, 200);
-  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory', signedShortcuts: { spotify: true, apple: true } });
+  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory', signedShortcuts: { spotify: false, apple: false } });
   assert.ok(!html.includes('Demo mode'));
   assert.ok(!html.includes('manual setup'));
   assert.ok(!html.includes('OCR'));
 });
 
-test('signed shortcut route serves the signed installer', async () => {
-  const response = await worker.fetch(request('/shortcut/spotify'), {});
+test('signed shortcut route serves the signed installer from KV', async () => {
+  const installer = new TextEncoder().encode('AEA1test').buffer;
+  const env = { BANGER_KV: { async get(key, type) { return key === 'installer:spotify' && type === 'arrayBuffer' ? installer : null; } } };
+  const response = await worker.fetch(request('/shortcut/spotify'), env);
   assert.equal(response.status, 200);
   const bytes = new Uint8Array(await response.arrayBuffer());
   assert.equal(String.fromCharCode(...bytes.slice(0, 4)), 'AEA1');
   assert.match(response.headers.get('content-disposition') || '', /Banger\.shortcut/);
+});
+
+test('signed shortcut route is explicit when no signed build exists', async () => {
+  const response = await worker.fetch(request('/shortcut/spotify'), {});
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error, 'signed_shortcut_unavailable');
 });
 
 test('extract endpoint returns candidates and Apple query text', async () => {

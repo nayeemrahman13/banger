@@ -91,7 +91,7 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    npx wrangler secret put SPOTIFY_CLIENT_ID --env production
    ```
 
-7. Build the generic unsigned shortcuts, sign them once on a Mac signed into iCloud, then import the signed builds. Do not sign a file containing any personal install token or setup key.
+7. Build the generic unsigned shortcuts, sign them once on a Mac signed into iCloud, then upload the signed builds to that deployment's KV namespace. Do not sign a file containing any personal install token or setup key.
 
    ```bash
    npm run build:shortcuts
@@ -101,8 +101,9 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    plutil -convert binary1 "Banger for Apple Music.shortcut"
    shortcuts sign --mode anyone --input "Banger for Spotify.shortcut" --output "Banger for Spotify signed.shortcut"
    shortcuts sign --mode anyone --input "Banger for Apple Music.shortcut" --output "Banger for Apple Music signed.shortcut"
-   # copy the signed files back, then:
-   node scripts/import-signed-shortcuts.mjs "Banger for Spotify signed.shortcut" "Banger for Apple Music signed.shortcut"
+   # copy the signed files back, then upload them to this deployment:
+   npx wrangler kv key put installer:spotify --path "Banger for Spotify signed.shortcut" --binding BANGER_KV --env production
+   npx wrangler kv key put installer:apple --path "Banger for Apple Music signed.shortcut" --binding BANGER_KV --env production
    ```
 
    The Spotify installer asks once for the listener's setup key; the Apple Music installer has no personal value embedded. If canonical iCloud sharing links are created instead, configure `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL` and Banger will send installers there.
