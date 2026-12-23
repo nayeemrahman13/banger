@@ -178,6 +178,7 @@ The current prototype exposes confidence internally but is intentionally permiss
 2. **iCloud shared link:** even better recipient UX once the canonical generic shortcut exists, but creating the link still requires an Apple device signed into iCloud. Banger supports canonical links through `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL`.
 3. **Manual recipe:** fully inspectable but too slow and error-prone for normal setup.
 4. **Unsigned template download:** useful as source material, but verified as rejected by modern Shortcuts.
-5. **Native app:** expensive but the only robust long-term distribution path.
+5. **Remote signing service:** possible only for token-free generic artifacts, and only with supply-chain validation. The current prototype artifacts were signed this way, then checked with `shortcut-sign`: signature verification succeeded, extraction succeeded, and the extracted action lists matched the unsigned sources exactly (only `WFWorkflowClientVersion` changed). This does not make remote signing generally safe for personalized shortcuts.
+6. **Native app:** expensive but the only robust long-term distribution path.
 
-The repo implements 1's generation, export, and serving path. It still needs one Apple-device signing event outside the Worker; that is an Apple platform requirement, not an implementation gap the Worker can remove.
+The repo implements 1's generation, export, serving path, and committed token-free signed installers. Creating equivalent installers for a different deployment still needs one signing event outside the Worker; that is an Apple platform requirement, not an implementation gap the Worker can remove.

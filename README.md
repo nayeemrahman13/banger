@@ -158,7 +158,7 @@ npm test                    # regenerate shortcut templates and run Node tests
 npm run build:shortcuts     # regenerate src/shortcut-templates.mjs
 ```
 
-Do not commit real API keys, OAuth tokens, or a signed shortcut containing an install token. Generic token-free signed installer builds are safe to commit.
+Do not commit real API keys, OAuth tokens, or a signed shortcut containing an install token. Generic token-free signed installer builds are safe to commit. Before trusting any externally signed build, verify its signature and compare the extracted action list with the token-free source; the committed prototype builds passed that check.
 
 ## Design space
 
