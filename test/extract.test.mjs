@@ -129,6 +129,12 @@ test('requested collaborations do not validate as solo tracks', async () => {
   assert.deepEqual(result.songs, []);
 });
 
+test('guests represented in artist credits still validate collaborations', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Guest Artist', trackId: 47 }]);
+  const result = await extractSongs('Base Song (feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song', 'Main Artist · Guest Artist']]);
+});
+
 test('exact artist credits beat earlier collaboration rows', async () => {
   const html = appleSearchHtml([
     { trackName: 'Same Title', artistName: 'Main Artist · Guest Artist', trackId: 44 },

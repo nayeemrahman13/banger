@@ -312,10 +312,25 @@ function artistSimilarity(wanted, got) {
   return Math.max(textSimilarity(wanted, got), ...artistParts.map((part) => textSimilarity(wanted, part)));
 }
 
+function featuredCreditText(value) {
+  const match = String(value || '').match(/[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/i);
+  return match ? match[1].replace(/\bfeat(?:uring)?\b\.?/ig, ' ').trim() : '';
+}
+
+function artistIncludesFeaturedCredit(title, artist) {
+  const credit = normalize(featuredCreditText(title));
+  if (!credit) return false;
+  return normalize(artist).includes(credit);
+}
+
 function catalogMatchScore(candidate, result) {
+  const featureMovedToArtistCredit = hasFeaturedCredit(candidate.title)
+    && !hasFeaturedCredit(result.trackName)
+    && artistIncludesFeaturedCredit(candidate.title, result.artistName);
   const titleScore = Math.max(
     textSimilarity(candidate.title, result.trackName),
     textSimilarity(candidate.title, stripVersionSuffix(result.trackName)) * 0.93,
+    featureMovedToArtistCredit ? textSimilarity(stripVersionSuffix(candidate.title), stripVersionSuffix(result.trackName)) : 0,
   );
   const artistScore = artistSimilarity(candidate.artist, result.artistName);
   return {
