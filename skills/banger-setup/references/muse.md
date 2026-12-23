@@ -29,7 +29,7 @@ Run Banger capture every 15 minutes.
 Read only new Apple Messages in these approved conversations/senders: [LIST]. Do not read unrelated threads.
 Use the last-processed message watermark saved for this task. Process only messages after it, then update the watermark.
 Extract direct Spotify track links, Apple Music song links, and clear song title/artist pairs. Ignore ordinary conversation.
-For direct Spotify track links or URIs, use the linked track ID/URI exactly; do not replace it with a title-and-artist search. For other high-confidence songs, search Spotify and add missing tracks only to the configured playlist: [PLAYLIST NAME/URL]. Check duplicates first.
+For direct Spotify track links or URIs, add the linked track ID/URI exactly; do not replace it with a title-and-artist search. For other high-confidence songs, search Spotify first. In either case, check duplicates and add missing tracks only to the configured playlist: [PLAYLIST NAME/URL].
 Do not remove, reorder, or modify any other Spotify data. Do not send messages to anyone.
 Stay silent if nothing was added. Otherwise report only additions, duplicates, items needing review, and errors.
 ```
