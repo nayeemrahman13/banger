@@ -1,0 +1,24 @@
+{
+  "name": "banger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Turn music links and screenshots from texts into playlist additions.",
+  "scripts": {
+    "build:shortcuts": "node scripts/generate-shortcut-templates.mjs",
+    "test": "npm run build:shortcuts && node --test test/*.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [
+    "cloudflare-worker",
+    "apple-shortcuts",
+    "spotify",
+    "apple-music"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "shortcutkit": "^3.2.0",
+    "wrangler": "^4.55.0"
+  }
+}

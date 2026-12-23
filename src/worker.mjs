@@ -1,0 +1,427 @@
+import { extractSongs } from './extract.mjs';
+import { renderSetupPage } from './page.mjs';
+import { SHORTCUT_TEMPLATES } from './shortcut-templates.mjs';
+import { decryptString, encryptString, pkceChallenge, randomToken, sha256Hex } from './crypto.mjs';
+import {
+  ensurePlaylist,
+  exchangeSpotifyCode,
+  getSpotifyProfile,
+  refreshSpotifyToken,
+  searchSpotifyTrack,
+  addTracksToPlaylist,
+  spotifyAuthorizeUrl,
+  spotifyRequest,
+} from './spotify.mjs';
+
+const JSON_HEADERS = { 'content-type': 'application/json; charset=utf-8' };
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      ...JSON_HEADERS,
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': 'content-type,authorization',
+      'access-control-allow-methods': 'GET,POST,OPTIONS',
+      ...headers,
+    },
+  });
+}
+
+function html(body, status = 200) {
+  return new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+function error(message, status = 400, extra = {}) {
+  return json({ error: message, ...extra }, status);
+}
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    return {};
+  }
+}
+
+function memoryKv() {
+  if (!globalThis.__BANGER_MEMORY_KV) globalThis.__BANGER_MEMORY_KV = new Map();
+  const map = globalThis.__BANGER_MEMORY_KV;
+  return {
+    async get(key, type) {
+      const value = map.get(key);
+      if (value == null) return null;
+      if (type === 'json') return JSON.parse(value);
+      return value;
+    },
+    async put(key, value) {
+      map.set(key, typeof value === 'string' ? value : JSON.stringify(value));
+    },
+    async delete(key) {
+      map.delete(key);
+    },
+  };
+}
+
+function kv(env) {
+  return env.BANGER_KV || memoryKv();
+}
+
+function tokenSecret(env) {
+  return env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET || 'banger-local-development-secret';
+}
+
+function configuredSpotifyClientId(env) {
+  return env.SPOTIFY_CLIENT_ID || '';
+}
+
+function xmlEscape(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, (char) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&apos;',
+    '"': '&quot;',
+  }[char]));
+}
+
+function playlistNameFrom(body) {
+  return String(body.playlistName || 'Banger').replace(/[\r\n]+/g, ' ').trim().slice(0, 80) || 'Banger';
+}
+
+function setupKey(id) {
+  return `setup:${id}`;
+}
+
+async function saveSetup(env, setup) {
+  await kv(env).put(setupKey(setup.id), JSON.stringify(setup), { expirationTtl: 15 * 60 });
+}
+
+async function loadSetup(env, id) {
+  if (!id || !/^[-A-Za-z0-9_]{10,100}$/.test(id)) return null;
+  return kv(env).get(setupKey(id), 'json');
+}
+
+async function putUser(env, installToken, record) {
+  const key = `user:${await sha256Hex(installToken)}`;
+  await kv(env).put(key, JSON.stringify(record));
+}
+
+async function getUser(env, installToken) {
+  if (!installToken || installToken.length < 20) return null;
+  return kv(env).get(`user:${await sha256Hex(installToken)}`, 'json');
+}
+
+async function decryptRefreshToken(env, user) {
+  if (!user?.refreshTokenEncrypted) return null;
+  try {
+    return await decryptString(user.refreshTokenEncrypted, tokenSecret(env));
+  } catch {
+    return null;
+  }
+}
+
+function setupPageUrl(origin, setupId) {
+  return `${origin}/?setup=${encodeURIComponent(setupId)}`;
+}
+
+function renderOAuthResult(title, message, ok = false) {
+  return html(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><body style="font-family:-apple-system,system-ui;background:#10131a;color:white;display:grid;place-items:center;min-height:100vh"><main style="max-width:520px;padding:28px"><h1>${title}</h1><p style="color:${ok ? '#4ade80' : '#ffc65c'}">${message}</p><p><a style="color:#ff6b75" href="/">Back to Banger</a></p></main>`);
+}
+
+async function handleSetupStart(request, env, origin) {
+  const body = await readJson(request);
+  const service = body.service === 'apple' ? 'apple' : 'spotify';
+  if (service !== 'spotify') return error('Apple Music setup does not need OAuth', 400);
+  const clientId = String(body.clientId || configuredSpotifyClientId(env) || '').trim();
+  if (!clientId) {
+    return error('spotify_client_id_required', 503, {
+      detail: 'Set SPOTIFY_CLIENT_ID on the Worker or paste a Spotify app client ID in setup.',
+    });
+  }
+  const setup = {
+    id: randomToken(18),
+    service,
+    playlistName: playlistNameFrom(body),
+    clientId,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+  await saveSetup(env, setup);
+  return json({ setupId: setup.id, authUrl: `${origin}/auth/spotify/start?setup=${encodeURIComponent(setup.id)}` });
+}
+
+async function handleSpotifyStart(url, env, origin) {
+  const setup = await loadSetup(env, url.searchParams.get('setup'));
+  if (!setup || setup.status === 'expired') return renderOAuthResult('Setup expired', 'Start setup again from Banger.');
+  setup.pkceVerifier = randomToken(48);
+  setup.oauthState = randomToken(24);
+  setup.status = 'authorizing';
+  await saveSetup(env, setup);
+  await kv(env).put(`spotify-state:${setup.oauthState}`, setup.id, { expirationTtl: 15 * 60 });
+  const redirectUri = `${origin}/auth/spotify/callback`;
+  const authUrl = spotifyAuthorizeUrl({
+    clientId: setup.clientId,
+    redirectUri,
+    state: setup.oauthState,
+    codeChallenge: await pkceChallenge(setup.pkceVerifier),
+  });
+  return Response.redirect(authUrl, 302);
+}
+
+async function handleSpotifyCallback(url, env, origin) {
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const oauthError = url.searchParams.get('error');
+  if (oauthError) return renderOAuthResult('Spotify sign-in cancelled', oauthError);
+  if (!code || !state) return renderOAuthResult('Spotify sign-in failed', 'Missing authorization code or state.');
+
+  // The setup id is not sent directly to Spotify; state is single-use enough for this prototype,
+  // so scan is impossible in KV. Store state -> setup id when starting.
+  const setupId = await kv(env).get(`spotify-state:${state}`);
+  const setup = setupId ? await loadSetup(env, setupId) : null;
+  if (!setup || setup.oauthState !== state || !setup.pkceVerifier) {
+    return renderOAuthResult('Spotify sign-in failed', 'The OAuth state did not match a pending setup. Try again.');
+  }
+  try {
+    const redirectUri = `${origin}/auth/spotify/callback`;
+    const tokens = await exchangeSpotifyCode({
+      clientId: setup.clientId,
+      redirectUri,
+      code,
+      codeVerifier: setup.pkceVerifier,
+    });
+    if (!tokens.refresh_token) throw new Error('Spotify did not return a refresh token. Revoke Banger in Spotify apps and try again.');
+    const profile = await getSpotifyProfile(tokens.access_token);
+    const ensured = setup.playlistId
+      ? { playlist: { id: setup.playlistId, name: setup.playlistName }, created: false }
+      : await ensurePlaylist(tokens.access_token, setup.playlistName);
+    const installToken = randomToken(36);
+    const user = {
+      version: 1,
+      service: 'spotify',
+      clientId: setup.clientId,
+      spotifyUserId: profile.id,
+      displayName: profile.display_name || profile.id,
+      playlistId: ensured.playlist.id,
+      playlistName: ensured.playlist.name || setup.playlistName,
+      refreshTokenEncrypted: await encryptString(tokens.refresh_token, tokenSecret(env)),
+      createdAt: new Date().toISOString(),
+    };
+    await putUser(env, installToken, user);
+    setup.status = 'connected';
+    setup.installToken = installToken;
+    setup.playlistId = user.playlistId;
+    setup.playlistName = user.playlistName;
+    delete setup.pkceVerifier;
+    delete setup.oauthState;
+    await saveSetup(env, setup);
+    await kv(env).delete(`spotify-state:${state}`);
+    return Response.redirect(setupPageUrl(origin, setup.id), 302);
+  } catch (err) {
+    setup.status = 'error';
+    setup.errorMessage = err.message || 'spotify_setup_failed';
+    delete setup.pkceVerifier;
+    delete setup.oauthState;
+    await saveSetup(env, setup);
+    return renderOAuthResult('Spotify setup failed', xmlEscape(err.message || 'spotify_setup_failed'));
+  }
+}
+
+async function handleSetupStatus(url, env) {
+  const setup = await loadSetup(env, url.searchParams.get('id'));
+  if (!setup) return error('setup_not_found', 404);
+  const response = {
+    status: setup.status,
+    playlistName: setup.playlistName,
+    playlistId: setup.playlistId,
+    error: setup.errorMessage,
+  };
+  if (setup.status === 'connected') response.installToken = setup.installToken;
+  return json(response);
+}
+
+async function handleExtract(request) {
+  const body = await readJson(request);
+  const text = String(body.text || '');
+  if (!text.trim()) return error('text_required');
+  if (text.length > 200_000) return error('text_too_large', 413);
+  const result = await extractSongs(text, { country: body.country || 'US' });
+  const queries = result.appleQueries.filter(Boolean);
+  return json({
+    ...result,
+    appleQueriesText: queries.join('\n'),
+    count: result.songs.length,
+    summary: result.songs.length ? `Found ${result.songs.length} song${result.songs.length === 1 ? '' : 's'}.` : 'No songs found.',
+  });
+}
+
+function bearerToken(request) {
+  const header = request.headers.get('authorization') || '';
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || '';
+}
+
+async function refreshUserAccessToken(env, user, installToken) {
+  const refreshToken = await decryptRefreshToken(env, user);
+  if (!refreshToken) throw new Error('stored_spotify_token_unavailable');
+  const tokens = await refreshSpotifyToken({ clientId: user.clientId, refreshToken });
+  if (tokens.refresh_token && tokens.refresh_token !== refreshToken) {
+    user.refreshTokenEncrypted = await encryptString(tokens.refresh_token, tokenSecret(env));
+    await kv(env).put(`user:${await sha256Hex(installToken)}`, JSON.stringify(user));
+  }
+  return { user, accessToken: tokens.access_token };
+}
+
+async function existingPlaylistUris(accessToken, playlistId) {
+  const uris = new Set();
+  try {
+    const data = await spotifyRequest(`/playlists/${encodeURIComponent(playlistId)}/items?limit=100&fields=items(track(uri,id)),next`, accessToken);
+    for (const item of data?.items || []) {
+      if (item?.track?.uri) uris.add(item.track.uri);
+      if (item?.track?.id) uris.add(`spotify:track:${item.track.id}`);
+    }
+  } catch {
+    // Duplicate prevention is best-effort; adding should still proceed.
+  }
+  return uris;
+}
+
+async function handleAdd(request, env) {
+  const installToken = bearerToken(request);
+  let user = await getUser(env, installToken);
+  if (!user) return error('invalid_install_token', 401);
+  const body = await readJson(request);
+  const text = String(body.text || '');
+  if (!text.trim() && !Array.isArray(body.songs)) return error('text_or_songs_required');
+  if (text.length > 200_000) return error('text_too_large', 413);
+
+  const extracted = Array.isArray(body.songs) ? { songs: body.songs } : await extractSongs(text);
+  const songs = extracted.songs || [];
+  if (!songs.length) return json({ added: 0, skipped: 0, notFound: 0, results: [], summary: 'No songs found.' });
+
+  try {
+    const refreshed = await refreshUserAccessToken(env, user, installToken);
+    user = refreshed.user;
+    const accessToken = refreshed.accessToken;
+    const existing = await existingPlaylistUris(accessToken, user.playlistId);
+    const batch = new Set();
+    const uris = [];
+    const results = [];
+
+    for (const song of songs.slice(0, 20)) {
+      let match = null;
+      if (song.spotifyId) {
+        match = {
+          spotifyId: song.spotifyId,
+          uri: `spotify:track:${song.spotifyId}`,
+          title: song.title,
+          artist: song.artist,
+        };
+      } else if (song.title) {
+        match = await searchSpotifyTrack(accessToken, song);
+      }
+      if (!match?.uri) {
+        results.push({ title: song.title || 'Unknown', artist: song.artist || '', status: 'not_found' });
+        continue;
+      }
+      if (existing.has(match.uri) || batch.has(match.uri)) {
+        results.push({ title: match.title || song.title, artist: match.artist || song.artist, status: 'duplicate', uri: match.uri });
+        continue;
+      }
+      batch.add(match.uri);
+      uris.push(match.uri);
+      results.push({ title: match.title || song.title, artist: match.artist || song.artist, status: 'queued', uri: match.uri });
+    }
+
+    if (uris.length) {
+      await addTracksToPlaylist(accessToken, user.playlistId, uris);
+      for (const result of results) if (result.status === 'queued') result.status = 'added';
+    }
+    if (user.refreshTokenEncrypted) {
+      const installHash = `user:${await sha256Hex(installToken)}`;
+      await kv(env).put(installHash, JSON.stringify(user));
+    }
+
+    const added = results.filter((item) => item.status === 'added').length;
+    const duplicates = results.filter((item) => item.status === 'duplicate').length;
+    const notFound = results.filter((item) => item.status === 'not_found').length;
+    const parts = [];
+    if (added) parts.push(`Added ${added} song${added === 1 ? '' : 's'} to ${user.playlistName}`);
+    if (duplicates) parts.push(`${duplicates} duplicate${duplicates === 1 ? '' : 's'} skipped`);
+    if (notFound) parts.push(`${notFound} not found`);
+    return json({
+      added,
+      duplicates,
+      notFound,
+      results,
+      playlistName: user.playlistName,
+      playlistId: user.playlistId,
+      summary: parts.length ? `${parts.join('; ')}.` : 'No songs could be added.',
+    });
+  } catch (err) {
+    return error('spotify_add_failed', 502, { detail: err.message || String(err) });
+  }
+}
+
+async function handleShortcut(request, env, origin) {
+  const body = await readJson(request);
+  const service = body.service === 'apple' ? 'apple' : 'spotify';
+  const playlistName = playlistNameFrom(body);
+  let installToken = String(body.installToken || '').trim();
+  if (service === 'spotify') {
+    const user = await getUser(env, installToken);
+    if (!user) return error('connect_spotify_first', 401);
+    installToken = installToken.replace(/[^\w-]/g, '');
+  }
+  const template = SHORTCUT_TEMPLATES[service];
+  const xml = template
+    .replaceAll('__BANGER_API_URL__', xmlEscape(origin))
+    .replaceAll('__BANGER_INSTALL_TOKEN__', xmlEscape(installToken))
+    .replaceAll('__BANGER_PLAYLIST_NAME__', xmlEscape(playlistName));
+  const filename = service === 'spotify' ? 'Banger for Spotify.shortcut' : 'Banger for Apple Music.shortcut';
+  return new Response(xml, {
+    headers: {
+      'content-type': 'application/octet-stream',
+      'content-disposition': `attachment; filename="${filename}"`,
+      'cache-control': 'no-store',
+    },
+  });
+}
+
+async function handleMe(request, env) {
+  const user = await getUser(env, bearerToken(request));
+  if (!user) return error('invalid_install_token', 401);
+  return json({
+    service: user.service,
+    displayName: user.displayName,
+    playlistName: user.playlistName,
+    playlistId: user.playlistId,
+    createdAt: user.createdAt,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = url.origin;
+    if (request.method === 'OPTIONS') return json({});
+    try {
+      if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/setup')) return html(renderSetupPage(origin));
+      if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, service: 'banger' });
+      if (request.method === 'GET' && url.pathname === '/api/config') return json({ spotifyClientIdConfigured: Boolean(configuredSpotifyClientId(env)), storage: env.BANGER_KV ? 'kv' : 'memory' });
+      if (request.method === 'POST' && url.pathname === '/api/extract') return handleExtract(request);
+      if (request.method === 'POST' && url.pathname === '/api/add') return handleAdd(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/setup/start') return handleSetupStart(request, env, origin);
+      if (request.method === 'GET' && url.pathname === '/api/setup/status') return handleSetupStatus(url, env);
+      if (request.method === 'GET' && url.pathname === '/auth/spotify/start') return handleSpotifyStart(url, env, origin);
+      if (request.method === 'GET' && url.pathname === '/auth/spotify/callback') return handleSpotifyCallback(url, env, origin);
+      if (request.method === 'POST' && url.pathname === '/api/shortcut') return handleShortcut(request, env, origin);
+      if (request.method === 'GET' && url.pathname === '/api/me') return handleMe(request, env);
+      return error('not_found', 404);
+    } catch (err) {
+      return error('internal_error', 500, { detail: err.message || String(err) });
+    }
+  },
+};
+

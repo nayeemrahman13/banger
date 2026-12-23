@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/worker.mjs';
+
+function request(path, init = {}) {
+  return new Request(`https://banger.test${path}`, init);
+}
+
+function postJson(path, body) {
+  return request(path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+test('setup page and config render', async () => {
+  const page = await worker.fetch(request('/'), {});
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /Texts in/);
+  const config = await worker.fetch(request('/api/config'), {});
+  assert.equal(config.status, 200);
+  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, storage: 'memory' });
+});
+
+test('extract endpoint returns candidates and Apple query text', async () => {
+  const response = await worker.fetch(postJson('/api/extract', { text: 'Cut To The Feeling - Carly Rae Jepsen' }), {});
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.count > 0, true);
+  assert.match(data.appleQueriesText, /Cut To The Feeling Carly Rae Jepsen/);
+});
+
+test('Apple shortcut generation substitutes playlist and API URL', async () => {
+  const response = await worker.fetch(postJson('/api/shortcut', { service: 'apple', playlistName: 'Banger & Friends' }), {});
+  assert.equal(response.status, 200);
+  const xml = await response.text();
+  assert.match(xml, /https:\/\/banger\.test\/api\/extract/);
+  assert.match(xml, /Banger &amp; Friends/);
+  assert.match(xml, /is\.workflow\.actions\.searchitunes/);
+});
+
+test('Spotify shortcut generation requires a connected install', async () => {
+  const response = await worker.fetch(postJson('/api/shortcut', { service: 'spotify', installToken: 'bad-token' }), {});
+  assert.equal(response.status, 401);
+});
+
+test('setup start explains missing Spotify client id', async () => {
+  const response = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger' }), {});
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, 'spotify_client_id_required');
+});
+
+test('setup start and OAuth start create a Spotify authorize redirect', async () => {
+  const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
+  assert.equal(start.status, 200);
+  const { authUrl } = await start.json();
+  const oauth = await worker.fetch(new Request(authUrl), {});
+  assert.equal(oauth.status, 302);
+  const location = oauth.headers.get('location');
+  assert.match(location, /^https:\/\/accounts\.spotify\.com\/authorize\?/);
+  assert.match(location, /client_id=client-123/);
+  assert.match(location, /code_challenge_method=S256/);
+});
+
+test('mocked Spotify setup and add flow completes end to end', async () => {
+  const realFetch = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    const value = String(url);
+    calls.push([init.method || 'GET', value]);
+    if (value === 'https://accounts.spotify.com/api/token') {
+      const body = String(init.body || '');
+      if (body.includes('grant_type=authorization_code')) {
+        return Response.json({ access_token: 'access-1', refresh_token: 'refresh-1', expires_in: 3600 });
+      }
+      assert.match(body, /refresh_token=refresh-1/);
+      return Response.json({ access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600 });
+    }
+    if (value === 'https://api.spotify.com/v1/me') return Response.json({ id: 'user-1', display_name: 'Nayeem' });
+    if (value.startsWith('https://api.spotify.com/v1/me/playlists') && (init.method || 'GET') === 'GET') return Response.json({ items: [] });
+    if (value === 'https://api.spotify.com/v1/me/playlists' && init.method === 'POST') return Response.json({ id: 'playlist-1', name: 'Banger' });
+    if (value.startsWith('https://api.spotify.com/v1/search?')) {
+      return Response.json({ tracks: { items: [{ id: 'track-1', uri: 'spotify:track:track-1', name: 'Song One', artists: [{ name: 'Artist One' }], external_urls: { spotify: 'https://open.spotify.com/track/track-1' } }] } });
+    }
+    if (value.startsWith('https://api.spotify.com/v1/playlists/playlist-1/items') && (init.method || 'GET') === 'GET') return Response.json({ items: [] });
+    if (value === 'https://api.spotify.com/v1/playlists/playlist-1/items' && init.method === 'POST') return Response.json({ snapshot_id: 'snapshot-1' });
+    return new Response('unexpected fetch', { status: 500 });
+  };
+
+  try {
+    const start = await worker.fetch(postJson('/api/setup/start', { service: 'spotify', playlistName: 'Banger', clientId: 'client-123' }), {});
+    const { authUrl } = await start.json();
+    const oauth = await worker.fetch(new Request(authUrl), {});
+    const authorize = new URL(oauth.headers.get('location'));
+    const state = authorize.searchParams.get('state');
+    const callback = await worker.fetch(request(`/auth/spotify/callback?code=code-1&state=${encodeURIComponent(state)}`), {});
+    assert.equal(callback.status, 302);
+    const setupId = new URL(callback.headers.get('location')).searchParams.get('setup');
+    const status = await worker.fetch(request(`/api/setup/status?id=${encodeURIComponent(setupId)}`), {});
+    const setup = await status.json();
+    assert.equal(setup.status, 'connected');
+    assert.ok(setup.installToken);
+
+    const add = await worker.fetch(request('/api/add', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${setup.installToken}` },
+      body: JSON.stringify({ text: 'Song One - Artist One' }),
+    }), {});
+    assert.equal(add.status, 200);
+    const result = await add.json();
+    assert.equal(result.added, 1);
+    assert.equal(result.results[0].status, 'added');
+    assert.ok(calls.some(([method, url]) => method === 'POST' && url === 'https://api.spotify.com/v1/playlists/playlist-1/items'));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

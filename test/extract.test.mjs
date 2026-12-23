@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { extractSongs, extractUrls, inferTextCandidates, parseMusicUrl } from '../src/extract.mjs';
+
+test('extractUrls finds and trims music links', () => {
+  assert.deepEqual(extractUrls('listen https://open.spotify.com/track/abc123, then https://music.apple.com/us/song/x/1445304939!'), [
+    'https://open.spotify.com/track/abc123',
+    'https://music.apple.com/us/song/x/1445304939',
+  ]);
+});
+
+test('parseMusicUrl parses Spotify and Apple song links', () => {
+  assert.equal(parseMusicUrl('https://open.spotify.com/track/11dFghVXANMlKmJXsNCbNl?si=x').spotifyId, '11dFghVXANMlKmJXsNCbNl');
+  assert.equal(parseMusicUrl('spotify:track:abc123').spotifyId, 'abc123');
+  assert.equal(parseMusicUrl('https://music.apple.com/us/song/cut-to-the-feeling/1445304939').appleId, '1445304939');
+  assert.equal(parseMusicUrl('https://music.apple.com/us/album/kiss/1445304934?i=1445304939').appleId, '1445304939');
+});
+
+test('inferTextCandidates handles delimited and adjacent song lines', () => {
+  const candidates = inferTextCandidates('Cut To The Feeling - Carly Rae Jepsen\nPink Pony Club\nChappell Roan');
+  assert.ok(candidates.some((song) => song.title === 'Cut To The Feeling' && song.artist === 'Carly Rae Jepsen'));
+  assert.ok(candidates.some((song) => song.title === 'Pink Pony Club' && song.artist === 'Chappell Roan'));
+});
+
+test('extractSongs resolves direct links with injected fetch', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.startsWith('https://open.spotify.com/track/')) {
+      return new Response('<meta property="og:title" content="Spotify Song"><meta property="og:description" content="Artist One · Spotify Song · Song · 2017">', { status: 200 });
+    }
+    if (value.startsWith('https://itunes.apple.com/lookup')) {
+      return Response.json({ results: [{ kind: 'song', trackName: 'Apple Song', artistName: 'Artist Two', trackId: 1445304939 }] });
+    }
+    return new Response('not found', { status: 404 });
+  };
+  const result = await extractSongs('https://open.spotify.com/track/abc\nhttps://music.apple.com/us/song/x/1445304939', { fetchImpl });
+  const direct = result.songs.filter((song) => song.service);
+  assert.equal(direct.length, 2);
+  assert.deepEqual(direct.map((song) => song.title).sort(), ['Apple Song', 'Spotify Song']);
+  assert.deepEqual([...result.appleQueries].sort(), ['Apple Song Artist Two', 'Spotify Song Artist One']);
+});
+
+test('extractSongs dedupes direct-link metadata against matching text', async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).startsWith('https://open.spotify.com/track/')) {
+      return new Response('<meta property="og:title" content="Cut To The Feeling"><meta property="og:description" content="Carly Rae Jepsen · Cut To The Feeling · Song · 2017">', { status: 200 });
+    }
+    return new Response('not found', { status: 404 });
+  };
+  const result = await extractSongs('Cut To The Feeling - Carly Rae Jepsen\nhttps://open.spotify.com/track/abc', { fetchImpl });
+  assert.equal(result.songs.length, 1);
+  assert.equal(result.songs[0].service, 'spotify');
+});
