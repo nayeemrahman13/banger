@@ -317,10 +317,19 @@ function featuredCreditText(value) {
   return match ? match[1].replace(/\bfeat(?:uring)?\b\.?/ig, ' ').trim() : '';
 }
 
+function splitArtistCredit(value) {
+  return String(value || '').split(/\s*(?:,|&|·|\bfeat\.?|\bfeaturing\b|\bwith\b|\band\b)\s*/i).map((part) => part.trim()).filter(Boolean);
+}
+
 function artistIncludesFeaturedCredit(title, artist) {
-  const credit = normalize(featuredCreditText(title));
-  if (!credit) return false;
-  return normalize(artist).includes(credit);
+  const creditParts = splitArtistCredit(featuredCreditText(title));
+  if (!creditParts.length) return false;
+  const artistParts = new Set(splitArtistCredit(artist).map((part) => normalize(part)));
+  return creditParts.every((part) => artistParts.has(normalize(part)));
+}
+
+function stripFeaturedCredit(value) {
+  return String(value || '').replace(/\s*[\[(][^\])]*\bfeat(?:uring)?\b[^\])]*[\])]/gi, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function catalogMatchScore(candidate, result) {
@@ -337,6 +346,7 @@ function catalogMatchScore(candidate, result) {
     titleScore,
     artistScore,
     exactArtist: normalize(candidate.artist) === normalize(result.artistName),
+    exactTitle: normalize(stripFeaturedCredit(candidate.title)) === normalize(stripFeaturedCredit(result.trackName)),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
 }
@@ -413,7 +423,10 @@ async function validateTextCandidate(candidate, fetchImpl, country) {
   for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
     const scored = catalogMatchScore(candidate, result);
-    if (!best || scored.score > best.score || (scored.score === best.score && scored.exactArtist && !best.exactArtist)) best = { ...scored, result };
+    if (!best || scored.score > best.score || (scored.score === best.score && (
+      (scored.exactArtist && !best.exactArtist)
+      || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+    ))) best = { ...scored, result };
   }
   if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;
   return {

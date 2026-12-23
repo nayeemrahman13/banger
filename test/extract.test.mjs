@@ -135,6 +135,21 @@ test('guests represented in artist credits still validate collaborations', async
   assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song', 'Main Artist · Guest Artist']]);
 });
 
+test('live collaborations beat earlier studio recordings', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Base Song', artistName: 'Main Artist · Guest Artist', trackId: 48 },
+    { trackName: 'Base Song (Live)', artistName: 'Main Artist · Guest Artist', trackId: 49 },
+  ]);
+  const result = await extractSongs('Base Song (Live) (feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (Live)', 'Main Artist · Guest Artist']]);
+});
+
+test('partial artist names do not validate wrong collaborations', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Future Islands', trackId: 50 }]);
+  const result = await extractSongs('Base Song (feat. Future) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('exact artist credits beat earlier collaboration rows', async () => {
   const html = appleSearchHtml([
     { trackName: 'Same Title', artistName: 'Main Artist · Guest Artist', trackId: 44 },
