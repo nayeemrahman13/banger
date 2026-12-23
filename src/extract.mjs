@@ -172,7 +172,7 @@ function noiseLine(line) {
   if (/^\d{1,2}:\d{2}(?:\s?[ap]m)?$/i.test(value)) return true;
   if (/^(mon|tue|wed|thu|fri|sat|sun)/i.test(value) && value.length < 35) return true;
   if (/^https?:\/\//i.test(value)) return true;
-  if (/^(apple music|spotify|song|album|playlist|lyrics|share|more|queue|playing|paused|repeat|shuffle|explicit|done|close|now playing)$/i.test(value)) return true;
+  if (/^(apple music|spotify|song|album|playlist|lyrics|share|queue|playing|paused|repeat|shuffle|explicit|done|close|now playing)$/i.test(value)) return true;
   if (/^(open in|listen on)\b/i.test(value) && value.length < 45) return true;
   return false;
 }

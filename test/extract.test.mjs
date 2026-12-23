@@ -111,6 +111,12 @@ function catalogFetch() {
   };
 }
 
+test('a song titled More is not mistaken for a screenshot control', async () => {
+  const html = appleSearchHtml([{ trackName: 'More', artistName: 'Usher', trackId: 30 }]);
+  const result = await extractSongs('More\nUsher', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['More', 'Usher']]);
+});
+
 test('five alternating screenshot rows are all validated', async () => {
   const pairs = [
     ['Alpha Song', 'Artist One'],
