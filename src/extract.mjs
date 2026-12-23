@@ -437,7 +437,7 @@ export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = 
     songs.push(...direct.map((parsed) => ({ ...parsed, confidence: 0.95 })));
   }
 
-  const textCandidates = await validateTextCandidates(inferTextCandidates(text), fetchImpl, country);
+  const textCandidates = direct.length ? [] : await validateTextCandidates(inferTextCandidates(text), fetchImpl, country);
   songs.push(...textCandidates);
 
   const seen = new Set();

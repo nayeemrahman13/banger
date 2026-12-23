@@ -50,6 +50,20 @@ test('extractSongs resolves direct links with injected fetch', async () => {
   assert.deepEqual([...result.appleQueries].sort(), ['Apple Song Artist Two', 'Spotify Song Artist One']);
 });
 
+test('direct music links do not trigger text inference from the rest of the message', async () => {
+  const fetchImpl = async (url) => {
+    const value = String(url);
+    if (value.startsWith('https://open.spotify.com/track/')) {
+      return new Response('<meta property="og:title" content="Spotify Song"><meta property="og:description" content="Artist One · Spotify Song · Song · 2017">', { status: 200 });
+    }
+    if (value.startsWith('https://music.apple.com/')) throw new Error('catalog search should not run');
+    return new Response('not found', { status: 404 });
+  };
+  const result = await extractSongs('https://open.spotify.com/track/abc\nsecret plan\nanother private line', { fetchImpl });
+  assert.equal(result.songs.length, 1);
+  assert.equal(result.songs[0].title, 'Spotify Song');
+});
+
 test('extractSongs dedupes direct-link metadata against matching text', async () => {
   const fetchImpl = async (url) => {
     if (String(url).startsWith('https://open.spotify.com/track/')) {
