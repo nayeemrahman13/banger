@@ -111,6 +111,12 @@ function catalogFetch() {
   };
 }
 
+test('short title fragments do not validate longer requested songs', async () => {
+  const html = appleSearchHtml([{ trackName: 'One', artistName: 'U2', trackId: 11 }]);
+  const result = await extractSongs('One Tree Hill - U2', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('exact non-Latin catalog matches are accepted', async () => {
   const html = appleSearchHtml([{ trackName: '夜に駆ける', artistName: 'YOASOBI', trackId: 10 }]);
   const result = await extractSongs('夜に駆ける - YOASOBI', { fetchImpl: async () => new Response(html, { status: 200 }) });

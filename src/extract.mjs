@@ -284,15 +284,17 @@ function textSimilarity(wanted, got) {
   const coreB = normalize(stripVersionSuffix(got));
   let score = 0;
   if (coreA && coreB && coreA === coreB) score = 0.97;
-  if (a.includes(b) || b.includes(a) || (coreA && coreB && (coreA.includes(coreB) || coreB.includes(coreA)))) {
-    score = Math.max(score, 0.86);
-  }
+  const containmentScore = (left, right) => {
+    if (!left || !right || (!left.includes(right) && !right.includes(left))) return 0;
+    return 0.86 * (Math.min(left.length, right.length) / Math.max(left.length, right.length));
+  };
+  score = Math.max(score, containmentScore(a, b), containmentScore(coreA, coreB));
   const length = Math.max(a.length, b.length);
   const characterScore = length ? 1 - (levenshtein(a, b) / length) : 0;
   const wantedTokens = new Set(a.split(' ').filter(Boolean));
   const gotTokens = new Set(b.split(' ').filter(Boolean));
   const overlap = [...wantedTokens].filter((token) => gotTokens.has(token)).length;
-  const tokenScore = overlap / Math.max(1, Math.min(wantedTokens.size, gotTokens.size));
+  const tokenScore = overlap / Math.max(1, Math.max(wantedTokens.size, gotTokens.size));
   return Math.max(score, characterScore, tokenScore * 0.88);
 }
 
