@@ -85,8 +85,10 @@ def validate_manifest():
         fail(f"plugin.json has unknown top-level fields: {', '.join(unknown)}")
     if "author" in manifest and not isinstance(manifest["author"], dict):
         fail("plugin.json author must be an object")
-    if "keywords" in manifest and not all(isinstance(item, str) for item in manifest.get("keywords", [])):
-        fail("plugin.json keywords must be strings")
+    if "keywords" in manifest:
+        keywords = manifest.get("keywords")
+        if not isinstance(keywords, list) or not all(isinstance(item, str) for item in keywords):
+            fail("plugin.json keywords must be an array of strings")
 
 
 def validate_skill():
