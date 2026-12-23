@@ -334,10 +334,11 @@ function artistIncludesFeaturedCredit(title, artist) {
   const creditParts = splitArtistCredit(creditText);
   if (!creditParts.length) return false;
   const catalogParts = splitCatalogArtistCredit(artist);
-  const catalogExactParts = new Set(catalogParts.map((part) => normalizeCredit(part)));
-  if (creditParts.every((part) => catalogExactParts.has(normalizeCredit(part)))) return true;
-  const credit = normalizeCredit(creditText);
-  return catalogParts.some((part) => normalizeCredit(part) === credit);
+  const normalizePart = creditParts.length > 1 ? normalizeCredit : normalize;
+  const catalogExactParts = new Set(catalogParts.map((part) => normalizePart(part)));
+  if (creditParts.every((part) => catalogExactParts.has(normalizePart(part)))) return true;
+  const credit = normalizePart(creditText);
+  return catalogParts.some((part) => normalizePart(part) === credit);
 }
 
 function stripFeaturedCredit(value) {
@@ -351,6 +352,7 @@ function collapseLiveVersionDetails(value) {
   return String(value || '')
     .replace(/[\[(]\s*live\b[^\])]*[\])]/gi, ' live ')
     .replace(/\s+-\s+live\b.*$/i, ' live')
+    .replace(/\blive\s+(?:at|from|in)\b.*$/i, 'live')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -370,6 +372,7 @@ function catalogMatchScore(candidate, result) {
     artistScore,
     exactArtist: normalize(candidate.artist) === normalize(result.artistName),
     exactTitle: normalize(collapseLiveVersionDetails(stripFeaturedCredit(candidate.title))) === normalize(collapseLiveVersionDetails(stripFeaturedCredit(result.trackName))),
+    detailedTitle: normalize(stripFeaturedCredit(candidate.title)) === normalize(stripFeaturedCredit(result.trackName)),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
 }
@@ -449,6 +452,7 @@ async function validateTextCandidate(candidate, fetchImpl, country) {
     if (!best || scored.score > best.score || (scored.score === best.score && (
       (scored.exactArtist && !best.exactArtist)
       || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+      || (scored.exactArtist === best.exactArtist && scored.exactTitle === best.exactTitle && scored.detailedTitle && !best.detailedTitle)
     ))) best = { ...scored, result };
   }
   if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;

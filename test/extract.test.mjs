@@ -167,6 +167,27 @@ test('and joins the same featured guests as ampersands', async () => {
   assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song', 'Main Artist · Guest One and Guest Two']]);
 });
 
+test('requested live venues beat other venue recordings', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Base Song (Live at Other Venue)', artistName: 'Main Artist · Guest Artist', trackId: 60 },
+    { trackName: 'Base Song (Live at Venue)', artistName: 'Main Artist · Guest Artist', trackId: 61 },
+  ]);
+  const result = await extractSongs('Base Song (Live at Venue) (feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (Live at Venue)', 'Main Artist · Guest Artist']]);
+});
+
+test('venues sharing a feature parenthetical still match', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song (Live at Venue)', artistName: 'Main Artist · Guest Artist', trackId: 62 }]);
+  const result = await extractSongs('Base Song (Live at Venue feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.artist]), [['Base Song (Live at Venue)', 'Main Artist · Guest Artist']]);
+});
+
+test('artist names beginning with and stay distinct', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · And One', trackId: 63 }]);
+  const result = await extractSongs('Base Song (feat. One) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('live venue details still satisfy requested live versions', async () => {
   const html = appleSearchHtml([{ trackName: 'Base Song (Live at Venue)', artistName: 'Main Artist · Guest Artist', trackId: 59 }]);
   const result = await extractSongs('Base Song (Live feat. Guest Artist) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
