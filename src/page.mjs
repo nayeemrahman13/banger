@@ -310,7 +310,7 @@ function applySnapshot(snapshot){
 }
 window.addEventListener('popstate',(event)=>{
   if(!event.state?.setupState)return;
-  if(event.state.setupRevision!==setupRevision){render();return;}
+  if(event.state.setupRevision!==setupRevision){render();replaceCurrentView(true);return;}
   applySnapshot(event.state.setupState);
 });
 function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
