@@ -213,7 +213,7 @@ function splitDelimited(line) {
   return null;
 }
 
-export function inferTextCandidates(text, { includeAdjacent = true } = {}) {
+export function inferTextCandidates(text, { includeAdjacent = false } = {}) {
   const lines = normalizeWhitespace(text)
     .split('\n')
     .map(cleanCandidateLine)

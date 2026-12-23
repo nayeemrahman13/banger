@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractSongs, extractUrls, inferTextCandidates, parseMusicUrl } from '../src/extract.mjs';
+test('ordinary chat without music wording yields no songs', async () => {
+  const result = await extractSongs('happy birthday!\nhope you have the best day\nsee you next weekend');
+  assert.deepEqual(result.songs, []);
+  assert.deepEqual(result.appleQueries, []);
+});
+
 
 test('extractUrls finds and trims music links', () => {
   assert.deepEqual(extractUrls('listen https://open.spotify.com/track/abc123, then https://music.apple.com/us/song/x/1445304939!'), [
@@ -20,7 +26,7 @@ test('parseMusicUrl parses Spotify and Apple song links', () => {
 });
 
 test('inferTextCandidates handles delimited and adjacent song lines', () => {
-  const candidates = inferTextCandidates('Cut To The Feeling - Carly Rae Jepsen\nPink Pony Club\nChappell Roan');
+  const candidates = inferTextCandidates('Cut To The Feeling - Carly Rae Jepsen\nPink Pony Club\nChappell Roan', { includeAdjacent: true });
   assert.ok(candidates.some((song) => song.title === 'Cut To The Feeling' && song.artist === 'Carly Rae Jepsen'));
   assert.ok(candidates.some((song) => song.title === 'Pink Pony Club' && song.artist === 'Chappell Roan'));
 });
