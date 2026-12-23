@@ -281,6 +281,11 @@ const stateKey='banger:setup-state';
 let state={service:null,connected:false,installStarted:false,installed:false,done:false};
 try{state={...state,...JSON.parse(localStorage.getItem(stateKey)||'{}')}}catch{}
 let installToken=localStorage.getItem('banger:spotify:installToken')||'';
+let setupRevision=localStorage.getItem('banger:setup-revision')||'';
+if(!setupRevision){
+  setupRevision=crypto.randomUUID();
+  localStorage.setItem('banger:setup-revision',setupRevision);
+}
 let serverConfig={signedShortcuts:{}};
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
@@ -289,7 +294,7 @@ function showOnly(id){for(const panel of ['choosePanel','connectPanel','installP
 function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
 function currentView(){if(state.done)return 'done';if(state.installed)return 'automation';if(state.installStarted||state.connected)return 'install';if(state.service)return 'connect';return 'choose';}
 function stateSnapshot(){return {...state};}
-function historyEntry(depth){return {bangerView:currentView(),setupState:stateSnapshot(),bangerDepth:depth};}
+function historyEntry(depth){return {bangerView:currentView(),setupState:stateSnapshot(),bangerDepth:depth,setupRevision};}
 function sameHistoryEntry(entry){return history.state?.bangerView===entry.bangerView&&JSON.stringify(history.state?.setupState)===JSON.stringify(entry.setupState);}
 function pushCurrentView(){
   const entry=historyEntry((history.state?.bangerDepth||0)+1);
@@ -303,7 +308,11 @@ function applySnapshot(snapshot){
   state={service:null,connected:false,installStarted:false,installed:false,done:false,...snapshot};
   saveState();render();
 }
-window.addEventListener('popstate',(event)=>{if(event.state?.setupState)applySnapshot(event.state.setupState);});
+window.addEventListener('popstate',(event)=>{
+  if(!event.state?.setupState)return;
+  if(event.state.setupRevision!==setupRevision){render();return;}
+  applySnapshot(event.state.setupState);
+});
 function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
 function handoffUrl(){const base=window.location.origin+'/';return installToken?base+'#install='+encodeURIComponent(installToken)+'&handoff=1':base;}
 function renderHandoff(){
@@ -373,7 +382,7 @@ function choose(service){
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
 $('backToServicesBtn').onclick=()=>{if((history.state?.bangerDepth||0)>0){history.back();return;}applySnapshot({});};
-$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();replaceCurrentView(true);};
+$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';setupRevision=crypto.randomUUID();localStorage.setItem('banger:setup-revision',setupRevision);state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();replaceCurrentView(true);};
 $('copyHandoffBtn').onclick=async()=>{const url=handoffUrl();try{await navigator.clipboard.writeText(url);toast('Setup link copied.');}catch{toast('Copy did not work. Scan the code instead.');}};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}
 $('connectSpotifyBtn').onclick=async()=>{
@@ -392,12 +401,17 @@ $('connectSpotifyBtn').onclick=async()=>{
 };
 $('appleReadyBtn').onclick=()=>{state.connected=true;saveState();render();pushCurrentView();};
 async function copySetupKey(){
-  if(!installToken)return true;
+  if(!installToken)return false;
   try{await navigator.clipboard.writeText(installToken);return true;}catch{
     const input=document.createElement('textarea');input.value=installToken;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.focus();input.select();let copied=false;try{copied=document.execCommand('copy');}catch{}input.remove();return copied;
   }
 }
 $('installBtn').onclick=async()=>{
+  if(state.service==='spotify'&&!installToken){
+    state.connected=false;state.installStarted=false;saveState();render();replaceCurrentView();
+    toast('Connect Spotify again before adding Banger.');
+    return;
+  }
   if(state.service==='spotify'){
     const copied=await copySetupKey();
     toast(copied?'Setup key copied. Paste it when the installer asks.':'Copy did not work. Try again, then paste when asked.');
