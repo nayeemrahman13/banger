@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { SHORTCUT_TEMPLATES } from '../src/shortcut-templates.mjs';
 
-const apiUrl = process.env.BANGER_API_URL || 'https://banger.nayeemrahman.workers.dev';
+const apiUrl = process.env.BANGER_API_URL;
+if (!apiUrl) throw new Error('Set BANGER_API_URL to the exact Worker origin before exporting shortcuts for signing');
 const outDir = new URL('../dist/signing/', import.meta.url);
 await mkdir(outDir, { recursive: true });
 

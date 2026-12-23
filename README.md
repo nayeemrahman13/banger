@@ -95,7 +95,7 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
 
    ```bash
    npm run build:shortcuts
-   node scripts/export-shortcuts-for-signing.mjs
+   BANGER_API_URL=https://<your-worker>.workers.dev node scripts/export-shortcuts-for-signing.mjs
    # copy dist/signing/*.shortcut to the Mac, then on that Mac:
    plutil -convert binary1 "Banger for Spotify.shortcut"
    plutil -convert binary1 "Banger for Apple Music.shortcut"
