@@ -20,7 +20,7 @@ function addInputCapture(s) {
 
   const musicLinks = s.action(actions.text_match, {
     text: text(messageBody),
-    WFMatchTextPattern: '(music\\.apple\\.com|itunes\\.apple\\.com|spotify\\.com|spotify\\.link|spotify:track:)',
+    WFMatchTextPattern: '((music\\.apple\\.com|itunes\\.apple\\.com|open\\.spotify\\.com|spotify\\.com|spotify\\.link)/\\S*|spotify:track:)',
     WFMatchTextCaseSensitive: false,
     ShowWhenRun: false,
   });
