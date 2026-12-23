@@ -144,7 +144,7 @@ export function renderSetupPage(origin) {
       button.text-button:hover{color:var(--ink)}
     }
     @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
-    .panel h2:focus:not(:focus-visible){outline:none}
+    .panel h2:focus{outline:none}
     @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px;margin-bottom:18px}.hero-art{height:26px;margin-bottom:14px}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.service{min-height:64px;padding-top:10px;padding-bottom:10px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
     @media(max-height:800px) and (pointer:fine){main{padding-top:14px}.topbar{margin-bottom:18px}.progress{margin-bottom:16px}h1{font-size:42px;margin-bottom:8px}.lede{font-size:17px;margin-bottom:14px}.hero-art{height:24px;margin-bottom:14px}.panel{padding:16px 18px}.panel h2{font-size:24px}.handoff-qr{padding:10px;margin-top:10px}.handoff-qr svg{width:150px}}
     @media (prefers-reduced-motion:reduce){
