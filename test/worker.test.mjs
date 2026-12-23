@@ -20,7 +20,7 @@ test('setup page and config render', async () => {
   assert.match(await page.text(), /Texts in/);
   const config = await worker.fetch(request('/api/config'), {});
   assert.equal(config.status, 200);
-  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, storage: 'memory' });
+  assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory' });
 });
 
 test('extract endpoint returns candidates and Apple query text', async () => {

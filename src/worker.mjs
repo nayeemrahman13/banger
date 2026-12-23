@@ -68,7 +68,10 @@ function kv(env) {
 }
 
 function tokenSecret(env) {
-  return env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET || 'banger-local-development-secret';
+  const secret = env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET;
+  if (secret) return secret;
+  if (env.BANGER_KV) throw new Error('TOKEN_SECRET must be configured before storing Spotify tokens');
+  return 'banger-local-development-secret';
 }
 
 function configuredSpotifyClientId(env) {
@@ -409,7 +412,7 @@ export default {
     try {
       if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/setup')) return html(renderSetupPage(origin));
       if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, service: 'banger' });
-      if (request.method === 'GET' && url.pathname === '/api/config') return json({ spotifyClientIdConfigured: Boolean(configuredSpotifyClientId(env)), storage: env.BANGER_KV ? 'kv' : 'memory' });
+      if (request.method === 'GET' && url.pathname === '/api/config') return json({ spotifyClientIdConfigured: Boolean(configuredSpotifyClientId(env)), tokenSecretConfigured: Boolean(env.TOKEN_SECRET || env.BANGER_TOKEN_SECRET), storage: env.BANGER_KV ? 'kv' : 'memory' });
       if (request.method === 'POST' && url.pathname === '/api/extract') return handleExtract(request);
       if (request.method === 'POST' && url.pathname === '/api/add') return handleAdd(request, env);
       if (request.method === 'POST' && url.pathname === '/api/setup/start') return handleSetupStart(request, env, origin);
