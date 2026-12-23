@@ -58,13 +58,14 @@ export function renderSetupPage(origin) {
     .progress span{display:block;width:100%;height:100%;background:var(--blue);border-radius:inherit;transform:scaleX(.25);transform-origin:left;transition:transform 220ms var(--ease-out)}
     h1{font-size:clamp(40px,8vw,58px);line-height:.98;letter-spacing:-.045em;margin:0 0 16px;font-weight:800;color:var(--hero)}
     h1 em{font-style:normal;color:var(--blue);letter-spacing:-.05em}
-    .story{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:10px;margin:30px 0 0;max-width:560px}
+    .story{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:10px;margin:30px 0 28px;max-width:560px}
     .story-card{min-height:96px;border-radius:16px;padding:13px;display:flex;flex-direction:column;justify-content:space-between}
     .story-message{background:#241d26;border:1px solid var(--hero-line);color:var(--hero);transform:rotate(-1deg)}
     .story-playlist{background:var(--surface);color:var(--ink);box-shadow:0 14px 34px rgba(0,0,0,.24);transform:rotate(1deg)}
     .story-label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:750}
     .story-message .story-label{color:#a99eaa}.story-playlist .story-label{color:var(--muted)}
     .story-card b{font-size:15px;letter-spacing:-.01em;line-height:1.25}
+    .story-link{display:block;color:#9d8ea0;font-size:11px;font-weight:500;line-height:1.25;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .story-arrow{color:var(--blue);font-size:25px;text-align:center;font-weight:800}
     .story-status{color:#008a45;font-size:12px;font-weight:700}
     .lede{font-size:20px;line-height:1.38;letter-spacing:-.01em;color:var(--hero-muted);margin:0;max-width:34rem}
@@ -183,7 +184,7 @@ export function renderSetupPage(origin) {
     <h1>Songs from <em>texts</em>, saved.</h1>
     <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
     <div class="story" aria-hidden="true">
-      <div class="story-card story-message"><span class="story-label">Text message</span><b>“Pink Pony Club”</b></div>
+      <div class="story-card story-message"><span class="story-label">Text message</span><b>“Pink Pony Club”<span class="story-link">music.apple.com/…</span></b></div>
       <div class="story-arrow">→</div>
       <div class="story-card story-playlist"><span class="story-label">Banger playlist</span><b>Pink Pony Club</b><span class="story-status">Added</span></div>
     </div>
@@ -247,8 +248,9 @@ export function renderSetupPage(origin) {
     <h2>Auto-add new texts</h2>
     <ol class="steps">
       <li>In <b>Shortcuts</b>, open <b>Automation</b> and tap <b>+</b>.</li>
-      <li>Choose <b>Message</b>. Pick the sender, leave the message filter empty, and choose <b>Run Immediately</b>.</li>
-      <li>Tap <b>New Blank Automation</b>, add <b>Run Shortcut</b>, choose <b>Banger</b>, and leave <b>Input</b> set to <b>Message</b>.</li>
+      <li>Choose <b>Message</b>. Tap the sender field, pick the sender, leave the message filter empty, and choose <b>Run Immediately</b>.</li>
+      <li>Tap <b>New Blank Automation</b>. Add <b>Run Shortcut</b>, choose <b>Banger</b>, then set its input to the whole <b>Message</b> variable.</li>
+      <li>Tap <b>Done</b>. Ordinary texts from that sender are ignored; music links are added.</li>
     </ol>
     <p class="muted small">Banger checks new messages on your iPhone first and ignores ones without a music link. When a link is present, the message text goes to Banger's server to identify the song. Screenshots or text you share on purpose are sent the same way.</p>
     <button id="doneBtn" type="button">Done</button>
