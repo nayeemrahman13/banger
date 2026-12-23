@@ -1,7 +1,7 @@
 const URL_RE = /https?:\/\/[^\s<>"'()\]]+/gi;
 const SPOTIFY_TRACK_RE = /(?:open\.spotify\.com\/(?:[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]+)/i;
 function isAppleMusicHost(host) {
-  return host === 'music.apple.com' || host === 'itunes.apple.com' || host.endsWith('.music.apple.com');
+  return host === 'music.apple.com' || host === 'itunes.apple.com' || host.endsWith('.music.apple.com') || host.endsWith('.itunes.apple.com');
 }
 
 export function normalizeWhitespace(value) {
@@ -71,8 +71,9 @@ export function parseMusicUrl(rawUrl) {
     const parts = url.pathname.split('/').filter(Boolean);
     const songIndex = parts.findIndex((part) => part === 'song');
     const albumIndex = parts.findIndex((part) => part === 'album');
-    const numericLast = parts[parts.length - 1]?.match(/^\d+$/) ? parts[parts.length - 1] : null;
-    const trackId = url.searchParams.get('i') || (songIndex >= 0 ? numericLast : null);
+    const idNumber = (value) => String(value || '').match(/^(?:id)?(\d+)$/)?.[1] || null;
+    const numericLast = idNumber(parts[parts.length - 1]);
+    const trackId = idNumber(url.searchParams.get('i')) || (songIndex >= 0 ? numericLast : null);
     const albumId = albumIndex >= 0 ? numericLast : null;
     if (trackId) {
       return { service: 'apple', kind: 'track', appleId: trackId, albumId, url: url.toString() };

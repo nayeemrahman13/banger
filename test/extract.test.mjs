@@ -14,6 +14,8 @@ test('parseMusicUrl parses Spotify and Apple song links', () => {
   assert.equal(parseMusicUrl('spotify:track:abc123').spotifyId, 'abc123');
   assert.equal(parseMusicUrl('https://music.apple.com/us/song/cut-to-the-feeling/1445304939').appleId, '1445304939');
   assert.equal(parseMusicUrl('https://music.apple.com/us/album/kiss/1445304934?i=1445304939').appleId, '1445304939');
+  assert.equal(parseMusicUrl('https://geo.itunes.apple.com/us/album/the-journey/id1023678446?i=1023678453&mt=1&app=music').appleId, '1023678453');
+  assert.equal(parseMusicUrl('https://itunes.apple.com/us/album/monsieur-cousteau/id496076893?i=496076903').appleId, '496076903');
   assert.equal(parseMusicUrl('https://music.apple.com.evil.example/us/song/x/1445304939'), null);
 });
 
