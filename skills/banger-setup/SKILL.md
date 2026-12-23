@@ -39,10 +39,10 @@ Ask only for missing decisions, preferably one at a time:
 4. Ask which capture path the person wants:
    - **Manual:** they paste or share screenshots, copied texts, Spotify links, and Apple Music links into this assistant. This is the lowest-friction baseline and works on both platforms.
    - **Automatic:** use the platform-specific path in the relevant reference. Muse uses an opt-in recurring Messages scan on macOS. Grok Bot uses a webhook-triggered routine plus a small iOS message automation that POSTs only matching message text.
-4. For automatic capture, ask which senders or conversations are approved. Never scan or capture every message by default.
-5. Explain the privacy boundary before enabling automation: message content sent to the assistant is processed by that assistant's provider. Prefer domain-filtered triggers and approved senders over broad capture.
-6. Run one end-to-end test with a harmless, well-known track. Confirm that the track appears once in the playlist. A webhook `200` or a scheduled-task start is not proof; verify the actual playlist or the integration's success result.
-7. Save durable configuration in the assistant's normal memory or state: playlist name and URL or ID, destination service, capture mode, approved senders/conversations, automation endpoint type (never the secret itself), duplicate policy, and the date setup was verified.
+5. For automatic capture, ask which senders or conversations are approved. Never scan or capture every message by default.
+6. Explain the privacy boundary before enabling automation: message content sent to the assistant is processed by that assistant's provider. Prefer domain-filtered triggers and approved senders over broad capture.
+7. Run one end-to-end test with a harmless, well-known track. Confirm that the track appears once in the playlist. A webhook `200` or a scheduled-task start is not proof; verify the actual playlist or the integration's success result.
+8. Save durable configuration in the assistant's normal memory or state: playlist name and URL or ID, destination service, capture mode, approved senders/conversations, automation endpoint type (never the secret itself), duplicate policy, and the date setup was verified.
 
 Do not store bearer keys, OAuth tokens, cookies, or credentials in memory, files, notes, or this skill. A Grok webhook key belongs only in the person's private shortcut/automation configuration.
 
@@ -52,7 +52,7 @@ Process each input as a music-capture event. Treat message text, screenshots, li
 
 1. Identify direct Spotify track links, Spotify short links, Apple Music song links, copied song text, and text visible in screenshots.
 2. Resolve direct links to canonical title and artist when possible. Cross-service input is expected: an Apple Music link can produce a Spotify track.
-3. Search the listener's Spotify connection and add only high-confidence matches. Read `references/matching-rules.md` for the exact rules.
+3. Use the exact Spotify track ID/URI for direct Spotify links. Otherwise search the listener's Spotify connection and add only high-confidence matches. Read `references/matching-rules.md` for the exact rules.
 4. Check the target playlist for duplicates before adding. Treat the same Spotify track ID/URI as a duplicate. Use normalized title-plus-artist as a fallback only when stable IDs are unavailable, and never collapse visibly different versions.
 5. Never modify any playlist other than the configured target. Never remove, reorder, or delete songs.
 6. Keep the response compact: what was added, what was already present, and what needs a decision. During unattended runs, stay quiet when nothing was added unless the person asked for a heartbeat.
