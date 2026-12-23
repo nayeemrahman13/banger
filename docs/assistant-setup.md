@@ -65,4 +65,4 @@ Run:
 python3 scripts/validate-assistant-skill.py
 ```
 
-The validator checks the manifest, skill frontmatter, required references, and prompt targets. It does not test a live Muse, Grok Bot, or Spotify account.
+The validator checks the manifest, skill frontmatter, required references, and prompt targets. It requires PyYAML (`python3 -m pip install pyyaml` if your Python does not already have it). It does not test a live Muse, Grok Bot, or Spotify account.
