@@ -15,7 +15,7 @@ The prototype is intentionally small:
 Two platform constraints shape the product:
 
 1. **Shortcuts cannot retroactively read a Messages conversation.** The closest native flow is a *When I receive a message* automation that passes each new message into Banger. Existing threads require copy/paste or a screenshot.
-2. **Modern iOS imports signed shortcuts.** A clean macOS 26.6.2 VM verified that both `people-who-know-me` and `anyone` signing require an iCloud sign-in, and that unsigned files are refused. A Cloudflare Worker therefore cannot produce installable shortcuts by itself. The distribution path is to sign the two generic shortcuts once on an iCloud-signed-in Mac, commit only those token-free signed builds, and let the Worker serve them.
+2. **Modern iOS imports signed shortcuts.** A clean macOS 26.6.2 VM verified that both `people-who-know-me` and `anyone` signing require an iCloud sign-in, and that unsigned files are refused. A Cloudflare Worker therefore cannot produce installable shortcuts by itself. The distribution path is to sign the two generic shortcuts once on an iCloud-signed-in Mac and serve those deployment-specific, token-free builds from that deployment's KV namespace.
 
 ## Architecture
 
@@ -122,9 +122,11 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
 
 1. Install/build the Banger shortcut.
 2. In Shortcuts, create an automation with trigger **When I receive a message**.
-3. Pick a sender or use **Message Contains** with `spotify.com`, `music.apple.com`, or a broad matcher.
+3. Pick a sender and leave the message-content filter empty.
 4. Select **Run Immediately**.
-5. Run the Banger shortcut with **Shortcut Input → Content**.
+5. Run the Banger shortcut with **Input** set to the whole **Message** variable.
+
+Banger checks the message on-device and ignores texts without a Spotify or Apple Music link before contacting the server.
 
 This handles new incoming texts in the background. It cannot scan texts received before the automation existed.
 
@@ -159,7 +161,7 @@ npm test                    # regenerate shortcut templates and run Node tests
 npm run build:shortcuts     # regenerate src/shortcut-templates.mjs
 ```
 
-Do not commit real API keys, OAuth tokens, or a signed shortcut containing an install token. Generic token-free signed installer builds are safe to commit. Before trusting any externally signed build, verify its signature and compare the extracted action list with the token-free source; the committed prototype builds passed that check.
+Do not commit real API keys, OAuth tokens, a signed shortcut containing an install token, or a signed installer targeted at someone else's deployment. Before trusting any externally signed build, verify its signature and compare the extracted action list with the token-free source.
 
 ## Design space
 

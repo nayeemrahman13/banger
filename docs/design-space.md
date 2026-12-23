@@ -21,9 +21,9 @@ Setup:
 
 1. Build/install Banger once.
 2. Create a Message automation.
-3. Filter by the friend, or by `spotify.com` / `music.apple.com` / a broad text matcher.
+3. Filter by the friend while leaving the message-content filter empty.
 4. Choose Run Immediately.
-5. Run Banger with Shortcut Input → Content.
+5. Run Banger with the whole Message as input; Banger itself ignores messages without a music link.
 
 Pros:
 
@@ -36,7 +36,7 @@ Cons:
 
 - New messages only.
 - iOS does not provide a one-click way to install automations; the user must create this automation manually.
-- Broad matching can fire on unrelated texts. A sender-specific automation is the best version.
+- Sender-only automations still invoke Banger for every text from that person; the shortcut must exit before server work when no music link is present.
 - Shortcuts automation reliability can vary by iOS version, battery state, and device unlock state.
 
 **Recommendation:** this is the primary product flow.
@@ -78,28 +78,24 @@ Cons:
 
 **Recommendation:** useful power-user path, not the primary one.
 
-### 4. Music-link-specific automations
+### 4. Message-automation content filters
 
-Create separate message automations with `Message Contains`:
+Create separate message automations with `Message Contains` values such as `open.spotify.com` or `music.apple.com`.
 
-- `open.spotify.com`
-- `spotify.link`
-- `music.apple.com`
-
-**User experience:** zero taps for link-based shares, fewer false positives.
+**User experience:** zero taps for link-based shares, fewer iOS automation runs, but more setup work.
 
 Pros:
 
-- Much higher precision than OCR/text inference.
-- No broad message scanning.
-- Simple mental model.
+- High precision before Banger is invoked.
+- Simple mental model for advanced users.
 
 Cons:
 
-- Requires multiple automations or a sender-specific automation.
+- Requires multiple automations or manual filter editing.
 - Misses screenshots and songs typed as plain text.
+- Easy for a normal user to configure incorrectly.
 
-**Recommendation:** best first automation preset to document.
+**Recommendation:** do not require this. Banger should perform link filtering itself so setup only asks for a sender.
 
 ### 5. Native iOS app with share extension
 
