@@ -46,11 +46,12 @@ Featured-artist credits matter. Prefer a result whose artist credits contain the
 
 ## Spotify search and dedupe
 
-1. Search with title plus artist first. If that fails, search title alone and apply the confidence rules.
-2. Require meaningful title overlap. Never add a result only because the artist matches.
-3. Before adding, read the configured playlist and compare Spotify track ID/URI.
-4. Use normalized title plus normalized artist only as a fallback when stable IDs are unavailable. Normalize case, accents, punctuation, and extra whitespace for duplicate comparison only; do not use the normalized form to choose a different recording or collapse visibly different versions.
-5. Add each track at most once per input batch.
+1. For a direct Spotify track link or `spotify:track:` URI, use the embedded track ID/URI directly. Do not re-search by title and artist; the listener already chose that exact recording. If the integration cannot look up or add by ID/URI, report that capability gap instead of substituting a fuzzy match.
+2. For cross-service links, copied text, and screenshots, search with title plus artist first. If that fails, search title alone and apply the confidence rules.
+3. Require meaningful title overlap. Never add a result only because the artist matches.
+4. Before adding, read the configured playlist and compare Spotify track ID/URI.
+5. Use normalized title plus normalized artist only as a fallback when stable IDs are unavailable. Normalize case, accents, punctuation, and extra whitespace for duplicate comparison only; do not use the normalized form to choose a different recording or collapse visibly different versions.
+6. Add each track at most once per input batch.
 
 ## Write safety
 
