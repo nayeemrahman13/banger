@@ -1,3 +1,5 @@
+import { QR_LIBRARY } from './qrcode-lib.mjs';
+
 export function renderSetupPage(origin) {
   return `<!doctype html>
 <html lang="en">
@@ -123,6 +125,9 @@ export function renderSetupPage(origin) {
     .notice{border-radius:14px;background:#f5f5f7;border:1px solid rgba(0,0,0,.055);padding:12px 13px;margin-top:14px;color:var(--muted)}
     .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
     .input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);padding:12px 13px;font:inherit;font-size:16px;margin-top:10px}
+    .handoff-qr{display:grid;place-items:center;background:#f5f5f7;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 4px}
+    .handoff-qr svg{display:block;width:min(220px,58vw);height:auto}
+    .handoff-url{color:var(--muted);font-size:14px;text-align:center;word-break:break-all;margin-top:10px}
     .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(8px);background:rgba(29,29,31,.92);backdrop-filter:blur(16px);color:white;padding:11px 15px;border-radius:999px;box-shadow:0 8px 28px rgba(0,0,0,.18);opacity:0;transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out);pointer-events:none;max-width:calc(100vw - 32px);z-index:5;font-size:14px}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     .footer{margin-top:22px;text-align:center}.footer button{width:auto;display:inline-flex;margin:0}
@@ -148,7 +153,7 @@ export function renderSetupPage(origin) {
   </div>
   <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
   <h1>Every texted song, saved.</h1>
-  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on this iPhone.</p>
+  <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone.</p>
 
   <section class="panel" id="choosePanel">
     <p class="kicker">Choose service</p>
@@ -219,9 +224,19 @@ export function renderSetupPage(origin) {
     <p class="muted">New matching texts will go into your <b>Banger</b> playlist. Keep the setup key private; it can add songs to that playlist.</p>
   </section>
 
+  <section class="panel hidden" id="handoffPanel">
+    <p class="kicker">Continue on iPhone</p>
+    <h2>Scan this with your iPhone</h2>
+    <p class="muted">Open Camera and point it at the code. Banger setup continues there.</p>
+    <div class="handoff-qr" id="handoffQr" aria-label="QR code opening Banger on your iPhone"></div>
+    <p class="handoff-url" id="handoffUrlText"></p>
+    <button class="secondary" id="copyHandoffBtn" type="button">Copy setup link</button>
+  </section>
+
   <div class="footer"><button class="text-button" id="startOverBtn" type="button">Start over</button></div>
 </main>
 <div id="toast" class="toast"></div>
+<script>${QR_LIBRARY}</script>
 <script>
 const $=(id)=>document.getElementById(id);
 const stateKey='banger:setup-state';
@@ -232,8 +247,18 @@ let serverConfig={signedShortcuts:{}};
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel']) $(panel).classList.toggle('hidden',panel!==id);}
+function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel','handoffPanel']) $(panel).classList.toggle('hidden',panel!==id);}
 function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
+function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function handoffUrl(){const base=window.location.origin+'/';return installToken?base+'#install='+encodeURIComponent(installToken)+'&handoff=1':base;}
+function renderHandoff(){
+  const url=handoffUrl();
+  $('handoffUrlText').textContent=url.replace(/^https?:\\/\\//,'').split('#')[0];
+  try{
+    const qr=qrcode(0,'M');qr.addData(url);qr.make();
+    $('handoffQr').innerHTML=qr.createSvgTag(5,2);
+  }catch{$('handoffQr').textContent=url;}
+}
 function friendlyError(code){
   const messages={
     spotify_client_id_required:'Spotify setup is not ready yet.',
@@ -250,6 +275,14 @@ function render(){
   const step=currentStep();
   $('progressLabel').textContent='Step '+step+' of 4';
   $('progressFill').style.transform='scaleX('+(step/4)+')';
+  if(!isAppleMobile()){
+    renderHandoff();
+    showOnly('handoffPanel');
+    $('progressLabel').textContent='iPhone needed';
+    $('progressFill').style.transform='scaleX(0)';
+    $('startOverBtn').classList.add('hidden');
+    return;
+  }
   $('pickSpotify').classList.toggle('active',state.service==='spotify');
   $('pickApple').classList.toggle('active',state.service==='apple');
   $('spotifyConnect').classList.toggle('hidden',state.service!=='spotify');
@@ -282,6 +315,7 @@ function choose(service){
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
 $('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();};
+$('copyHandoffBtn').onclick=async()=>{const url=handoffUrl();try{await navigator.clipboard.writeText(url);toast('Setup link copied.');}catch{toast('Copy did not work. Scan the code instead.');}};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}
 $('connectSpotifyBtn').onclick=async()=>{
   try{
@@ -321,7 +355,7 @@ const fragment=new URLSearchParams(window.location.hash.slice(1));
 const callbackInstallToken=fragment.get('install');
 const callbackNonce=fragment.get('nonce');
 const pendingNonce=localStorage.getItem('banger:spotify:pendingNonce');
-if(callbackInstallToken&&callbackNonce&&callbackNonce===pendingNonce){
+if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbackNonce===pendingNonce))){
   installToken=callbackInstallToken;
   localStorage.setItem('banger:spotify:installToken',installToken);
   localStorage.removeItem('banger:spotify:pendingNonce');

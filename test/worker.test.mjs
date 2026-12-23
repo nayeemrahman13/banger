@@ -21,9 +21,9 @@ test('setup page and config render', async () => {
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /Every texted song/);
-  const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
-  assert.ok(script);
-  new vm.Script(script);
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
+  assert.equal(scripts.length, 2);
+  for (const script of scripts) new vm.Script(script);
   const config = await worker.fetch(request('/api/config'), {});
   assert.equal(config.status, 200);
   assert.deepEqual(await config.json(), { spotifyClientIdConfigured: false, tokenSecretConfigured: false, storage: 'memory', signedShortcuts: { spotify: false, apple: false } });
