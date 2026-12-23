@@ -8,7 +8,7 @@ A managed connector/plugin may handle OAuth outside the Bot. That is acceptable 
 
 When the person asks to install or save Banger:
 
-1. Save this workflow as a private skill named `banger-setup` or `Banger`, following Grok Bot's normal skill-saving flow.
+1. Save this workflow as a private skill named exactly `banger-setup`, following Grok Bot's normal skill-saving flow.
 2. Include the authorization boundary: use only the listener's assistant-managed Spotify connection and never create/shard Spotify developer apps.
 3. Include the matching and write-safety rules from `matching-rules.md`.
 
