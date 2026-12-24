@@ -237,7 +237,6 @@ function buildSpotify() {
     WFHTTPMethod: 'POST',
     WFHTTPBodyType: 'JSON',
     WFJSONValues: { text: combined, source: 'shortcut', target: 'spotify' },
-    ShowHeaders: true,
     WFHTTPHeaders: { Authorization: text('Bearer ', ref(token)) },
   });
   addResultNotification(s, response, '');
