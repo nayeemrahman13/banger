@@ -109,14 +109,15 @@ Before starting, the person needs the signed shortcut built from the exact revis
 
 Device script:
 
-1. Install/open the exact signed build. Record iOS version, shortcut name, build/commit, and whether the automation switch is on.
-2. Send an ordinary non-music text. Expected: Banger does not run and no input, image, or permission prompt appears.
-3. Send a text containing an Apple Music song link. Expected: the automation runs without asking for an image or manually choosing input; the completion state is truthful.
-4. Open the target Apple Music or Spotify playlist and verify the actual track row. A notification, HTTP 200, shortcut completion, or `banger-result` output is not enough.
-5. Send the same song again. Expected: duplicate handling matches the product contract and the playlist does not gain a second copy where duplicates are prohibited.
-6. Force a failure appropriate to the service, such as a missing Apple Music playlist or a song with no high-confidence match. Expected: the shortcut must not say the song was added or emit an add count.
-7. If screenshots/manual input changed, share a screenshot and paste copied text once; verify the same truthfulness rules.
-8. If Spotify setup changed, complete Spotify setup once and verify the playlist exists and the test track appears exactly once.
+1. Install/open the exact signed build. Record iOS version, shortcut name, and build/commit. Open Banger's automation settings and turn its Automation switch on before testing; if it cannot be enabled, record the device gate as blocked rather than judging the shortcut's behavior.
+2. Complete the target service's required setup before any write test: Spotify needs `Finish setup` and its install token; Apple Music needs the test playlist to exist. If setup itself changed, validate it here and record the result before continuing.
+3. Send an ordinary non-music text. Expected: Banger does not run and no input, image, or permission prompt appears.
+4. Send a text containing an Apple Music song link. Expected: the automation runs without asking for an image or manually choosing input; the completion state is truthful.
+5. Open the target Apple Music or Spotify playlist and verify the actual track row. A notification, HTTP 200, shortcut completion, or `banger-result` output is not enough.
+6. Send the same song again. Expected: duplicate handling matches the product contract and the playlist does not gain a second copy where duplicates are prohibited.
+7. Force a failure appropriate to the service, such as a missing Apple Music playlist or a song with no high-confidence match. Expected: the shortcut must not say the song was added or emit an add count.
+8. If screenshots/manual input changed, share a screenshot and paste copied text once; verify the same truthfulness rules.
+9. If Spotify setup or the Spotify write path changed, verify the playlist exists and the test track appears exactly once.
 
 Record pass/fail for each step, the exact wording of any prompt or notification, and before/after playlist evidence. If any step fails, the revision is not ready for Nayeem regardless of green automated tests.
 
