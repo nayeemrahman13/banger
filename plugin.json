@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
+  "name": "banger-assistant",
+  "version": "0.1.0",
+  "displayName": "Banger Assistant Setup",
+  "description": "Set up and operate Banger through Muse or Grok Bot using the listener's assistant-managed Spotify connection, without a Banger Spotify developer app.",
+  "author": {
+    "name": "Nayeem Rahman",
+    "url": "https://github.com/nayeemrahman13"
+  },
+  "homepage": "https://github.com/nayeemrahman13/banger",
+  "repository": "https://github.com/nayeemrahman13/banger",
+  "keywords": [
+    "banger",
+    "spotify playlist",
+    "apple music messages",
+    "muse",
+    "grok bot"
+  ]
+}
