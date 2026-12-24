@@ -186,7 +186,6 @@ const MESSAGE_LINK_TRIGGERS = [
   ['itunes.apple.com', '8D009094-ACE3-48DE-9F61-0FF8F203B00A'],
   ['spotify.com', '1D9C03C0-E52B-4D6F-B230-CB93168ADDEF'],
   ['spotify.link', '58E2363B-831A-442D-A078-4BE8C6774D27'],
-  ['spotify:track', '4C383531-F309-40BA-84BD-3183D3079660'],
 ];
 
 function withMessageAutomation(xml) {
