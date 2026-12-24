@@ -93,6 +93,7 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.ok(shortcutPattern);
   const shortcutRe = new RegExp(shortcutPattern, 'i');
   assert.ok(shortcutRe.test('look https://geo.itunes.apple.com/us/album/pink-pony-club/1675173434?i=1675173768'));
+  assert.ok(shortcutRe.test('listen...https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768'));
   assert.ok(shortcutRe.test('look https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768'));
   assert.ok(shortcutRe.test('look https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'));
   assert.ok(!shortcutRe.test('look https://evil.example/music.apple.com/us/album/x'));
