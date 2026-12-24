@@ -102,30 +102,15 @@ function metaContent(html, key, attr = 'property') {
   return decodeEntities((html.match(re)?.[1] || html.match(reverse)?.[1] || '').trim());
 }
 
-export async function resolveSpotifyTrack(parsed, fetchImpl = fetch) {
-  const song = {
+export async function resolveSpotifyTrack(parsed) {
+  // Do not scrape open.spotify.com pages. Spotify links carry enough information
+  // to add the track for Spotify users; other services need user-supplied text.
+  return {
     service: 'spotify',
     sourceUrl: parsed.url,
     spotifyId: parsed.spotifyId,
     confidence: 0.98,
   };
-  if (!parsed.spotifyId) return song;
-  try {
-    const html = await fetchText(fetchImpl, `https://open.spotify.com/track/${parsed.spotifyId}`, {
-      headers: { 'user-agent': 'Mozilla/5.0 Banger/0.1' },
-    });
-    song.title = cleanTitle(metaContent(html, 'og:title'));
-    const description = metaContent(html, 'og:description');
-    song.artist = decodeEntities(description.split('·')[0] || '').trim();
-    if (!song.artist) {
-      const pageTitle = html.match(/<title>(.*?)<\/title>/is)?.[1] || '';
-      const by = decodeEntities(pageTitle).match(/\sby\s([^|]+)\s*\|/i);
-      if (by) song.artist = by[1].trim();
-    }
-  } catch {
-    song.warning = 'spotify_metadata_unavailable';
-  }
-  return song;
 }
 
 export async function resolveAppleTrack(parsed, fetchImpl = fetch, country = 'US') {
@@ -481,7 +466,7 @@ function normalize(value) {
   return String(value || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[\uFE00-\uFE0F\u200D]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
-export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = true, country = 'US' } = {}) {
+export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = true, country = 'US', target = '' } = {}) {
   const urls = extractUrls(text);
   const direct = [];
   const unsupported = [];
@@ -508,7 +493,7 @@ export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = 
     songs.push(...direct.map((parsed) => ({ ...parsed, confidence: 0.95 })));
   }
 
-  const textCandidates = direct.length ? [] : await validateTextCandidates(inferTextCandidates(text), fetchImpl, country);
+  const textCandidates = await validateTextCandidates(inferTextCandidates(text, { includeAdjacent: !direct.length }), fetchImpl, country);
   songs.push(...textCandidates);
 
   const seen = new Set();
@@ -526,7 +511,12 @@ export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = 
   }
 
   deduped.sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
-  const limited = deduped.slice(0, 20);
+  const actionable = target === 'apple' ? deduped.filter((song) => {
+    const restricted = song.service === 'spotify' && !(song.title && song.artist);
+    if (restricted) unsupported.push({ url: song.sourceUrl, service: 'spotify', kind: 'track', reason: 'spotify_transfer_restricted' });
+    return !restricted;
+  }) : deduped;
+  const limited = actionable.slice(0, 20);
   const appleQueries = [...new Set(limited.filter((song) => song.title && song.artist).map((song) => `${song.title} ${song.artist}`))];
   return {
     songs: limited,

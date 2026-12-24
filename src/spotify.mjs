@@ -90,6 +90,10 @@ export async function getSpotifyProfile(accessToken, options) {
   return spotifyRequest('/me', accessToken, options);
 }
 
+export async function getSpotifyTrack(accessToken, trackId, options) {
+  return spotifyRequest(`/tracks/${encodeURIComponent(trackId)}`, accessToken, options);
+}
+
 export async function listUserPlaylists(accessToken, options) {
   const items = [];
   let next = '/me/playlists?limit=50';

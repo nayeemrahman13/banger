@@ -222,44 +222,50 @@ export function renderSetupPage(origin) {
 
   <section class="panel hidden" id="installPanel">
     <p class="kicker">Install</p>
-    <h2>Add Banger to this device</h2>
-    <div id="spotifyInstall">
-      <ol class="steps">
-        <li>Tap the button below. Your setup key copies itself and the installer downloads.</li>
-        <li>Open the download. If Safari shows Files instead, tap <b>Banger</b> there.</li>
-        <li>When the installer asks for the setup key, paste it, then tap <b>Add Shortcut</b>.</li>
-      </ol>
-    </div>
-    <div id="appleInstall" class="hidden">
-      <ol class="steps">
-        <li>Tap the button below. The installer downloads.</li>
-        <li>Open the download. If Safari shows Files instead, tap <b>Banger</b> there.</li>
-        <li>Tap <b>Add Shortcut</b>.</li>
-      </ol>
-    </div>
+    <h2>Add Banger</h2>
+    <ol class="steps">
+      <li>Tap <b>Add Banger</b>, then tap <b>Get Shortcut</b> or <b>Add Shortcut</b>.</li>
+      <li>If Safari shows Files instead, tap <b>Banger</b> there.</li>
+      <li>Come back here. No setup key or automation building is needed.</li>
+    </ol>
     <button id="installBtn" type="button">Add Banger</button>
-    <div id="installUnavailable" class="notice small hidden"><b>The iPhone installer is not ready yet.</b> Check back soon.</div>
+    <div id="installUnavailable" class="notice small hidden"><b>The installer is not ready yet.</b> Check back soon.</div>
     <div class="notice success small hidden" id="installHelp">After Banger appears in Shortcuts, continue here.</div>
     <button class="secondary hidden" id="installedBtn" type="button">Banger is in Shortcuts</button>
   </section>
 
+  <section class="panel hidden" id="configurePanel">
+    <p class="kicker">Finish setup</p>
+    <h2>Put your connection in Banger</h2>
+    <p class="muted">Tap once. Banger opens, saves the connection on this device, and brings you back. Nothing to copy or paste.</p>
+    <button id="finishSetupBtn" type="button">Finish setup</button>
+  </section>
+
   <section class="panel hidden" id="automationPanel">
-    <p class="kicker">Automate</p>
-    <h2>Auto-add new texts</h2>
+    <p class="kicker">Turn on</p>
+    <h2>Flip Banger’s one switch</h2>
     <ol class="steps">
-      <li>In <b>Shortcuts</b>, open <b>Automation</b> and tap <b>+</b>.</li>
-      <li>Choose <b>Message</b>. Tap the sender field, pick the sender, leave the message filter empty, and choose <b>Run Immediately</b>.</li>
-      <li>Tap <b>New Blank Automation</b>. Add <b>Run Shortcut</b>, choose <b>Banger</b>, then set its input to the whole <b>Message</b> variable.</li>
-      <li>Tap <b>Done</b>. Ordinary texts from that sender are ignored; music links are added.</li>
+      <li>Tap <b>Open Banger</b>.</li>
+      <li>Tap <b>Edit</b>, then the arrow beside <b>When I receive a message</b>.</li>
+      <li>Turn on <b>Automation</b>. Keep <b>Confirm Before Run</b> off.</li>
     </ol>
-    <p class="muted small">Banger checks new messages on your iPhone first and ignores ones without a music link. When a link is present, the message text goes to Banger's server to identify the song. Screenshots or text you share on purpose are sent the same way.</p>
-    <button id="doneBtn" type="button">Done</button>
+    <p class="muted small">The Message automation is already inside Banger and catches Apple Music and Spotify song links from anyone who texts you. Apple makes you turn it on yourself.</p>
+    <p class="muted small">When a link is present, that message text goes to Banger’s server to identify the song. Text or screenshots you share on purpose are sent the same way.</p>
+    <button id="openAutomationBtn" type="button">Open Banger</button>
+    <button class="secondary" id="automationOnBtn" type="button">I turned it on</button>
+  </section>
+
+  <section class="panel hidden" id="testPanel">
+    <p class="kicker">Test</p>
+    <h2>Pass one song through</h2>
+    <p class="muted">Tap once. If your phone asks for permission, choose <b>Always Allow</b>. Banger adds <b>Pink Pony Club</b> and brings you back.</p>
+    <button id="testBtn" type="button">Run test song</button>
   </section>
 
   <section class="panel hidden" id="donePanel">
     <h2>You’re set.</h2>
-    <p class="muted" id="doneCopy">New matching texts will go into your <b>Banger</b> playlist.</p>
-    <p class="muted small" id="doneKeyCopy">Keep the setup key private; it can add songs to that playlist.</p>
+    <p class="muted" id="doneCopy">New Apple Music and Spotify links from anyone who texts you will go into your <b>Banger</b> playlist.</p>
+    <p class="muted small">Only new messages are automatic. Older songs can still be shared to Banger as text or a screenshot.</p>
   </section>
 
   <section class="panel hidden" id="handoffPanel">
@@ -278,7 +284,8 @@ export function renderSetupPage(origin) {
 <script>
 const $=(id)=>document.getElementById(id);
 const stateKey='banger:setup-state';
-let state={service:null,connected:false,installStarted:false,installed:false,done:false};
+const defaultState={service:null,connected:false,installStarted:false,installed:false,configured:false,automationOn:false,tested:false,done:false};
+let state={...defaultState};
 try{state={...state,...JSON.parse(localStorage.getItem(stateKey)||'{}')}}catch{}
 let installToken=localStorage.getItem('banger:spotify:installToken')||'';
 let setupRevision=localStorage.getItem('banger:setup-revision')||'';
@@ -290,9 +297,26 @@ let serverConfig={signedShortcuts:{}};
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function showOnly(id){for(const panel of ['choosePanel','connectPanel','installPanel','automationPanel','donePanel','handoffPanel']) $(panel).classList.toggle('hidden',panel!==id);const heading=$(id)?.querySelector('h2');if(heading){heading.tabIndex=-1;setTimeout(()=>heading.focus({preventScroll:true}),0);}}
-function currentStep(){if(state.done||state.installed)return 4;if(state.installStarted||state.connected)return 3;if(state.service)return 2;return 1;}
-function currentView(){if(state.done)return 'done';if(state.installed)return 'automation';if(state.installStarted||state.connected)return 'install';if(state.service)return 'connect';return 'choose';}
+function panels(){return ['choosePanel','connectPanel','installPanel','configurePanel','automationPanel','testPanel','donePanel','handoffPanel'];}
+function showOnly(id){for(const panel of panels()) $(panel).classList.toggle('hidden',panel!==id);const heading=$(id)?.querySelector('h2');if(heading){heading.tabIndex=-1;setTimeout(()=>heading.focus({preventScroll:true}),0);}}
+function currentView(){
+  if(state.done||state.tested)return 'done';
+  if(!state.service)return 'choose';
+  if(!state.connected)return 'connect';
+  if(!state.installed)return 'install';
+  if(state.service==='spotify'&&!state.configured)return 'configure';
+  if(!state.automationOn)return 'automation';
+  return 'test';
+}
+function stepInfo(){
+  const view=currentView();
+  const total=state.service==='apple'?5:6;
+  const labels={choose:'Choose service',connect:state.service==='apple'?'Apple Music':'Connect',install:'Install',configure:'Finish setup',automation:'Turn on',test:'Test',done:'Done'};
+  const numbers=state.service==='apple'
+    ?{choose:1,connect:2,install:3,configure:3,automation:4,test:5,done:5}
+    :{choose:1,connect:2,install:3,configure:4,automation:5,test:6,done:6};
+  return {step:numbers[view]||1,total,label:labels[view]||'Setup',view};
+}
 function stateSnapshot(){return {...state};}
 function historyEntry(depth){return {bangerView:currentView(),setupState:stateSnapshot(),bangerDepth:depth,setupRevision};}
 function sameHistoryEntry(entry){return history.state?.bangerView===entry.bangerView&&JSON.stringify(history.state?.setupState)===JSON.stringify(entry.setupState);}
@@ -305,7 +329,7 @@ function replaceCurrentView(resetDepth=false){
   history.replaceState(historyEntry(resetDepth?0:(history.state?.bangerDepth||0)),'');
 }
 function applySnapshot(snapshot){
-  state={service:null,connected:false,installStarted:false,installed:false,done:false,...snapshot};
+  state={...defaultState,...snapshot};
   saveState();render();
 }
 window.addEventListener('popstate',(event)=>{
@@ -314,10 +338,10 @@ window.addEventListener('popstate',(event)=>{
   applySnapshot(event.state.setupState);
 });
 function isAppleMobile(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
-function handoffUrl(){const base=window.location.origin+'/';return installToken?base+'#install='+encodeURIComponent(installToken)+'&handoff=1':base;}
+function handoffUrl(){return window.location.origin+'/';}
 function renderHandoff(){
   const url=handoffUrl();
-  $('handoffUrlText').textContent=url.replace(/^https?:\\/\\//,'').split('#')[0];
+  $('handoffUrlText').textContent=url.replace('https://','').replace('http://','');
   try{
     const qr=qrcode(0,'M');qr.addData(url);qr.make();
     $('handoffQr').innerHTML=qr.createSvgTag(5,2);
@@ -329,20 +353,27 @@ function friendlyError(code){
     token_secret_required:'Banger is still being deployed. Try again soon.',
     connect_spotify_first:'Connect Spotify first.',
     client_nonce_required:'This browser session changed. Try connecting again.',
-    signed_shortcut_unavailable:'The iPhone installer is not ready yet.',
-    invalid_install_token:'This setup key is no longer valid. Connect Spotify again.'
+    signed_shortcut_unavailable:'The installer is not ready yet.',
+    invalid_install_token:'This connection is no longer valid. Connect Spotify again.'
   };
   return messages[code]||'Something went wrong. Try again.';
 }
-function serviceName(){return state.service==='apple'?'Apple Music':'Spotify';}
+function callbackUrl(outcome){return window.location.origin+'/setup/'+encodeURIComponent(outcome);}
+function runShortcutUrl(input,outcome){
+  return 'shortcuts://x-callback-url/run-shortcut?name=Banger&input=text&text='+encodeURIComponent(input)
+    +'&x-success='+encodeURIComponent(callbackUrl(outcome))
+    +'&x-cancel='+encodeURIComponent(callbackUrl('cancelled'))
+    +'&x-error='+encodeURIComponent(callbackUrl('shortcut-error'));
+}
+function testMessage(){return 'Here’s the song: https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768';}
 function render(){
-  const step=currentStep();
-  $('progressLabel').textContent='Step '+step+' of 4';
-  $('progressFill').style.transform='scaleX('+((state.done?4:step-1)/4)+')';
+  const info=stepInfo();
+  $('progressLabel').textContent=info.label;
+  $('progressFill').style.transform='scaleX('+(info.view==='done'?1:((info.step-1)/info.total))+')';
   if(!isAppleMobile()){
     renderHandoff();
     showOnly('handoffPanel');
-    $('progressLabel').textContent='iPhone needed';
+    $('progressLabel').textContent='iPhone or iPad needed';
     $('progressFill').style.transform='scaleX(0)';
     $('startOverBtn').classList.add('hidden');
     return;
@@ -351,30 +382,20 @@ function render(){
   $('pickApple').classList.toggle('active',state.service==='apple');
   $('spotifyConnect').classList.toggle('hidden',state.service!=='spotify');
   $('appleConnect').classList.toggle('hidden',state.service!=='apple');
-  $('spotifyInstall').classList.toggle('hidden',state.service!=='spotify');
-  $('appleInstall').classList.toggle('hidden',state.service!=='apple');
-  if(state.done)showOnly('donePanel');
-  else if(state.installed)showOnly('automationPanel');
-  else if(state.installStarted||state.connected)showOnly('installPanel');
-  else if(state.service)showOnly('connectPanel');
-  else showOnly('choosePanel');
+  showOnly(info.view+'Panel');
   const ready=state.service&&serverConfig.signedShortcuts&&serverConfig.signedShortcuts[state.service];
-  $('installPanel').classList.toggle('unavailable',!ready);
   $('installUnavailable').classList.toggle('hidden',!!ready);
   $('installBtn').classList.toggle('hidden',!ready);
   $('installBtn').disabled=!ready;
-  $('installBtn').textContent=state.service==='spotify'?'Copy key & add Banger':'Add Banger';
   $('startOverBtn').classList.toggle('hidden',!state.service);
-  $('installedBtn').classList.toggle('hidden',!state.installStarted);
-  $('installHelp').classList.toggle('hidden',!state.installStarted);
-  $('doneKeyCopy').classList.toggle('hidden',state.service!=='spotify');
+  $('installedBtn').classList.toggle('hidden',!state.installStarted||state.installed);
+  $('installHelp').classList.toggle('hidden',!state.installStarted||state.installed);
+  $('doneCopy').textContent=state.service==='apple'
+    ?'New Apple Music links from anyone who texts you will go into your Banger playlist.'
+    :'New Apple Music and Spotify links from anyone who texts you will go into your Banger playlist.';
 }
 function choose(service){
-  state.service=service;
-  state.connected=service==='spotify'?!!installToken:false;
-  state.installStarted=false;
-  state.installed=false;
-  state.done=false;
+  state={...defaultState,service,connected:service==='spotify'?!!installToken:false};
   saveState();
   render();
   pushCurrentView();
@@ -382,7 +403,7 @@ function choose(service){
 $('pickSpotify').onclick=()=>choose('spotify');
 $('pickApple').onclick=()=>choose('apple');
 $('backToServicesBtn').onclick=()=>{if((history.state?.bangerDepth||0)>0){history.back();return;}applySnapshot({});};
-$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';setupRevision=crypto.randomUUID();localStorage.setItem('banger:setup-revision',setupRevision);state={service:null,connected:false,installStarted:false,installed:false,done:false};saveState();render();replaceCurrentView(true);};
+$('startOverBtn').onclick=()=>{localStorage.removeItem(stateKey);localStorage.removeItem('banger:spotify:installToken');localStorage.removeItem('banger:spotify:pendingNonce');installToken='';setupRevision=crypto.randomUUID();localStorage.setItem('banger:setup-revision',setupRevision);state={...defaultState};saveState();render();replaceCurrentView(true);};
 $('copyHandoffBtn').onclick=async()=>{const url=handoffUrl();try{await navigator.clipboard.writeText(url);toast('Setup link copied.');}catch{toast('Copy did not work. Scan the code instead.');}};
 async function api(path,body){const response=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'request_failed');return data;}
 $('connectSpotifyBtn').onclick=async()=>{
@@ -400,22 +421,7 @@ $('connectSpotifyBtn').onclick=async()=>{
   }
 };
 $('appleReadyBtn').onclick=()=>{state.connected=true;saveState();render();pushCurrentView();};
-async function copySetupKey(){
-  if(!installToken)return false;
-  try{await navigator.clipboard.writeText(installToken);return true;}catch{
-    const input=document.createElement('textarea');input.value=installToken;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.focus();input.select();let copied=false;try{copied=document.execCommand('copy');}catch{}input.remove();return copied;
-  }
-}
-$('installBtn').onclick=async()=>{
-  if(state.service==='spotify'&&!installToken){
-    state.connected=false;state.installStarted=false;saveState();render();replaceCurrentView();
-    toast('Connect Spotify again before adding Banger.');
-    return;
-  }
-  if(state.service==='spotify'){
-    const copied=await copySetupKey();
-    toast(copied?'Setup key copied. Paste it when the installer asks.':'Copy did not work. Try again, then paste when asked.');
-  }
+$('installBtn').onclick=()=>{
   state.installStarted=true;
   saveState();
   replaceCurrentView();
@@ -423,27 +429,45 @@ $('installBtn').onclick=async()=>{
   $('installHelp').classList.remove('hidden');
   window.location.href=state.service==='spotify'?'/shortcut/spotify':'/shortcut/apple';
 };
-$('installedBtn').onclick=()=>{state.installed=true;saveState();render();pushCurrentView();};
-$('doneBtn').onclick=()=>{state.done=true;saveState();render();pushCurrentView();};
+$('installedBtn').onclick=()=>{state.installed=true;if(state.service==='apple')state.configured=true;saveState();render();pushCurrentView();};
+$('finishSetupBtn').onclick=()=>{
+  if(!installToken){
+    state.connected=false;saveState();render();replaceCurrentView();
+    toast('Connect Spotify again before finishing setup.');
+    return;
+  }
+  window.location.href=runShortcutUrl('banger-setup:'+installToken,'configured');
+};
+$('openAutomationBtn').onclick=()=>{window.location.href='shortcuts://open-shortcut?name=Banger';};
+$('automationOnBtn').onclick=()=>{state.automationOn=true;saveState();render();pushCurrentView();};
+$('testBtn').onclick=()=>{window.location.href=runShortcutUrl(testMessage(),'tested');};
 const fragment=new URLSearchParams(window.location.hash.slice(1));
 const callbackInstallToken=fragment.get('install');
 const callbackNonce=fragment.get('nonce');
 const pendingNonce=localStorage.getItem('banger:spotify:pendingNonce');
 if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbackNonce===pendingNonce))){
-  const replacingSavedKey=installToken&&installToken!==callbackInstallToken;
-  const accepted=!replacingSavedKey||window.confirm('This Banger link is connected to someone else\\'s Spotify playlist. Replace your saved setup key with it?');
-  if(accepted){
-    installToken=callbackInstallToken;
-    localStorage.setItem('banger:spotify:installToken',installToken);
-    localStorage.removeItem('banger:spotify:pendingNonce');
-    state.service='spotify';state.connected=true;state.installStarted=false;state.installed=false;state.done=false;saveState();
-    toast('Spotify connected.');
-  }
+  installToken=callbackInstallToken;
+  localStorage.setItem('banger:spotify:installToken',installToken);
+  localStorage.removeItem('banger:spotify:pendingNonce');
+  state={...defaultState,service:'spotify',connected:true};
+  saveState();
+  toast('Spotify connected.');
 }
 if(callbackInstallToken)history.replaceState(null,'',window.location.pathname+window.location.search);
-if(callbackInstallToken&&!installToken){
-  $('connectStatus').classList.remove('hidden');
-  $('connectStatus').innerHTML='<span class="warn">Spotify connected in another browser. Connect again from this iPhone.</span>';
+const pathParts=window.location.pathname.split('/');
+const outcome=(pathParts[1]==='setup'&&pathParts[2]?decodeURIComponent(pathParts[2]):new URLSearchParams(window.location.search).get('banger'));
+if(outcome){
+  if(outcome==='configured'){
+    state.configured=true;state.installed=true;saveState();toast('Banger setup finished.');
+  }else if(outcome==='tested'){
+    state.tested=true;state.done=true;saveState();toast('Test song sent through Banger.');
+  }else if(outcome==='cancelled'){
+    toast('Banger did not finish. Tap the button again when ready.');
+  }else if(outcome==='shortcut-error'){
+    toast('Banger hit an error. Try the test again.');
+  }
+  history.replaceState(historyEntry(0),'',window.location.pathname.startsWith('/setup/')?'/':window.location.pathname);
+  render();
 }
 async function refreshConfig(){
   serverConfig=await fetch('/api/config').then(r=>r.json()).catch(()=>({signedShortcuts:{}}));

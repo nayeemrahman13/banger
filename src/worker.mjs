@@ -1,11 +1,11 @@
 import { extractSongs } from './extract.mjs';
 import { renderSetupPage } from './page.mjs';
-import { SHORTCUT_TEMPLATES } from './shortcut-templates.mjs';
 import { decryptString, encryptString, pkceChallenge, randomToken, sha256Hex } from './crypto.mjs';
 import {
   ensurePlaylist,
   exchangeSpotifyCode,
   getSpotifyProfile,
+  getSpotifyTrack,
   refreshSpotifyToken,
   searchSpotifyTrack,
   addTracksToPlaylist,
@@ -275,7 +275,7 @@ async function handleExtract(request) {
   const text = String(body.text || '');
   if (!text.trim()) return error('text_required');
   if (text.length > 200_000) return error('text_too_large', 413);
-  const result = await extractSongs(text, { country: body.country || 'US' });
+  const result = await extractSongs(text, { country: body.country || 'US', target: body.target || '' });
   const queries = result.appleQueries.filter(Boolean);
   return json({
     ...result,
@@ -324,13 +324,13 @@ async function existingPlaylistUris(accessToken, playlistId) {
 async function handleAdd(request, env) {
   const installToken = bearerToken(request);
   let user = await getUser(env, installToken);
-  if (!user) return error('invalid_install_token', 401);
+  if (!user) return error('invalid_install_token', 401, { summary: 'Banger setup is missing. Open the Banger setup page and tap Finish setup.' });
   const body = await readJson(request);
   const text = String(body.text || '');
   if (!text.trim() && !Array.isArray(body.songs)) return error('text_or_songs_required');
   if (text.length > 200_000) return error('text_too_large', 413);
 
-  const extracted = Array.isArray(body.songs) ? { songs: body.songs } : await extractSongs(text);
+  const extracted = Array.isArray(body.songs) ? { songs: body.songs } : await extractSongs(text, { target: 'spotify' });
   const songs = extracted.songs || [];
   if (!songs.length) return json({ added: 0, skipped: 0, notFound: 0, results: [], summary: 'No songs found.' });
 
@@ -352,6 +352,13 @@ async function handleAdd(request, env) {
           title: song.title,
           artist: song.artist,
         };
+        try {
+          const track = await getSpotifyTrack(accessToken, song.spotifyId);
+          match.title = track.name || match.title;
+          match.artist = (track.artists || []).map((artist) => artist.name).join(', ') || match.artist;
+        } catch {
+          // A track id is enough to add it; metadata only improves the notification.
+        }
       } else if (song.title) {
         match = await searchSpotifyTrack(accessToken, song);
       }
@@ -389,33 +396,8 @@ async function handleAdd(request, env) {
       summary: parts.length ? `${parts.join('; ')}.` : 'No songs could be added.',
     });
   } catch (err) {
-    return error('spotify_add_failed', 502, { detail: err.message || String(err) });
+    return error('spotify_add_failed', 502, { detail: err.message || String(err), summary: 'Banger could not add the song to Spotify.' });
   }
-}
-
-async function handleShortcut(request, env, origin) {
-  const body = await readJson(request);
-  const service = body.service === 'apple' ? 'apple' : 'spotify';
-  const playlistName = playlistNameFrom(body);
-  let installToken = String(body.installToken || '').trim();
-  if (service === 'spotify') {
-    const user = await getUser(env, installToken);
-    if (!user) return error('connect_spotify_first', 401);
-    installToken = installToken.replace(/[^\w-]/g, '');
-  }
-  const template = SHORTCUT_TEMPLATES[service];
-  const xml = template
-    .replaceAll('__BANGER_API_URL__', xmlEscape(origin))
-    .replaceAll('__BANGER_INSTALL_TOKEN__', xmlEscape(installToken))
-    .replaceAll('__BANGER_PLAYLIST_NAME__', xmlEscape(playlistName));
-  const filename = 'Banger.shortcut';
-  return new Response(xml, {
-    headers: {
-      'content-type': 'application/octet-stream',
-      'content-disposition': `attachment; filename="${filename}"`,
-      'cache-control': 'no-store',
-    },
-  });
 }
 
 async function signedShortcutData(service, env) {
@@ -470,7 +452,7 @@ export default {
     const origin = url.origin;
     if (request.method === 'OPTIONS') return json({});
     try {
-      if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/setup')) return html(renderSetupPage(origin));
+      if (request.method === 'GET' && (url.pathname === '/' || url.pathname === '/setup' || url.pathname.startsWith('/setup/'))) return html(renderSetupPage(origin));
       if (request.method === 'GET' && url.pathname === '/api/health') return json({ ok: true, service: 'banger' });
       if (request.method === 'GET' && url.pathname === '/shortcut/spotify') return handleSignedShortcut('spotify', env);
       if (request.method === 'GET' && url.pathname === '/shortcut/apple') return handleSignedShortcut('apple', env);
@@ -481,7 +463,6 @@ export default {
       if (request.method === 'GET' && url.pathname === '/api/setup/status') return handleSetupStatus(url, env);
       if (request.method === 'GET' && url.pathname === '/auth/spotify/start') return handleSpotifyStart(url, env, origin);
       if (request.method === 'GET' && url.pathname === '/auth/spotify/callback') return handleSpotifyCallback(url, env, origin);
-      if (request.method === 'POST' && url.pathname === '/api/shortcut') return handleShortcut(request, env, origin);
       if (request.method === 'GET' && url.pathname === '/api/me') return handleMe(request, env);
       return error('not_found', 404);
     } catch (err) {

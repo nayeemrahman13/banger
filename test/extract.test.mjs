@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { extractSongs, extractUrls, inferTextCandidates, parseMusicUrl } from '../src/extract.mjs';
+const emptyFetch = async () => Response.json({ results: [] });
 test('ordinary chat without music wording yields no songs', async () => {
-  const emptyFetch = async () => Response.json({ results: [] });
   const result = await extractSongs('happy birthday!\nhope you have the best day\nsee you next weekend', { fetchImpl: emptyFetch });
   assert.deepEqual(result.songs, []);
   assert.deepEqual(result.appleQueries, []);
@@ -31,13 +31,27 @@ test('inferTextCandidates handles delimited and adjacent song lines', () => {
   assert.ok(candidates.some((song) => song.title === 'Cut To The Feeling' && song.artist === 'Carly Rae Jepsen'));
   assert.ok(candidates.some((song) => song.title === 'Pink Pony Club' && song.artist === 'Chappell Roan'));
 });
+test('explicit song wording beside a Spotify link can still match Apple Music without Spotify metadata', async () => {
+  const fetchImpl = async (url) => {
+    if (String(url).startsWith('https://music.apple.com/us/search')) {
+      return new Response(appleSearchHtml([{ trackName: 'Pink Pony Club', artistName: 'Chappell Roan', trackId: 1675173768 }]), { status: 200 });
+    }
+    return new Response('not found', { status: 404 });
+  };
+  const result = await extractSongs('listen to Pink Pony Club by Chappell Roan\nhttps://open.spotify.com/track/abc', { fetchImpl, target: 'apple' });
+  assert.equal(result.songs.length, 1);
+  assert.equal(result.songs[0].title, 'Pink Pony Club');
+  assert.equal(result.songs[0].artist, 'Chappell Roan');
+  assert.deepEqual(result.appleQueries, ['Pink Pony Club Chappell Roan']);
+});
 
-test('extractSongs resolves direct links with injected fetch', async () => {
+
+
+test('extractSongs resolves direct links without scraping Spotify pages', async () => {
+  const calls = [];
   const fetchImpl = async (url) => {
     const value = String(url);
-    if (value.startsWith('https://open.spotify.com/track/')) {
-      return new Response('<meta property="og:title" content="Spotify Song"><meta property="og:description" content="Artist One · Spotify Song · Song · 2017">', { status: 200 });
-    }
+    calls.push(value);
     if (value.startsWith('https://itunes.apple.com/lookup')) {
       return Response.json({ results: [{ kind: 'song', trackName: 'Apple Song', artistName: 'Artist Two', trackId: 1445304939 }] });
     }
@@ -46,34 +60,30 @@ test('extractSongs resolves direct links with injected fetch', async () => {
   const result = await extractSongs('https://open.spotify.com/track/abc\nhttps://music.apple.com/us/song/x/1445304939', { fetchImpl });
   const direct = result.songs.filter((song) => song.service);
   assert.equal(direct.length, 2);
-  assert.deepEqual(direct.map((song) => song.title).sort(), ['Apple Song', 'Spotify Song']);
-  assert.deepEqual([...result.appleQueries].sort(), ['Apple Song Artist Two', 'Spotify Song Artist One']);
+  assert.equal(direct.find((song) => song.service === 'spotify').spotifyId, 'abc');
+  assert.equal(direct.find((song) => song.service === 'spotify').title, undefined);
+  assert.equal(direct.find((song) => song.service === 'apple').title, 'Apple Song');
+  assert.deepEqual(result.appleQueries, ['Apple Song Artist Two']);
+  assert.ok(!calls.some((url) => url.startsWith('https://open.spotify.com/track/')));
 });
 
 test('direct music links do not trigger text inference from the rest of the message', async () => {
-  const fetchImpl = async (url) => {
-    const value = String(url);
-    if (value.startsWith('https://open.spotify.com/track/')) {
-      return new Response('<meta property="og:title" content="Spotify Song"><meta property="og:description" content="Artist One · Spotify Song · Song · 2017">', { status: 200 });
-    }
-    if (value.startsWith('https://music.apple.com/')) throw new Error('catalog search should not run');
-    return new Response('not found', { status: 404 });
-  };
-  const result = await extractSongs('https://open.spotify.com/track/abc\nsecret plan\nanother private line', { fetchImpl });
+  const result = await extractSongs('https://open.spotify.com/track/abc\nsecret plan\nanother private line', { fetchImpl: emptyFetch });
   assert.equal(result.songs.length, 1);
-  assert.equal(result.songs[0].title, 'Spotify Song');
+  assert.equal(result.songs[0].spotifyId, 'abc');
+  assert.equal(result.songs[0].title, undefined);
 });
 
-test('extractSongs dedupes direct-link metadata against matching text', async () => {
-  const fetchImpl = async (url) => {
-    if (String(url).startsWith('https://open.spotify.com/track/')) {
-      return new Response('<meta property="og:title" content="Cut To The Feeling"><meta property="og:description" content="Carly Rae Jepsen · Cut To The Feeling · Song · 2017">', { status: 200 });
-    }
-    return new Response('not found', { status: 404 });
-  };
-  const result = await extractSongs('Cut To The Feeling - Carly Rae Jepsen\nhttps://open.spotify.com/track/abc', { fetchImpl });
+test('Apple-targeted extraction treats bare Spotify links as restricted rather than scraping them', async () => {
+  const result = await extractSongs('https://open.spotify.com/track/abc', { fetchImpl: emptyFetch, target: 'apple' });
+  assert.equal(result.songs.length, 0);
+  assert.equal(result.unsupported[0].reason, 'spotify_transfer_restricted');
+});
+
+test('Spotify-targeted extraction keeps direct track ids actionable', async () => {
+  const result = await extractSongs('https://open.spotify.com/track/abc', { fetchImpl: emptyFetch, target: 'spotify' });
   assert.equal(result.songs.length, 1);
-  assert.equal(result.songs[0].service, 'spotify');
+  assert.equal(result.songs[0].spotifyId, 'abc');
 });
 
 

@@ -56,30 +56,32 @@ test('extract endpoint returns candidates and Apple query text', async () => {
   assert.match(data.appleQueriesText, /Cut To The Feeling Carly Rae Jepsen/);
 });
 
-test('Apple shortcut generation substitutes playlist and API URL', async () => {
-  const response = await worker.fetch(postJson('/api/shortcut', { service: 'apple', playlistName: 'Banger & Friends' }), {});
-  assert.equal(response.status, 200);
-  const xml = await response.text();
-  assert.match(xml, /https:\/\/banger\.test\/api\/extract/);
-  assert.match(xml, /Banger &amp; Friends/);
+test('Apple shortcut template carries extraction and Music actions', async () => {
+  const { SHORTCUT_TEMPLATES } = await import('../src/shortcut-templates.mjs');
+  const xml = SHORTCUT_TEMPLATES.apple;
+  assert.match(xml, /__BANGER_API_URL__\/api\/extract/);
+  assert.match(xml, /__BANGER_PLAYLIST_NAME__/);
   assert.match(xml, /is\.workflow\.actions\.searchitunes/);
+  assert.match(xml, /No Apple Music match was found/);
 });
 
-test('Spotify shortcut template carries a setup-key import question', async () => {
-  const backing = new Map();
-  const installToken = 'token-abc-12345678901234567890';
-  backing.set('user:' + await sha256Hex(installToken), JSON.stringify({ service: 'spotify' }));
-  const env = { BANGER_KV: { async get(key, type) { const value = backing.get(key); return value == null ? null : type === 'json' ? JSON.parse(value) : value; } } };
-  const response = await worker.fetch(postJson('/api/shortcut', { service: 'spotify', installToken }), env);
-  assert.equal(response.status, 200);
-  const xml = await response.text();
-  assert.match(xml, /Paste your Banger setup key/);
-  assert.ok(xml.includes(installToken));
+test('shortcut templates embed iOS 27 message automations and stored setup', async () => {
+  const { SHORTCUT_TEMPLATES } = await import('../src/shortcut-templates.mjs');
+  const xml = SHORTCUT_TEMPLATES.spotify;
+  assert.match(xml, /WFWorkflowTriggers/);
+  assert.match(xml, /WFMessageTrigger/);
+  assert.match(xml, /music\.apple\.com/);
+  assert.match(xml, /spotify\.com/);
+  assert.match(xml, /is\.workflow\.actions\.setstoredcontent/);
+  assert.match(xml, /is\.workflow\.actions\.getstoredcontent/);
+  assert.match(xml, /banger-setup:/);
+  assert.doesNotMatch(xml, /Paste your Banger setup key/);
+  assert.ok(!xml.includes('__BANGER_INSTALL_TOKEN__'));
 });
 
-test('Spotify shortcut generation requires a connected install', async () => {
+test('legacy unsigned shortcut generation endpoint is gone', async () => {
   const response = await worker.fetch(postJson('/api/shortcut', { service: 'spotify', installToken: 'bad-token' }), {});
-  assert.equal(response.status, 401);
+  assert.equal(response.status, 404);
 });
 
 test('setup start explains missing Spotify client id', async () => {

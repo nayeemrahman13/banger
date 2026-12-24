@@ -8,27 +8,28 @@ The prototype is intentionally small:
 - Spotify Authorization Code with PKCE, playlist creation/lookup, cross-service search, duplicate checks, and playlist insertion;
 - Apple Music handling inside the Shortcut with Apple's built-in iTunes/Music actions, so no paid Apple Developer account is needed;
 - generated Apple Shortcut templates (`scripts/generate-shortcut-templates.mjs`) built with `shortcutkit`;
-- a guided setup page that reveals one service-specific step at a time.
+- a guided iOS 27 setup page that reveals one service-specific step at a time and passes setup into the shortcut without copy/paste.
 
 ## Important iOS constraints
 
-Two platform constraints shape the product:
+Three platform constraints shape the product:
 
-1. **Shortcuts cannot retroactively read a Messages conversation.** The closest native flow is a *When I receive a message* automation that passes each new message into Banger. Existing threads require copy/paste or a screenshot.
-2. **Modern iOS imports signed shortcuts.** A clean macOS 26.6.2 VM verified that both `people-who-know-me` and `anyone` signing require an iCloud sign-in, and that unsigned files are refused. A Cloudflare Worker therefore cannot produce installable shortcuts by itself. The distribution path is to sign the two generic shortcuts once on an iCloud-signed-in Mac and serve those deployment-specific, token-free builds from that deployment's KV namespace.
+1. **Shortcuts cannot retroactively read a Messages conversation.** On iOS 27, Banger ships its *When I receive a message* automation inside the signed shortcut, pre-filtered for Apple Music and Spotify links. It only sees new messages; existing threads require copy/paste or a screenshot.
+2. **Shared automations arrive switched off.** Apple requires the listener to open Banger and turn on its Automation switch on each device. Nobody should build an automation, choose a Message variable, or type a filter.
+3. **Modern iOS imports signed shortcuts.** A clean macOS 26.6.2 VM verified that both `people-who-know-me` and `anyone` signing require an iCloud sign-in, and that unsigned files are refused. A Cloudflare Worker therefore cannot produce installable shortcuts by itself. The distribution path is to sign the two generic shortcuts once on an iCloud-signed-in Mac and serve those deployment-specific, token-free builds from that deployment's KV namespace.
 
 ## Architecture
 
 ```text
-Message automation / share sheet / clipboard / screenshot
+Embedded iOS 27 message automation / share sheet / clipboard / screenshot
         │
         ▼
-Apple Shortcut (OCR + text normalization)
+Apple Shortcut (message text, OCR + text normalization)
         │ POST text
         ▼
 Cloudflare Worker
   ├─ extracts Spotify/Apple Music links
-  ├─ resolves public metadata
+  ├─ resolves Apple metadata and Spotify tracks through approved API paths
   ├─ infers title/artist candidates from OCR/text
   ├─ Spotify path: refreshes user token, searches, deduplicates, adds
   └─ Apple path: returns canonical title/artist queries
@@ -99,14 +100,14 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
    # copy dist/signing/*.shortcut to the Mac, then on that Mac:
    plutil -convert binary1 "Banger for Spotify.shortcut"
    plutil -convert binary1 "Banger for Apple Music.shortcut"
-   shortcuts sign --mode anyone --input "Banger for Spotify.shortcut" --output "Banger for Spotify signed.shortcut"
-   shortcuts sign --mode anyone --input "Banger for Apple Music.shortcut" --output "Banger for Apple Music signed.shortcut"
+   shortcuts sign -m anyone -i "Banger for Spotify.shortcut" -o "Banger for Spotify signed.shortcut"
+   shortcuts sign -m anyone -i "Banger for Apple Music.shortcut" -o "Banger for Apple Music signed.shortcut"
    # copy the signed files back, then upload them to this deployment:
    npx wrangler kv key put installer:spotify --path "Banger for Spotify signed.shortcut" --binding BANGER_KV --env production --remote
    npx wrangler kv key put installer:apple --path "Banger for Apple Music signed.shortcut" --binding BANGER_KV --env production --remote
    ```
 
-   The Spotify installer asks once for the listener's setup key; the Apple Music installer has no personal value embedded. If canonical iCloud sharing links are created instead, configure `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL` and Banger will send installers there.
+   Neither installer has a personal token or setup key embedded. Spotify setup is handed to the shortcut through an Apple-documented `shortcuts://` URL and stored in shortcut-scoped iOS 27 Stored Content. If canonical iCloud sharing links are created instead, configure `SPOTIFY_SHORTCUT_URL` and `APPLE_SHORTCUT_URL` and Banger will send installers there.
 
 8. Deploy production.
 
@@ -118,17 +119,17 @@ Banger fits the Cloudflare free tier: one Worker, one small KV namespace, no dat
 
 ## Using it
 
-### Best invisible flow: new incoming texts
+### Best invisible flow: new incoming texts on iOS 27
 
-1. Install/build the Banger shortcut.
-2. In Shortcuts, create an automation with trigger **When I receive a message**.
-3. Pick a sender and leave the message-content filter empty.
-4. Select **Run Immediately**.
-5. Run the Banger shortcut with **Input** set to the whole **Message** variable.
+1. Choose Spotify or Apple Music on the setup page.
+2. Add the signed Banger shortcut.
+3. Spotify only: connect Spotify, then tap **Finish setup** so the page hands the install key to Banger. Nothing is copied or pasted.
+4. Open Banger and turn on its prebuilt **Automation** switch. Keep **Confirm Before Run** off.
+5. Run the test song and choose **Always Allow** when iOS asks permission.
 
-Banger checks the message on-device and ignores texts without a Spotify or Apple Music link before contacting the server.
+The embedded automation catches new Apple Music and Spotify song links from anyone who texts the listener. Ordinary texts without those links do not contact Banger's server. When a link is present, that message text is sent to the Worker to identify the song.
 
-This handles new incoming texts in the background. It cannot scan texts received before the automation existed.
+This handles new incoming texts in the background. It cannot scan texts received before the automation was switched on, and Apple requires the switch on each device.
 
 ### Existing threads
 
@@ -137,11 +138,13 @@ This handles new incoming texts in the background. It cannot scan texts received
 
 ### Spotify destination
 
-One Spotify sign-in creates or finds the Banger playlist and stores an encrypted refresh token in KV. The setup page copies only a random install key for the listener to paste into the signed shortcut's import question. Each run can add songs without opening Spotify.
+One Spotify sign-in creates or finds the Banger playlist and stores an encrypted refresh token in KV. The device receives only a random install key through the setup handoff. Each run can add songs without opening Spotify.
 
 ### Apple Music destination
 
 No Apple sign-in or developer account is used. The Worker canonicalizes title/artist pairs, then the Shortcut searches Apple's catalog locally and adds the first match to the chosen playlist. Create the playlist in Music first.
+
+Spotify's platform policy effective January 7, 2027 says not to build an app that transfers Spotify data to another service, except for a user's personal data or metadata of the user's own playlists. A bare Spotify link texted by a friend is neither. Banger therefore treats bare Spotify links as restricted for Apple Music instead of scraping or using Spotify metadata to move them. Apple Music links, typed song details in the message, screenshots, and text shared intentionally can still match Apple's catalog. Spotify links to a Spotify playlist remain the supported direction.
 
 ## API
 
@@ -150,7 +153,6 @@ No Apple sign-in or developer account is used. The Worker canonicalizes title/ar
 - `GET /auth/spotify/callback` — completes PKCE OAuth, creates/finds playlist, stores encrypted refresh token.
 - `POST /api/add` — Bearer install token + `{ text }`; extracts, resolves, deduplicates, and adds to Spotify.
 - `GET /shortcut/spotify`, `GET /shortcut/apple` — serve the generic signed installers when present.
-- `POST /api/shortcut` — returns a personalized unsigned `.shortcut` XML plist for development and inspection.
 - `GET /api/me` — non-secret install metadata.
 - `GET /api/health`, `GET /api/config` — operational status.
 
@@ -161,7 +163,7 @@ npm test                    # regenerate shortcut templates and run Node tests
 npm run build:shortcuts     # regenerate src/shortcut-templates.mjs
 ```
 
-Do not commit real API keys, OAuth tokens, a signed shortcut containing an install token, or a signed installer targeted at someone else's deployment. Before trusting any externally signed build, verify its signature and compare the extracted action list with the token-free source.
+Do not commit real API keys, OAuth tokens, a signed shortcut containing an install token, or a signed installer targeted at someone else's deployment. The legacy unsigned personalization endpoint is intentionally absent; ship only the token-free signed installers.
 
 ## Design space
 
