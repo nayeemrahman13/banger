@@ -366,6 +366,10 @@ function runShortcutUrl(input,outcome){
     +'&x-error='+encodeURIComponent(callbackUrl('shortcut-error'));
 }
 function testMessage(){return 'Here’s the song: https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768';}
+function testResultPassed(value){
+  const match=String(value||'').match(/^banger-result:(\d+):(\d+)$/);
+  return !!match&&(Number(match[1])>0||Number(match[2])>0);
+}
 function render(){
   const info=stepInfo();
   $('progressLabel').textContent=info.label;
@@ -445,7 +449,7 @@ const fragment=new URLSearchParams(window.location.hash.slice(1));
 const callbackInstallToken=fragment.get('install');
 const callbackNonce=fragment.get('nonce');
 const pendingNonce=localStorage.getItem('banger:spotify:pendingNonce');
-if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbackNonce===pendingNonce))){
+if(callbackInstallToken&&callbackNonce&&callbackNonce===pendingNonce){
   installToken=callbackInstallToken;
   localStorage.setItem('banger:spotify:installToken',installToken);
   localStorage.removeItem('banger:spotify:pendingNonce');
@@ -455,12 +459,18 @@ if(callbackInstallToken&&(fragment.get('handoff')==='1'||(callbackNonce&&callbac
 }
 if(callbackInstallToken)history.replaceState(null,'',window.location.pathname+window.location.search);
 const pathParts=window.location.pathname.split('/');
-const outcome=(pathParts[1]==='setup'&&pathParts[2]?decodeURIComponent(pathParts[2]):new URLSearchParams(window.location.search).get('banger'));
+const pageQuery=new URLSearchParams(window.location.search);
+const outcome=(pathParts[1]==='setup'&&pathParts[2]?decodeURIComponent(pathParts[2]):pageQuery.get('banger'));
+const shortcutResult=pageQuery.get('result')||'';
 if(outcome){
   if(outcome==='configured'){
     state.configured=true;state.installed=true;saveState();toast('Banger setup finished.');
   }else if(outcome==='tested'){
-    state.tested=true;state.done=true;saveState();toast('Test song sent through Banger.');
+    if(testResultPassed(shortcutResult)){
+      state.tested=true;state.done=true;saveState();toast('Test song sent through Banger.');
+    }else{
+      toast('Banger finished, but the test song did not reach the playlist. Try again.');
+    }
   }else if(outcome==='cancelled'){
     toast('Banger did not finish. Tap the button again when ready.');
   }else if(outcome==='shortcut-error'){

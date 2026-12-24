@@ -493,7 +493,13 @@ export async function extractSongs(text, { fetchImpl = fetch, resolveMetadata = 
     songs.push(...direct.map((parsed) => ({ ...parsed, confidence: 0.95 })));
   }
 
-  const textCandidates = await validateTextCandidates(inferTextCandidates(text, { includeAdjacent: !direct.length }), fetchImpl, country);
+  const hasAppleDirect = direct.some((song) => song.service === 'apple');
+  const needsTextForRestrictedSpotify = target === 'apple' && direct.some((song) => song.service === 'spotify') && !hasAppleDirect;
+  const shouldInferText = !direct.length || needsTextForRestrictedSpotify;
+  const inferenceText = direct.length ? String(text || '').replace(/https?:\/\/\S+/gi, ' ') : text;
+  const textCandidates = shouldInferText
+    ? await validateTextCandidates(inferTextCandidates(inferenceText, { includeAdjacent: true }), fetchImpl, country)
+    : [];
   songs.push(...textCandidates);
 
   const seen = new Set();

@@ -74,7 +74,9 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(xml, /spotify\.com/);
   assert.match(xml, /is\.workflow\.actions\.setstoredcontent/);
   assert.match(xml, /is\.workflow\.actions\.getstoredcontent/);
-  assert.match(xml, /banger-setup:/);
+  assert.match(xml, /\^banger-setup:\[A-Za-z0-9_-\]\{20,128\}\$/);
+  assert.match(xml, /is\.workflow\.actions\.output/);
+  assert.match(xml, /banger-result:/);
   assert.doesNotMatch(xml, /Paste your Banger setup key/);
   assert.ok(!xml.includes('__BANGER_INSTALL_TOKEN__'));
 });

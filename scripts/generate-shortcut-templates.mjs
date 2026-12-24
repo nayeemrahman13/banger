@@ -77,7 +77,13 @@ function addInputCapture(s) {
 }
 
 function addSetupHandoff(s) {
-  const setupBranch = s.if(variable('Banger Text'), 'begins_with', 'banger-setup:');
+  const setupMatch = s.action(actions.text_match, {
+    text: text(variable('Banger Text')),
+    WFMatchTextPattern: '^banger-setup:[A-Za-z0-9_-]{20,128}$',
+    WFMatchTextCaseSensitive: true,
+    ShowWhenRun: false,
+  });
+  const setupBranch = s.if(ref(setupMatch), 'has_any_value');
   const tokenText = s.action(actions.text_replace, {
     WFInput: variable('Banger Text'),
     WFReplaceTextFind: 'banger-setup:',
@@ -94,7 +100,10 @@ function addSetupHandoff(s) {
     WFNotificationActionTitle: 'Banger',
     WFNotificationActionBody: 'Setup finished. Turn on Banger’s Automation switch, then run the test song.',
   });
-  s.action(actions.exit, {});
+  s.action(actions.output, {
+    WFOutput: text('banger-setup-ok'),
+    WFNoOutputSurfaceBehavior: 'Do Nothing',
+  });
   s.endIf(setupBranch);
 }
 
@@ -214,7 +223,10 @@ function buildSpotify() {
     WFNotificationActionTitle: 'Banger',
     WFNotificationActionBody: 'Spotify setup is missing. Open the Banger setup page and tap Finish setup.',
   });
-  s.action(actions.exit, {});
+  s.action(actions.output, {
+    WFOutput: text('banger-result:0:0'),
+    WFNoOutputSurfaceBehavior: 'Do Nothing',
+  });
   s.endIf(tokenBranch);
   const response = s.action(actions.downloadurl, {
     WFURL: `${API}/api/add`,
@@ -225,6 +237,20 @@ function buildSpotify() {
     WFHTTPHeaders: { Authorization: text('Bearer ', ref(token)) },
   });
   addResultNotification(s, response, '');
+  const addedCount = s.action(actions.getvalueforkey, {
+    WFInput: ref(response),
+    WFGetDictionaryValueType: 'Value',
+    WFDictionaryKey: 'added',
+  });
+  const duplicateCount = s.action(actions.getvalueforkey, {
+    WFInput: ref(response),
+    WFGetDictionaryValueType: 'Value',
+    WFDictionaryKey: 'duplicates',
+  });
+  s.action(actions.output, {
+    WFOutput: text('banger-result:', ref(addedCount), ':', ref(duplicateCount)),
+    WFNoOutputSurfaceBehavior: 'Do Nothing',
+  });
   return finishShortcutXml(s.toXml());
 }
 
@@ -250,7 +276,10 @@ function buildApple() {
     WFNotificationActionTitle: 'Banger',
     WFNotificationActionBody: 'No Apple Music match was found in that message.',
   });
-  s.action(actions.exit, {});
+  s.action(actions.output, {
+    WFOutput: text('banger-result:0:0'),
+    WFNoOutputSurfaceBehavior: 'Do Nothing',
+  });
   s.endIf(noSongsBranch);
   const queryText = s.action(actions.getvalueforkey, {
     WFInput: ref(response),
@@ -281,6 +310,10 @@ function buildApple() {
   s.action(actions.notification, {
     WFNotificationActionTitle: 'Banger',
     WFNotificationActionBody: text('Finished adding matches to ', ref(playlist), '. Review the playlist for any low-confidence matches.'),
+  });
+  s.action(actions.output, {
+    WFOutput: text('banger-result:', ref(songCount), ':0'),
+    WFNoOutputSurfaceBehavior: 'Do Nothing',
   });
   return finishShortcutXml(s.toXml());
 }

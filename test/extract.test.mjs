@@ -45,6 +45,36 @@ test('explicit song wording beside a Spotify link can still match Apple Music wi
   assert.deepEqual(result.appleQueries, ['Pink Pony Club Chappell Roan']);
 });
 
+test('separate title and artist beside a Spotify link can match Apple Music', async () => {
+  const result = await extractSongs('Pink Pony Club\nChappell Roan\nhttps://open.spotify.com/track/abc', { fetchImpl: catalogFetch(), target: 'apple' });
+  assert.ok(result.songs.some((song) => song.title === 'Pink Pony Club' && song.artist === 'Chappell Roan'));
+});
+
+test('direct Apple links do not send surrounding private text to Apple search', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    if (String(url).startsWith('https://itunes.apple.com/lookup')) {
+      return Response.json({ results: [{ kind: 'song', trackName: 'Apple Song', artistName: 'Artist Two', trackId: 1 }] });
+    }
+    return new Response('not found', { status: 404 });
+  };
+  await extractSongs('secret plan\nhttps://music.apple.com/us/song/x/1\nanother private line', { fetchImpl, target: 'apple' });
+  assert.ok(!calls.some((url) => url.startsWith('https://music.apple.com/us/search')));
+});
+
+test('Spotify targets do not infer extra text beside direct links', async () => {
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(String(url));
+    return new Response('not found', { status: 404 });
+  };
+  const result = await extractSongs('Pink Pony Club\nChappell Roan\nhttps://open.spotify.com/track/abc', { fetchImpl, target: 'spotify' });
+  assert.equal(result.songs.length, 1);
+  assert.equal(result.songs[0].spotifyId, 'abc');
+  assert.ok(!calls.some((url) => url.startsWith('https://music.apple.com/us/search')));
+});
+
 
 
 test('extractSongs resolves direct links without scraping Spotify pages', async () => {
