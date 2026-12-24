@@ -73,6 +73,8 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(xml, /WFMessageTrigger/);
   assert.match(xml, /music\.apple\.com/);
   assert.match(xml, /spotify\.com/);
+  assert.match(xml, /WFMessageContains/);
+  assert.match(xml, /<integer>5023<\/integer>/);
   assert.match(xml, /is\.workflow\.actions\.setstoredcontent/);
   assert.match(xml, /is\.workflow\.actions\.getstoredcontent/);
   assert.match(xml, /\^banger-setup:\[A-Za-z0-9_-\]\{20,128\}\$/);

@@ -9,7 +9,7 @@ function newBangerShortcut(name) {
   return new Shortcut(name, {
     color: 'Red',
     types: ['ActionExtension', 'NCWidget'],
-    inputClasses: ['WFStringContentItem', 'WFImageContentItem', 'WFURLContentItem', 'WFMessageContentItem'],
+    inputClasses: ['WFStringContentItem', 'WFImageContentItem', 'WFURLContentItem'],
   });
 }
 
@@ -145,6 +145,8 @@ function messageTriggerXml(value, uuid) {
 \t\t\t<string>WFMessageTrigger</string>
 \t\t\t<key>WFTriggerSerializedParameters</key>
 \t\t\t<dict>
+\t\t\t\t<key>WFMessageContains</key>
+\t\t\t\t<string>${xmlEscapeText(value)}</string>
 \t\t\t\t<key>WFMessageConditions</key>
 \t\t\t\t<dict>
 \t\t\t\t\t<key>Value</key>
@@ -195,6 +197,8 @@ function withMessageAutomation(xml) {
 function withModernClientVersion(xml) {
   return xml
     .replace('<key>WFWorkflowClientVersion</key>\n\t<string>4018.0.4</string>', '<key>WFWorkflowClientVersion</key>\n\t<string>5037.111</string>')
+    .replace('<key>WFWorkflowMinimumClientVersion</key>\n\t<integer>900</integer>', '<key>WFWorkflowMinimumClientVersion</key>\n\t<integer>5023</integer>')
+    .replace('<key>WFWorkflowMinimumClientVersionString</key>\n\t<string>900</string>', '<key>WFWorkflowMinimumClientVersionString</key>\n\t<string>5023</string>')
     ;
 }
 
