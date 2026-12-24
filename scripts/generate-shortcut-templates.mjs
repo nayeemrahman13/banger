@@ -27,7 +27,7 @@ function triggerMessageContent() {
 function addAutomaticMessageCapture(s, messageValue) {
   const musicLinks = s.action(actions.text_match, {
     text: text(messageValue),
-    WFMatchTextPattern: '(^|[^A-Za-z0-9/-])(?:https?://)((?:[A-Za-z0-9-]+\\.)*music\\.apple\\.com|(?:[A-Za-z0-9-]+\\.)*itunes\\.apple\\.com|open\\.spotify\\.com|spotify\\.com|spotify\\.link)/\\S*|(^|[^A-Za-z0-9./-])((?:[A-Za-z0-9-]+\\.)*music\\.apple\\.com|(?:[A-Za-z0-9-]+\\.)*itunes\\.apple\\.com|open\\.spotify\\.com|spotify\\.com|spotify\\.link)/\\S*',
+    WFMatchTextPattern: '(^|[^A-Za-z0-9./-])(?:https?://)?((?:[A-Za-z0-9-]+\\.)*music\\.apple\\.com|(?:[A-Za-z0-9-]+\\.)*itunes\\.apple\\.com|open\\.spotify\\.com|spotify\\.com|spotify\\.link)/\\S*',
     WFMatchTextCaseSensitive: false,
     ShowWhenRun: false,
   });
