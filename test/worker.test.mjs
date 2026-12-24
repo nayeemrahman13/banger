@@ -73,6 +73,7 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(xml, /WFMessageTrigger/);
   assert.match(xml, /music\.apple\.com/);
   assert.match(xml, /\^\|\[\^A-Za-z0-9\.\-\]/);
+  assert.ok(xml.includes('(?:[A-Za-z0-9-]+\\.)'));
   assert.match(xml, /spotify\.com/);
   assert.match(xml, /WFMessageContains/);
   assert.doesNotMatch(xml, /ShowHeaders/);
