@@ -254,7 +254,7 @@ export function renderSetupPage(origin) {
       <li>Turn on <b>Automation</b>. Keep <b>Confirm Before Run</b> off.</li>
     </ol>
     <p class="muted small">The Message automation is already inside Banger and catches Apple Music and Spotify song links from anyone who texts you. Apple makes you turn it on yourself.</p>
-    <p class="muted small">When a link is present, that message text goes to Banger’s server to identify the song. Text or screenshots you share on purpose are sent the same way.</p>
+    <p class="muted small">When a link is present, that message text goes to Banger’s server to identify the song. Song-like title and artist text may be looked up in Apple’s catalog. Text or screenshots you share on purpose are sent the same way.</p>
     <button id="openAutomationBtn" type="button">Open Banger</button>
     <button class="secondary" id="automationOnBtn" type="button">I turned it on</button>
   </section>
