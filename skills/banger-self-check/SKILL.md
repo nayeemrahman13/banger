@@ -29,13 +29,14 @@ A browser test, unit test, or static plist inspection is never proof that the Me
 From the repository root of the exact test subject:
 
 ```bash
+set -e
 npm ci
 npm test
 npm run build:shortcuts
 git diff --exit-code -- src/shortcut-templates.mjs
 ```
 
-Pass means the test suite passes and regenerated shortcut templates are deterministic. If the revision has no Node/Worker implementation, say that this gate is not applicable instead of silently skipping it.
+Stop at the first failing command. Pass means the test suite passes and regenerated shortcut templates are deterministic; a clean generated-file diff never rescues a failed test run. If the revision has no Node/Worker implementation, say that this gate is not applicable instead of silently skipping it.
 
 If `skills/banger-setup/` or `plugin.json` changed, also run:
 
