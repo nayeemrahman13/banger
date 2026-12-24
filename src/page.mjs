@@ -136,6 +136,10 @@ export function renderSetupPage(origin) {
     button.text-button{width:auto;min-height:0;background:none;border:0;color:var(--muted);padding:8px 4px;margin:8px 0 0;font-size:14px;font-weight:500}
     button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     ol{padding-left:23px;margin:14px 0 2px}.steps li{margin:11px 0;padding-left:3px}.steps li::marker{font-weight:700;color:var(--blue)}
+    .setup-started .story{display:none}
+    .setup-started .hero{margin-bottom:18px}
+    .setup-started h1{font-size:31px;line-height:1;margin-bottom:0}
+    .setup-started .lede{display:none}
     .hidden{display:none!important}#installPanel.unavailable ol{display:none}
     .notice{border-radius:14px;background:#fff7ef;border:1px solid rgba(36,24,33,.07);padding:12px 13px;margin-top:14px;color:var(--muted)}
     .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
@@ -371,6 +375,7 @@ function testResultPassed(value){
   return !!match&&(Number(match[1])>0||Number(match[2])>0);
 }
 function render(){
+  document.body.classList.toggle('setup-started',!!state.service);
   const info=stepInfo();
   $('progressLabel').textContent=info.label;
   $('progressFill').style.transform='scaleX('+(info.view==='done'?1:((info.step-1)/info.total))+')';
