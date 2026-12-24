@@ -85,6 +85,10 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(xml, /banger-result:/);
   assert.doesNotMatch(xml, /Paste your Banger setup key/);
   assert.ok(!xml.includes('__BANGER_INSTALL_TOKEN__'));
+  const appleXml = SHORTCUT_TEMPLATES.apple;
+  assert.match(appleXml, /is\.workflow\.actions\.get\.playlist/);
+  assert.match(appleXml, /is\.workflow\.actions\.count/);
+  assert.match(appleXml, /Confirmed playlist additions/);
 });
 
 test('legacy unsigned shortcut generation endpoint is gone', async () => {

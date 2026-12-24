@@ -293,6 +293,13 @@ function buildApple() {
     text: ref(queryText),
     WFTextSeparator: 'New Lines',
   });
+  const beforePlaylist = s.action(actions.get_playlist, {
+    WFPlaylistName: text(ref(playlist)),
+  });
+  const beforeCount = s.action(actions.count, {
+    Input: ref(beforePlaylist),
+    WFCountType: 'Items',
+  });
   const group = s.repeatEach(ref(lines));
   const results = s.action(actions.searchitunes, {
     WFSearchTerm: repeatItem(),
@@ -310,12 +317,24 @@ function buildApple() {
     WFPlaylistName: text(ref(playlist)),
   });
   s.endRepeatEach(group);
+  const afterPlaylist = s.action(actions.get_playlist, {
+    WFPlaylistName: text(ref(playlist)),
+  });
+  const afterCount = s.action(actions.count, {
+    Input: ref(afterPlaylist),
+    WFCountType: 'Items',
+  });
+  const addedCount = s.action(actions.math, {
+    WFInput: ref(afterCount),
+    WFMathOperation: '-',
+    WFMathOperand: ref(beforeCount),
+  });
   s.action(actions.notification, {
     WFNotificationActionTitle: 'Banger',
-    WFNotificationActionBody: text('Finished adding matches to ', ref(playlist), '. Review the playlist for any low-confidence matches.'),
+    WFNotificationActionBody: text('Banger finished. Confirmed playlist additions: ', ref(addedCount), '.'),
   });
   s.action(actions.output, {
-    WFOutput: text('banger-result:', ref(songCount), ':0'),
+    WFOutput: text('banger-result:', ref(addedCount), ':0'),
     WFNoOutputSurfaceBehavior: 'Do Nothing',
   });
   return finishShortcutXml(s.toXml());
