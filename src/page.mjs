@@ -367,7 +367,7 @@ function runShortcutUrl(input,outcome){
 }
 function testMessage(){return 'Here’s the song: https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768';}
 function testResultPassed(value){
-  const match=String(value||'').match(/^banger-result:(\d+):(\d+)$/);
+  const match=String(value||'').match(/^banger-result:(\\d+):(\\d+)$/);
   return !!match&&(Number(match[1])>0||Number(match[2])>0);
 }
 function render(){

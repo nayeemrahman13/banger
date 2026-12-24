@@ -21,6 +21,7 @@ test('setup page and config render', async () => {
   assert.equal(page.status, 200);
   const html = await page.text();
   assert.match(html, /Songs from <em>texts<\/em>/);
+  assert.ok(html.includes('^banger-result:(\\d+)'));
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);
   assert.equal(scripts.length, 2);
   for (const script of scripts) new vm.Script(script);
