@@ -72,7 +72,7 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(xml, /WFWorkflowTriggers/);
   assert.match(xml, /WFMessageTrigger/);
   assert.match(xml, /music\.apple\.com/);
-  assert.match(xml, /\^\|\[\^A-Za-z0-9\.\-\]/);
+  assert.ok(xml.includes('(^|[^A-Za-z0-9./-])'));
   assert.ok(xml.includes('(?:[A-Za-z0-9-]+\\.)'));
   assert.match(xml, /spotify\.com/);
   assert.match(xml, /WFMessageContains/);
@@ -89,6 +89,14 @@ test('shortcut templates embed iOS 27 message automations and stored setup', asy
   assert.match(appleXml, /is\.workflow\.actions\.get\.playlist/);
   assert.match(appleXml, /is\.workflow\.actions\.count/);
   assert.match(appleXml, /Confirmed playlist additions/);
+  const shortcutPattern = xml.match(/WFMatchTextPattern<\/key>\s*<string>([^<]+)/)?.[1];
+  assert.ok(shortcutPattern);
+  const shortcutRe = new RegExp(shortcutPattern, 'i');
+  assert.ok(shortcutRe.test('look https://geo.itunes.apple.com/us/album/pink-pony-club/1675173434?i=1675173768'));
+  assert.ok(shortcutRe.test('look https://music.apple.com/us/album/pink-pony-club/1675173434?i=1675173768'));
+  assert.ok(shortcutRe.test('look https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC'));
+  assert.ok(!shortcutRe.test('look https://evil.example/music.apple.com/us/album/x'));
+  assert.ok(!shortcutRe.test('look https://notspotify.com/track/x'));
 });
 
 test('legacy unsigned shortcut generation endpoint is gone', async () => {
