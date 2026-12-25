@@ -78,26 +78,25 @@ export function renderSetupPage(origin) {
       padding:24px;
       box-shadow:0 24px 80px rgba(0,0,0,.34);
     }
-    .panel:not(.hidden){animation:panel-in 180ms var(--ease-out) both}
-    @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-    .kicker{color:var(--muted);font-size:13px;font-weight:650;margin:0 0 7px;font-variant-numeric:tabular-nums}
     .panel h2{font-size:27px;line-height:1.12;letter-spacing:-.025em;margin:0 0 10px;font-weight:700}
     .panel p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:14px;line-height:1.42}.ok{color:#008a45}.warn{color:#9f5800}
-    .service-grid{display:grid;gap:10px;margin-top:18px}
+    .service-grid{display:grid;margin-top:16px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
     .service{
       position:relative;
       display:flex;
       align-items:center;
       gap:13px;
       width:100%;
-      min-height:74px;
-      border:1px solid var(--line);
-      border-radius:18px;
+      min-height:70px;
+      border:0;
+      border-radius:0;
       padding:14px 44px 14px 14px;
-      background:var(--surface);
+      background:transparent;
       color:var(--ink);
       cursor:pointer;
       text-align:left;
+      justify-content:flex-start;
+      margin:0;
       font-weight:400;
       box-shadow:none;
     }
@@ -105,7 +104,8 @@ export function renderSetupPage(origin) {
     .service-icon.spotify{background:var(--green)}.service-icon.apple{background:linear-gradient(135deg,#fc5c7d,var(--pink))}
     .service-copy{display:block;min-width:0}.service-copy b{display:block;font-size:17px;letter-spacing:-.01em;margin-bottom:2px}.service-copy span{display:block;color:var(--muted);font-size:14px;line-height:1.35}
     .service:after{content:"›";position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#c7c7cc;font-size:25px;font-weight:400;transition:transform 140ms var(--ease-out),color 140ms}
-    .service.active{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 1px var(--blue) inset}
+    .service + .service{border-top:1px solid var(--line)}
+    .service.active{background:var(--blue-soft)}
     .service.active:after{color:var(--blue);transform:translateY(-50%) translateX(2px)}
     button,.button{
       width:100%;
@@ -137,9 +137,7 @@ export function renderSetupPage(origin) {
     button:disabled{opacity:.38;cursor:not-allowed;transform:none}
     ol{padding-left:23px;margin:14px 0 2px}.steps li{margin:11px 0;padding-left:3px}.steps li::marker{font-weight:700;color:var(--blue)}
     .setup-started .story{display:none}
-    .setup-started .hero{margin-bottom:18px}
-    .setup-started h1{font-size:31px;line-height:1;margin-bottom:0}
-    .setup-started .lede{display:none}
+    .setup-started .hero{display:none}
     .hidden{display:none!important}#installPanel.unavailable ol{display:none}
     .notice{border-radius:14px;background:#fff7ef;border:1px solid rgba(36,24,33,.07);padding:12px 13px;margin-top:14px;color:var(--muted)}
     .notice b{color:var(--ink)}.success{background:#f0faf4;border-color:rgba(0,138,69,.16)}
@@ -161,8 +159,8 @@ export function renderSetupPage(origin) {
       .story{margin-top:36px}
     }
     @media (hover:hover) and (pointer:fine){
-      .service:hover{border-color:rgba(0,0,0,.18)}
-      .service.active:hover{border-color:var(--blue)}
+      .service:hover{background:#f8f2ed}
+      .service.active:hover{background:var(--blue-soft)}
       button:not(:disabled):hover,.button:hover{filter:brightness(.96)}
       button.secondary:not(:disabled):hover{background:#dedee3}
       button.text-button:hover{color:var(--hero)}
@@ -170,10 +168,9 @@ export function renderSetupPage(origin) {
     @media(max-width:560px){main{width:min(100% - 28px,600px)}.topbar{margin-bottom:30px}h1{font-size:40px}.lede{font-size:19px}.panel{padding:20px;border-radius:22px}}
     .panel h2:focus{outline:none}
     @media(max-height:700px){main{padding-top:calc(12px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:18px}.progress{margin-bottom:18px}h1{font-size:34px;margin-bottom:10px}.lede{font-size:17px}.story{display:none}.panel{padding:18px;border-radius:20px}.panel h2{font-size:24px}.service{min-height:64px;padding-top:10px;padding-bottom:10px}.handoff-qr svg{width:min(170px,44vw)}button,.button{margin-top:12px}}
-    @media(max-height:600px){main{padding-top:calc(8px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:10px}.progress{margin-bottom:10px}h1{font-size:29px;margin-bottom:6px}.lede{font-size:15.5px;line-height:1.32}.story{display:none}.panel{padding:14px;border-radius:18px}.kicker{margin-bottom:4px}.panel h2{font-size:21px;margin-bottom:6px}.service-grid{gap:8px;margin-top:10px}.service{min-height:56px;gap:10px;padding:8px 36px 8px 8px;border-radius:14px}.service-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:16px}.service-copy b{font-size:15px}.service-copy span{font-size:13px;line-height:1.25}}
+    @media(max-height:600px){main{padding-top:calc(8px + env(safe-area-inset-top,0px))}.topbar{margin-bottom:10px}.progress{margin-bottom:10px}h1{font-size:29px;margin-bottom:6px}.lede{font-size:15.5px;line-height:1.32}.story{display:none}.panel{padding:14px;border-radius:18px}.panel h2{font-size:21px;margin-bottom:6px}.service-grid{margin-top:10px}.service{min-height:56px;gap:10px;padding:8px 36px 8px 8px;border-radius:14px}.service-icon{flex-basis:34px;width:34px;height:34px;border-radius:10px;font-size:16px}.service-copy b{font-size:15px}.service-copy span{font-size:13px;line-height:1.25}}
     @media (prefers-reduced-motion:reduce){
       *,*:before,*:after{animation-duration:1ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}
-      .panel:not(.hidden){animation:none}
     }
   </style>
 </head>
@@ -186,7 +183,7 @@ export function renderSetupPage(origin) {
   <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
   <div class="hero">
     <h1>Songs from <em>texts</em>, saved.</h1>
-    <p class="lede">Banger finds music links in new messages and adds them to a playlist named <b>Banger</b>. Set it up once on your iPhone or iPad.</p>
+    <p class="lede">Banger adds music links from new messages to your <b>Banger</b> playlist.</p>
     <div class="story" aria-hidden="true">
       <div class="story-card story-message"><span class="story-label">Text message</span><b>“Pink Pony Club”<span class="story-link">music.apple.com/…</span></b></div>
       <div class="story-arrow">→</div>
@@ -195,22 +192,19 @@ export function renderSetupPage(origin) {
   </div>
 
   <section class="panel" id="choosePanel">
-    <p class="kicker">Choose service</p>
     <h2>Where should songs go?</h2>
     <div class="service-grid">
-      <button class="service" id="pickSpotify" type="button"><span class="service-icon spotify">≋</span><span class="service-copy"><b>Spotify</b><span>Connect once. Banger adds matches for you.</span></span></button>
-      <button class="service" id="pickApple" type="button"><span class="service-icon apple">♪</span><span class="service-copy"><b>Apple Music</b><span>No sign-in. Your device adds songs in Music.</span></span></button>
+      <button class="service" id="pickSpotify" type="button"><span class="service-icon spotify">≋</span><span class="service-copy"><b>Spotify</b><span>Connect once. Banger adds songs.</span></span></button>
+      <button class="service" id="pickApple" type="button"><span class="service-icon apple">♪</span><span class="service-copy"><b>Apple Music</b><span>No sign-in. Your device adds songs.</span></span></button>
     </div>
   </section>
 
   <section class="panel hidden" id="connectPanel">
-    <p class="kicker">Connect</p>
     <div id="spotifyConnect">
       <h2>Connect Spotify</h2>
-      <p class="muted">Sign in once; Spotify returns you here automatically. Banger creates or finds a playlist named <b>Banger</b>.</p>
-      <button id="connectSpotifyBtn" type="button">Connect Spotify</button>
+      <p class="muted">Sign in once. Spotify brings you back here.</p>
+      <button id="connectSpotifyBtn" type="button" disabled>Connect Spotify</button>
       <button class="text-button" id="backToServicesBtn" type="button">‹ Choose a different service</button>
-      <div id="spotifyUnavailable" class="notice small hidden"><b>Spotify setup is not ready yet.</b> Check back soon; no account details are needed from you.</div>
       <div id="connectStatus" class="notice small hidden"></div>
       <div id="serverTools" class="hidden">
         <input class="input" id="clientId" placeholder="Spotify Client ID" autocomplete="off">
@@ -218,64 +212,55 @@ export function renderSetupPage(origin) {
     </div>
     <div id="appleConnect" class="hidden">
       <h2>Create the playlist</h2>
-      <p class="muted">In Music, create a playlist named exactly <b>Banger</b>. Then come back here.</p>
+      <p class="muted">In Music, create a playlist named exactly <b>Banger</b>.</p>
       <a class="button" href="music://">Open Music</a>
       <button class="secondary" id="appleReadyBtn" type="button">I created the playlist</button>
     </div>
   </section>
 
   <section class="panel hidden" id="installPanel">
-    <p class="kicker">Install</p>
     <h2>Add Banger</h2>
     <ol class="steps">
-      <li>Tap <b>Add Banger</b>, then tap <b>Get Shortcut</b> or <b>Add Shortcut</b>.</li>
-      <li>If Safari shows Files instead, tap <b>Banger</b> there.</li>
-      <li>Come back here. No setup key or automation building is needed.</li>
+      <li>Tap <b>Add Banger</b>, then <b>Add Shortcut</b>.</li>
+      <li>If it downloads instead, open it from Files.</li>
     </ol>
     <button id="installBtn" type="button">Add Banger</button>
-    <div id="installUnavailable" class="notice small hidden"><b>The installer is not ready yet.</b> Check back soon.</div>
-    <div class="notice success small hidden" id="installHelp">After Banger appears in Shortcuts, continue here.</div>
     <button class="secondary hidden" id="installedBtn" type="button">Banger is in Shortcuts</button>
   </section>
 
   <section class="panel hidden" id="configurePanel">
-    <p class="kicker">Finish setup</p>
     <h2>Put your connection in Banger</h2>
-    <p class="muted">Tap once. Banger opens, saves the connection on this device, and brings you back. Nothing to copy or paste.</p>
+    <p class="muted">Banger opens, saves the connection on this device, and brings you back.</p>
     <button id="finishSetupBtn" type="button">Finish setup</button>
   </section>
 
   <section class="panel hidden" id="automationPanel">
-    <p class="kicker">Turn on</p>
     <h2>Flip Banger’s one switch</h2>
     <ol class="steps">
       <li>Tap <b>Open Banger</b>.</li>
-      <li>Tap <b>Edit</b>, then the arrow beside <b>When I receive a message</b>.</li>
-      <li>Turn on <b>Automation</b>. Keep <b>Confirm Before Run</b> off.</li>
+      <li>Tap <b>Edit</b>, then <b>When I receive a message</b>.</li>
+      <li>Turn on <b>Automation</b>. Leave <b>Confirm Before Run</b> off.</li>
     </ol>
-    <p class="muted small">The Message automation is already inside Banger and catches Apple Music and Spotify song links from anyone who texts you. Apple makes you turn it on yourself.</p>
-    <p class="muted small">When a link is present, that message text goes to Banger’s server to identify the song. Song-like title and artist text may be looked up in Apple’s catalog. Text or screenshots you share on purpose are sent the same way.</p>
+    <p class="muted small">Apple requires this switch. Banger sends song-link message text, and text or screenshots you share yourself, to its server to identify songs.</p>
     <button id="openAutomationBtn" type="button">Open Banger</button>
     <button class="secondary" id="automationOnBtn" type="button">I turned it on</button>
   </section>
 
   <section class="panel hidden" id="testPanel">
-    <p class="kicker">Test</p>
     <h2>Pass one song through</h2>
-    <p class="muted">Tap once. If your phone asks for permission, choose <b>Always Allow</b>. Banger adds <b>Pink Pony Club</b> and brings you back.</p>
+    <p class="muted">Allow permissions if asked. Banger adds <b>Pink Pony Club</b> and brings you back.</p>
     <button id="testBtn" type="button">Run test song</button>
   </section>
 
   <section class="panel hidden" id="donePanel">
     <h2>You’re set.</h2>
     <p class="muted" id="doneCopy">New Apple Music and Spotify links from anyone who texts you will go into your <b>Banger</b> playlist.</p>
-    <p class="muted small">Only new messages are automatic. Older songs can still be shared to Banger as text or a screenshot.</p>
+    <p class="muted small">Only new messages are automatic. Share older songs to Banger yourself.</p>
   </section>
 
   <section class="panel hidden" id="handoffPanel">
-    <p class="kicker">Continue on iPhone</p>
-    <h2>Scan this with your iPhone</h2>
-    <p class="muted">Open Camera and point it at the code. Banger setup continues there.</p>
+    <h2>Scan with your iPhone</h2>
+    <p class="muted">Open Camera and point it at the code.</p>
     <div class="handoff-qr" id="handoffQr" aria-label="QR code opening Banger on your iPhone"></div>
     <p class="handoff-url" id="handoffUrlText"></p>
     <button class="secondary" id="copyHandoffBtn" type="button">Copy setup link</button>
@@ -298,6 +283,7 @@ if(!setupRevision){
   localStorage.setItem('banger:setup-revision',setupRevision);
 }
 let serverConfig={signedShortcuts:{}};
+let configLoaded=false;
 function saveState(){localStorage.setItem(stateKey,JSON.stringify(state));}
 function toast(message){const t=$('toast');t.textContent=message;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
 function escapeHtml(value){return String(value).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -393,15 +379,13 @@ function render(){
   $('appleConnect').classList.toggle('hidden',state.service!=='apple');
   showOnly(info.view+'Panel');
   const ready=state.service&&serverConfig.signedShortcuts&&serverConfig.signedShortcuts[state.service];
-  $('installUnavailable').classList.toggle('hidden',!!ready);
-  $('installBtn').classList.toggle('hidden',!ready);
   $('installBtn').disabled=!ready;
+  $('installBtn').textContent=!configLoaded?'Checking installer…':(ready?'Add Banger':'Installer not ready');
   $('startOverBtn').classList.toggle('hidden',!state.service);
   $('installedBtn').classList.toggle('hidden',!state.installStarted||state.installed);
-  $('installHelp').classList.toggle('hidden',!state.installStarted||state.installed);
   $('doneCopy').textContent=state.service==='apple'
-    ?'New Apple Music links from anyone who texts you will go into your Banger playlist.'
-    :'New Apple Music and Spotify links from anyone who texts you will go into your Banger playlist.';
+    ?'New Apple Music links from your texts go to your Banger playlist.'
+    :'New Apple Music and Spotify links from your texts go to your Banger playlist.';
 }
 function choose(service){
   state={...defaultState,service,connected:service==='spotify'?!!installToken:false};
@@ -435,7 +419,6 @@ $('installBtn').onclick=()=>{
   saveState();
   replaceCurrentView();
   $('installedBtn').classList.remove('hidden');
-  $('installHelp').classList.remove('hidden');
   window.location.href=state.service==='spotify'?'/shortcut/spotify':'/shortcut/apple';
 };
 $('installedBtn').onclick=()=>{state.installed=true;if(state.service==='apple')state.configured=true;saveState();render();pushCurrentView();};
@@ -486,8 +469,10 @@ if(outcome){
 }
 async function refreshConfig(){
   serverConfig=await fetch('/api/config').then(r=>r.json()).catch(()=>({signedShortcuts:{}}));
-  $('spotifyUnavailable').classList.toggle('hidden',!!serverConfig.spotifyClientIdConfigured);
-  $('connectSpotifyBtn').disabled=!serverConfig.spotifyClientIdConfigured&&!new URLSearchParams(window.location.search).has('dev');
+  configLoaded=true;
+  const spotifyReady=!!serverConfig.spotifyClientIdConfigured||new URLSearchParams(window.location.search).has('dev');
+  $('connectSpotifyBtn').disabled=!spotifyReady;
+  $('connectSpotifyBtn').textContent=spotifyReady?'Connect Spotify':'Spotify not ready';
   $('serverTools').classList.toggle('hidden',!new URLSearchParams(window.location.search).has('dev'));
   render();
 }
