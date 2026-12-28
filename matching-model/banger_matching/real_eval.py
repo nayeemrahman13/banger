@@ -339,9 +339,14 @@ def build_real_pairs(
     for value in parent:
         root = find(value)
         component_names[root] = min(component_names.get(root, value), value)
-    buckets = pd.Series([
-        _stable_int(component_names[find("isrc:" + str(left))]) % 100
+    component_keys = pd.Series([
+        component_names[find("isrc:" + str(left))]
         for left in all_rows["isrc_a"]
+    ], index=all_rows.index)
+    all_rows["component_id"] = component_keys.astype(str)
+    buckets = pd.Series([
+        _stable_int(value) % 100
+        for value in component_keys
     ], index=all_rows.index)
     all_rows["split"] = np.select(
         [buckets < 70, buckets < 85],
@@ -374,27 +379,121 @@ def wilson_interval(correct: int, total: int, z: float = 1.96) -> tuple[float, f
     return max(0.0, center - margin), min(1.0, center + margin)
 
 
-def system_metrics(labels: list[int], predictions: list[int]) -> dict:
+def evaluation_component_ids(df: pd.DataFrame) -> list[str] | None:
+    if "component_id" in df.columns:
+        return [str(value) for value in df["component_id"]]
+    needed = {"isrc_a", "isrc_b", "recording_id_a", "recording_id_b"}
+    if not needed <= set(df.columns):
+        return None
+
+    parent: dict[str, str] = {}
+
+    def find(value: str) -> str:
+        parent.setdefault(value, value)
+        while parent[value] != value:
+            parent[value] = parent[parent[value]]
+            value = parent[value]
+        return value
+
+    def union(left: str, right: str) -> None:
+        left_root = find(left)
+        right_root = find(right)
+        if left_root != right_root:
+            parent[right_root] = left_root
+
+    left_nodes = []
+    for isrc_a, isrc_b, recording_a, recording_b in df[["isrc_a", "isrc_b", "recording_id_a", "recording_id_b"]].itertuples(index=False, name=None):
+        left_isrc = "isrc:" + str(isrc_a)
+        right_isrc = "isrc:" + str(isrc_b)
+        union(left_isrc, right_isrc)
+        union(left_isrc, "recording:" + str(int(recording_a)))
+        union(right_isrc, "recording:" + str(int(recording_b)))
+        left_nodes.append(left_isrc)
+    return [find(value) for value in left_nodes]
+
+
+def cluster_bootstrap_intervals(
+    labels: list[int],
+    predictions: list[int],
+    cluster_ids: list[str],
+    *,
+    bootstraps: int = 1000,
+    seed: int = 20261228,
+) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
+    if not (len(labels) == len(predictions) == len(cluster_ids)):
+        raise ValueError("labels, predictions, and cluster ids must have the same length")
+    frame = pd.DataFrame({
+        "cluster": cluster_ids,
+        "label": np.asarray(labels, dtype=np.int8),
+        "correct": np.asarray([int(label == prediction) for label, prediction in zip(labels, predictions)], dtype=np.int8),
+    })
+    frame["positive_correct"] = frame["correct"] * frame["label"]
+    frame["negative_correct"] = frame["correct"] * (1 - frame["label"])
+    grouped = frame.groupby("cluster", sort=False).agg(
+        total=("label", "size"),
+        correct=("correct", "sum"),
+        positives=("label", "sum"),
+        positive_correct=("positive_correct", "sum"),
+        negative_correct=("negative_correct", "sum"),
+    )
+    totals_by_cluster = grouped["total"].to_numpy(dtype=np.float64)
+    correct_by_cluster = grouped["correct"].to_numpy(dtype=np.float64)
+    positives_by_cluster = grouped["positives"].to_numpy(dtype=np.float64)
+    positive_correct_by_cluster = grouped["positive_correct"].to_numpy(dtype=np.float64)
+    negative_correct_by_cluster = grouped["negative_correct"].to_numpy(dtype=np.float64)
+
+    rng = np.random.default_rng(seed)
+    cluster_count = len(grouped)
+    draws = rng.integers(0, cluster_count, size=(bootstraps, cluster_count))
+    totals = totals_by_cluster[draws].sum(axis=1)
+    correct = correct_by_cluster[draws].sum(axis=1)
+    positives = positives_by_cluster[draws].sum(axis=1)
+    positive_correct = positive_correct_by_cluster[draws].sum(axis=1)
+    negative_correct = negative_correct_by_cluster[draws].sum(axis=1)
+    negatives = totals - positives
+
+    accuracy = correct / totals
+    with np.errstate(invalid="ignore", divide="ignore"):
+        miss = (positives - positive_correct) / positives
+        pick = (negatives - negative_correct) / negatives
+
+    def interval(values: np.ndarray) -> tuple[float, float]:
+        finite = values[np.isfinite(values)]
+        if not len(finite):
+            return 0.0, 0.0
+        low, high = np.percentile(finite, [2.5, 97.5])
+        return float(low), float(high)
+
+    return interval(accuracy), interval(miss), interval(pick)
+
+
+def system_metrics(labels: list[int], predictions: list[int], cluster_ids: list[str] | None = None) -> dict:
     total = len(labels)
     correct = sum(int(label == prediction) for label, prediction in zip(labels, predictions))
     positives = sum(labels)
     negatives = total - positives
     fn = sum(1 for label, prediction in zip(labels, predictions) if label == 1 and prediction == 0)
     fp = sum(1 for label, prediction in zip(labels, predictions) if label == 0 and prediction == 1)
-    acc_low, acc_high = wilson_interval(correct, total)
-    miss_low, miss_high = wilson_interval(positives - fn, positives)
-    reject_low, reject_high = wilson_interval(negatives - fp, negatives)
+    if cluster_ids is not None and len(set(cluster_ids)) > 1:
+        (acc_low, acc_high), (miss_low, miss_high), (pick_low, pick_high) = cluster_bootstrap_intervals(labels, predictions, cluster_ids)
+        interval_method = "cluster_bootstrap95"
+    else:
+        acc_low, acc_high = wilson_interval(correct, total)
+        miss_low, miss_high = wilson_interval(positives - fn, positives)
+        pick_low, pick_high = wilson_interval(negatives - fp, negatives)
+        interval_method = "wilson95"
     return {
         **binary_metrics(labels, predictions),
         "rows": total,
         "correct": correct,
-        "accuracy_wilson95": [acc_low, acc_high],
+        "accuracy_interval95": [acc_low, acc_high],
         "right_song_missed": fn,
         "right_song_miss_rate": fn / max(1, positives),
-        "right_song_recall_wilson95": [miss_low, miss_high],
+        "right_song_recall_interval95": [miss_low, miss_high],
         "wrong_version_picked": fp,
         "wrong_version_pick_rate": fp / max(1, negatives),
-        "wrong_version_rejection_wilson95": [reject_low, reject_high],
+        "wrong_version_rejection_interval95": [pick_low, pick_high],
+        "interval_method": interval_method,
     }
 
 
@@ -413,24 +512,28 @@ def evaluate_dataframe(df: pd.DataFrame, artifact: dict) -> tuple[dict, pd.DataF
     strict = [int(documented_rules_match(row["title_a"], row["artist_a"], row["title_b"], row["artist_b"])) for row in rows]
     live_labels = labels + labels
     live_predictions = live_forward + live_reverse
+    base_cluster_ids = evaluation_component_ids(df)
+    live_cluster_ids = base_cluster_ids + base_cluster_ids if base_cluster_ids is not None else None
+    base_frame = df.copy().reset_index(drop=True)
     systems = {
-        "trained_small_model": (labels, trained, df.copy()),
-        "banger_live_apple_rules": (live_labels, live_predictions, pd.concat([df, df], ignore_index=True)),
-        "banger_live_spotify_rules_supplementary": (labels, spotify, df.copy()),
-        "strict_documented_rules": (labels, strict, df.copy()),
+        "trained_small_model": (labels, trained, base_frame.copy(), base_cluster_ids),
+        "banger_live_apple_rules": (live_labels, live_predictions, pd.concat([base_frame, base_frame], ignore_index=True), live_cluster_ids),
+        "banger_live_spotify_rules_supplementary": (labels, spotify, base_frame.copy(), base_cluster_ids),
+        "strict_documented_rules": (labels, strict, base_frame.copy(), base_cluster_ids),
     }
     results = {}
-    for name, (system_labels, predictions, system_rows) in systems.items():
-        results[name] = system_metrics(system_labels, predictions)
+    for name, (system_labels, predictions, system_rows, system_cluster_ids) in systems.items():
+        results[name] = system_metrics(system_labels, predictions, system_cluster_ids)
         if name == "banger_live_apple_rules":
             results[name]["orientation_note"] = "the directional live scorer is evaluated in both request/catalog orientations because the real pairs are unordered"
         by_case = {}
         scored = system_rows.copy()
         scored["prediction"] = predictions
         for case_type, part in scored.groupby("case_type"):
+            part_cluster_ids = [system_cluster_ids[index] for index in part.index] if system_cluster_ids is not None else None
             by_case[case_type] = {
                 "rows": len(part),
-                **system_metrics([int(x) for x in part["label"]], [int(x) for x in part["prediction"]]),
+                **system_metrics([int(x) for x in part["label"]], [int(x) for x in part["prediction"]], part_cluster_ids),
             }
         results[name]["case_breakdown"] = by_case
     errors = df.copy()
@@ -464,11 +567,13 @@ def write_report(path: Path, metrics: dict, *, metrics_name: str = "real_metrics
             "",
         ])
     lines.extend([
-        "| system | accuracy [95% Wilson] | wrong version picked | right song missed |",
+        "Intervals are 95% cluster-bootstrap intervals over connected ISRC/recording components, accounting for repeated listings; synthetic rows without component metadata use Wilson intervals.",
+        "",
+        "| system | accuracy [95% interval] | wrong version picked | right song missed |",
         "|---|---:|---:|---:|",
     ])
     for name, result in metrics["systems"].items():
-        low, high = result["accuracy_wilson95"]
+        low, high = result["accuracy_interval95"]
         lines.append(
             f"| {name} | {result['accuracy']:.4f} [{low:.4f}, {high:.4f}] | "
             f"{result['wrong_version_picked']} ({result['wrong_version_pick_rate']:.4f}) | "
