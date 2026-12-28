@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import joblib
+
+from banger_matching.predict import score_pair
+
+CASES = [
+    ("Anti-Hero", "Taylor Swift", "anti hero", "Taylor Swift", True),
+    ("Calm Down", "Rema feat. Selena Gomez", "Calm Down (feat. Selena Gomez)", "Rema", True),
+    ("Espresso (Mark Ronson Remix)", "Sabrina Carpenter", "Espresso (Mark Ronson Remix)", "Sabrina Carpenter", True),
+    ("Anti-Hero", "Taylor Swift", "Anti-Hero (Roosevelt Remix)", "Taylor Swift", False),
+    ("Billie Jean (Live at Wembley 1988)", "Michael Jackson", "Billie Jean", "Michael Jackson", False),
+    ("Blinding Lights (Sped Up)", "The Weeknd", "Blinding Lights", "The Weeknd", False),
+    ("Calm Down", "Rema feat. Selena Gomez", "Calm Down", "Rema feat. Ozuna", False),
+    ("Calm Down", "Rema feat. Selena Gomez", "Calm Down", "Rema", False),
+    ("Song (Version 1)", "Artist", "Song (Version 2)", "Artist", False),
+]
+
+
+def main() -> int:
+    model_path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "artifacts" / "song_version_matcher.joblib")
+    artifact = joblib.load(model_path)
+    failures = []
+    for title_a, artist_a, title_b, artist_b, expected in CASES:
+        score = score_pair(artifact, title_a, artist_a, title_b, artist_b)
+        actual = score >= artifact["threshold"]
+        if actual != expected:
+            failures.append((title_a, title_b, score, expected, actual))
+    if failures:
+        for failure in failures:
+            print("FAIL", failure)
+        return 1
+    print(f"smoke check passed: {len(CASES)} cases")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
