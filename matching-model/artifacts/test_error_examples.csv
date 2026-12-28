@@ -1,0 +1,13 @@
+case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
+collaborator_substitution,0,1,0.9266030523025679,Diesel and Shale,Jim Mageean Johnny Collins,Diesel and Sahle,Jim Mageean & WAFFFENSUPERMARKT
+same_recording_formatting,1,0,0.4483003762948891,Interlude (Nobody Better Than Max),Max B Young Riot,Interlude (Nobody Better Than Max),Young Riot x Max B
+same_recording_formatting,1,0,0.7156442196101506,Glitch Noon,Echo  Tito,Glitch Noon,Echo and Tito
+same_recording_formatting,1,0,0.6895494614014875,Herr Radioven: Der einzige Zeuge,Kalk Welk,Herr Radioven: Der einzige Zeuge,Welk and Kalk
+same_recording_formatting,1,0,5.0531256690203335e-05,Rack (Farron Remix),Kincaid,Rack  (Farorn  Remix),Kincaid
+same_recording_formatting,1,0,0.0008073350776257624,Dallon,Ten and Trracer,Dallon,Ten & Traer
+same_recording_formatting,1,0,0.0285412130689052,Roller Coaster,SIRUP & SUMIN & A.G.O,Roller Coaaster,AGO and SUMIN and SIRUP
+same_recording_formatting,1,0,0.7477653628237517,"Neber  sobě,  můj  synečku  -  Néni  lepší  jako  žena  mladá  (Instrumental Version)",Cimbálová muzika Vonica,Neber sobě můj synečku – Néni lepší jako žena mladá (Instrumental),Cimbálová muzika Vonica
+same_title_different_primary,0,1,0.9350258493667957,"Johannes–Passion,  BWV  245:  Teil  II,  XL.  Choral  ""Ach  Herr,  laß  dein  lieb  Engelein""",Wiener Symphoniker and Ferdinand Grossmann,"Johannes-Passion BWV 245: Teil II XL Choral ""Ach Herr laß dein lieb Engelein""",Dave Bloor x Roberto Sahonero x Marco Sahonero
+collaborator_substitution,0,1,0.8199300400815058,Stay on Track,Deborah Conway x Willy Zygier,Stay  on  Track,Deborah Conway Joanie Maddden
+same_recording_formatting,1,0,0.0014533825480446056,Beautiful  Way,Kim and Buran,beautiful way,Kim & Bruan
+same_recording_formatting,1,0,0.5200324064595225,DKDLNS,EA80,d.k.d.l.n.s.,ea80

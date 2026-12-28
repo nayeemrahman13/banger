@@ -1,0 +1,12 @@
+case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
+same_recording_formatting,1,0,0.3562307243829095,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
+same_recording_formatting,1,0,0.2510039301677327,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
+same_recording_formatting,1,0,0.6419391936786927,متل الكذب,Samir Sargon,متل الكذب,"Sargon, Samir"
+collaborator_substitution,0,1,0.8263171158610673,born to run,Bruce Springsteen x The E Street Band,Born to Run,bruce springsteen ad infinitum
+same_recording_formatting,1,0,6.269214461077949e-06,,Flabaire,???,Flabaire
+same_recording_formatting,1,0,0.016777225294352313,Sasita (60 second version),Javier Fioramonti & Toby Herschmann,Salsita (60 secnod version),Javier Fioramonti and Toby Herschmann
+same_recording_formatting,1,0,0.4840071752214635,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
+collaborator_substitution,0,1,0.8887538198032825,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
+same_recording_formatting,1,0,0.0002242303203596527,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
+same_recording_formatting,1,0,0.059231578057726726,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
+musicbrainz_visible_version_pair,0,1,0.7929549123951354,Feel It (radio version),The Tamperer featuring Maya,Feel It (original version edit),The Tamperer featuring Maya
