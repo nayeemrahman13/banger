@@ -266,7 +266,7 @@ def train(args: argparse.Namespace) -> dict:
             "positive_rate_train": float(train_df["label"].mean()),
             "positive_rate_test": float(test_df["label"].mean()),
             "split_method": "recording_id modulo disjoint train/validation/test; no seed recording appears in more than one split",
-            "baseline_reference": "Banger prototype branch devin/1766466040-banger-prototype at 48c2fec67913002e0553d8fc10ea2d5c66992866 (src/extract.mjs Apple scorer and src/spotify.mjs substring scorer)",
+            "baseline_reference": "Banger live worker branch devin/1766466040-banger-prototype at c3167e5e573f5b658a6854de66ed07c01b38a367 (src/extract.mjs Apple scorer and src/spotify.mjs substring scorer)",
         },
         "trained_model": {
             "selected": selected_name,
@@ -342,7 +342,7 @@ The held-out test rows use the same transformation families as training but disj
     text += """
 ## Baseline reference
 
-The Apple and Spotify baselines approximate the executable scorer logic on Banger prototype branch `devin/1766466040-banger-prototype` at commit `48c2fec67913002e0553d8fc10ea2d5c66992866`. The strict documented-rules baseline is a binary operationalization of the prose policy in `skills/banger-setup/references/matching-rules.md` on main.
+The Apple and Spotify baselines are Python ports of the executable scorer logic on Banger live worker branch `devin/1766466040-banger-prototype` at commit `c3167e5e573f5b658a6854de66ed07c01b38a367`. The strict documented-rules baseline is a binary operationalization of the prose policy in `skills/banger-setup/references/matching-rules.md` on main.
 
 ## Intended use and limits
 

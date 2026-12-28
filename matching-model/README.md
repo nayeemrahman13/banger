@@ -9,7 +9,7 @@ This directory trains and evaluates a small pairwise model for Banger's recordin
 - Deterministic synthetic positive and hard-negative pair renderings.
 - No Spotify data, no Apple catalog training data, and no real user messages.
 
-The comparison baselines approximate the executable Apple and Spotify scorers on Banger prototype branch `devin/1766466040-banger-prototype` at commit `48c2fec67913002e0553d8fc10ea2d5c66992866`; no Spotify API data is downloaded or used for training.
+The comparison baselines are Python ports of the executable Apple and Spotify scorers on Banger live worker branch `devin/1766466040-banger-prototype` at commit `c3167e5e573f5b658a6854de66ed07c01b38a367`; no Spotify API data is downloaded or used for training.
 
 ## Reproduce
 
