@@ -38,7 +38,7 @@ REDUNDANT_VERSION_RE = re.compile(
 
 FEATURE_RE = re.compile(r"(?<!\w)(?:feat\.?|featuring|ft\.?)(?!\w)", re.IGNORECASE)
 BRACKET_RE = re.compile(r"[\(\[]([^\]\)]+)[\]\)]")
-FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b)\s*", re.IGNORECASE)
+FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b|(?<!\w)feat\.?(?!\w)|(?<!\w)featuring(?!\w)|(?<!\w)ft\.?(?!\w))\s*", re.IGNORECASE)
 
 
 def canonical_dashes(value: object) -> str:
