@@ -37,6 +37,7 @@ CASES = [
     ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix) (Version 2)", "Artist", True),
     ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix 2)", "Artist", True),
     ("Flash Pipe (60 second version)", "Thomas Schneider", "Flash Pipe (30 second version)", "Thomas Schneider", False),
+    ("Live at Wembley Stadium Version 2 (Edit)", "Artist", "Live at Wembley Stadium 2", "Artist", False),
 ]
 
 

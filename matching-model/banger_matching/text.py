@@ -86,7 +86,7 @@ def version_flags(value: object) -> frozenset[str]:
             flags.add(flag)
     if "edit" in flags and not re.search(r"\bedit\b", text) and REDUNDANT_VERSION_RE.search(text):
         flags.remove("edit")
-    if "edit" in flags and len(flags) > 1 and re.search(r"\bversion\s+\d+\b", text):
+    if "edit" in flags and len(flags) > 1 and not re.search(r"\bedit\b", text) and re.search(r"\bversion\s+\d+\b", text):
         flags.remove("edit")
     return frozenset(flags)
 
