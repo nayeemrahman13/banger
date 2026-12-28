@@ -332,10 +332,10 @@ function artistIncludesFeaturedCredit(title, artist) {
 }
 
 function stripFeaturedCredit(value) {
-  return String(value || '').replace(/\s*[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/gi, (whole, inner) => {
-    const remainder = inner.replace(/\bfeat(?:uring)?\b\.?\s*.*$/i, '').trim();
+  return String(value || '').replace(/\s*[\[(]([^\])]*\b(?:feat(?:uring)?|ft)\b[^\])]*)[\])]/gi, (whole, inner) => {
+    const remainder = inner.replace(/\b(?:feat(?:uring)?|ft)\b\.?\s*.*$/i, '').trim();
     return remainder ? ` ${remainder} ` : ' ';
-  }).replace(/\s+/g, ' ').trim();
+  }).replace(/\s+(?:feat(?:uring)?|ft)\.?\s+.*$/i, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function collapseLiveVersionDetails(value) {
@@ -377,10 +377,14 @@ function requestedFeaturesSatisfied(candidate, result) {
   return creditTextIncludedInArtist(requestedNames.join(' & '), result.artistName);
 }
 
+function guardCoreTitle(title, artist) {
+  return parseListing(stripFeaturedCredit(title), artist).normCoreTitle;
+}
+
 function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   if (vector[7] < 0.3) return false;
-  const wanted = parseListing(candidate.title, candidate.artist).normCoreTitle;
-  const catalog = parseListing(result.trackName, result.artistName).normCoreTitle;
+  const wanted = guardCoreTitle(candidate.title, candidate.artist);
+  const catalog = guardCoreTitle(result.trackName, result.artistName);
   const shortest = Math.min([...wanted].length, [...catalog].length);
   return shortest > 4 || wanted === catalog || vector[7] >= 0.85;
 }

@@ -216,6 +216,13 @@ test('short-title typos still canonicalize without accepting fragments', async (
   assert.deepEqual(fragment.songs, []);
 });
 
+
+test('unbracketed feature credits do not hide short songs', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stan (feat. Dido)', artistName: 'Eminem', trackId: 86 }]);
+  const result = await extractSongs('Stan ft. Dido - Eminem', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Stan (feat. Dido)', '86']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
