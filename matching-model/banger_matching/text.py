@@ -114,13 +114,7 @@ def strip_version_segments(title: object, *, strip_features: bool = True) -> str
 
 
 def _inside_brackets(text: str, position: int) -> bool:
-    depth = 0
-    for char in text[:position]:
-        if char in "([":
-            depth += 1
-        elif char in ")]":
-            depth = max(0, depth - 1)
-    return depth > 0
+    return any(match.start() < position < match.end() for match in BRACKET_RE.finditer(text))
 
 
 def _feature_outside_brackets(text: str) -> re.Match[str] | None:
