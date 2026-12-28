@@ -4,7 +4,7 @@ This directory trains and evaluates a small pairwise model for Banger's recordin
 
 ## Data boundaries
 
-- MusicBrainz **core** `recording` and `artist_credit` metadata only; MusicBrainz states core data is CC0/public domain.
+- MusicBrainz **core** `recording`, `track`, `isrc`, and `artist_credit` metadata only; MusicBrainz states core data is CC0/public domain.
 - Pinned mirror: `tompipe/musicbrainz` revision `d53149c3f1764dd5161d974b367e9cf3415abb4b`.
 - Deterministic synthetic positive and hard-negative pair renderings.
 - No Spotify data, no Apple catalog training data, and no real user messages.
@@ -42,10 +42,29 @@ The exact run used for the committed artifacts is described in `artifacts/metric
 .venv/bin/python scripts/smoke_check.py
 ```
 
+## Real catalog evaluation and retraining
+
+`banger_matching.real_eval` builds an independent test set from real MusicBrainz track appearances. Positive pairs are different appearances of one ISRC; negative pairs are different ISRCs clustered by normalized core title and primary artist. It excludes pairs overlapping the synthetic train/validation catalog universe and splits connected ISRC/recording components, so held-out listings are entity-disjoint from retraining data. The primary test scope excludes exact same-string different-recording pairs (indistinguishable from title/artist alone) and positive pairs a title-keyed catalog search would not plausibly surface.
+
+```bash
+.venv/bin/python -m banger_matching.real_eval \
+  --data-dir ~/.cache/banger-matching-data \
+  --output-dir real-eval-final \
+  --sample-lt 100
+
+.venv/bin/python -m banger_matching.real_train \
+  --data-dir ~/.cache/banger-matching-data \
+  --real-pairs real-eval-final/real_pairs_all_splits.parquet \
+  --output-dir real-trained-final \
+  --real-train-weight 1.0
+```
+
+The committed comparison is in `artifacts/real_initial_report.md` and `artifacts/real_retrained_report.md`; full counts, Wilson intervals, case breakdowns, and validation details are in the corresponding JSON files.
+
 ## Use the model
 
 ```bash
-python -m banger_matching.predict artifacts/song_version_matcher.joblib \
+python -m banger_matching.predict artifacts/song_version_matcher_real.joblib \
   --title-a 'Anti-Hero' --artist-a 'Taylor Swift' \
   --title-b 'Anti-Hero (Roosevelt Remix)' --artist-b 'Taylor Swift'
 ```
