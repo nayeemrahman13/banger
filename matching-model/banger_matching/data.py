@@ -59,6 +59,7 @@ def extract_catalog(data_dir: Path, *, sample_mod: int = 997, sample_lt: int = 1
         AND ac.name IS NOT NULL
         AND length(r.name) BETWEEN 2 AND 120
         AND length(ac.name) BETWEEN 2 AND 140
+      ORDER BY r.id
     ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD)
     """
     duckdb.sql(query)
@@ -82,4 +83,4 @@ def load_catalog(path: Path) -> pd.DataFrame:
     df["recording_id"] = df["recording_id"].astype("int64")
     df["title"] = df["title"].astype(str)
     df["artist"] = df["artist"].astype(str)
-    return df
+    return df.sort_values("recording_id").reset_index(drop=True)
