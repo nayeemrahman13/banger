@@ -31,6 +31,11 @@ VERSION_STOPWORDS = {
     "original", "official", "explicit", "clean", "feat", "featuring", "ft", "with", "and", "of",
 }
 
+REDUNDANT_VERSION_RE = re.compile(
+    r"\b(?:remix|rework|live|acoustic|unplugged|sped\s+up|nightcore|slowed|remaster(?:ed)?|instrumental|karaoke|demo|extended)\s+version\b",
+    re.IGNORECASE,
+)
+
 FEATURE_RE = re.compile(r"(?<!\w)(?:feat\.?|featuring|ft\.?)(?!\w)", re.IGNORECASE)
 BRACKET_RE = re.compile(r"[\(\[]([^\]\)]+)[\]\)]")
 FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b)\s*", re.IGNORECASE)
@@ -78,7 +83,7 @@ def version_flags(value: object) -> frozenset[str]:
     for flag, patterns in VERSION_PATTERNS.items():
         if any(re.search(pattern, text) for pattern in patterns):
             flags.add(flag)
-    if "edit" in flags and len(flags) > 1 and not re.search(r"\bedit\b", text):
+    if "edit" in flags and not re.search(r"\bedit\b", text) and REDUNDANT_VERSION_RE.search(text):
         flags.remove("edit")
     return frozenset(flags)
 
