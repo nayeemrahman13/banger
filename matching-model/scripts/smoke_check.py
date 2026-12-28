@@ -34,6 +34,7 @@ CASES = [
     ("&*)0(*& - featuring Schattenspiel", "🄭🆛🆟", "&*)0(*&", "🄭🆛🆟 feat. Schattenspiel", True),
     ("Song - feat. Guest One feat. Guest Two", "Host", "Song", "Host feat. Guest One & Guest Two", True),
     ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix) (Version 2)", "Artist", True),
+    ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix 2)", "Artist", True),
 ]
 
 
