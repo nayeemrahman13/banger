@@ -510,4 +510,8 @@ CHALLENGE_CASES = [
     row("Song - Live at Wembley feat. Guest", "Host", "Song - Live at Wembley", "Host feat. Guest", 1, "embedded_feature_moved_to_artist"),
     row("Theme - End Credit", "Artist", "Theme", "Artist", 0, "partial_keyword_subtitle"),
     row("Live Song", "Artist", "Live Song (Version)", "Artist", 0, "standalone_version_marker"),
+    row("Song (feat. Guest) Live in Tokyo", "Host", "Song (feat. Guest) Live in London", "Host", 0, "feature_credit_before_live_venues"),
+    row("Song - feat. Guest (Band)", "Host", "Song", "Host feat. Guest (Band)", 1, "parenthesized_guest_name"),
+    row("Song (Club Mix)", "Artist", "Song (Club Mix Version)", "Artist", 1, "redundant_club_mix_version"),
+    row("Song — Acoustic", "Artist", "Song - Acoustic Version", "Artist", 1, "typographic_dash_redundant_version"),
 ]

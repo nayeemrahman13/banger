@@ -26,6 +26,10 @@ CASES = [
     ("Song - Live at Wembley feat. Guest", "Host", "Song - Live at Wembley", "Host feat. Guest", True),
     ("Theme - End Credit", "Artist", "Theme", "Artist", False),
     ("Live Song", "Artist", "Live Song (Version)", "Artist", False),
+    ("Song (feat. Guest) Live in Tokyo", "Host", "Song (feat. Guest) Live in London", "Host", False),
+    ("Song - feat. Guest (Band)", "Host", "Song", "Host feat. Guest (Band)", True),
+    ("Song (Club Mix)", "Artist", "Song (Club Mix Version)", "Artist", True),
+    ("Song — Acoustic", "Artist", "Song - Acoustic Version", "Artist", True),
 ]
 
 
