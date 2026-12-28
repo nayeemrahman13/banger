@@ -254,6 +254,16 @@ test('guest names resembling version words do not trigger version filters', asyn
   assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Base Song', '91']]);
 });
 
+
+test('medley matching accepts minor typos and mixed spelling variants', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Massive / Massive (Mixed)', artistName: 'Main Artist', trackId: 92 }]);
+  const typo = await extractSongs('Massive / Masive (Mixed) - Main Artist', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Massive / Massive (Mixed)', '92']]);
+  const dashHtml = appleSearchHtml([{ trackName: 'Massive / Attack - Mixed', artistName: 'Main Artist', trackId: 93 }]);
+  const dash = await extractSongs('Massive / Attack (Mixed) - Main Artist', { fetchImpl: async () => new Response(dashHtml, { status: 200 }) });
+  assert.deepEqual(dash.songs.map((song) => [song.title, song.catalogId]), [['Massive / Attack - Mixed', '93']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
