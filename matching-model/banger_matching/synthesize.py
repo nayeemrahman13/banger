@@ -173,6 +173,11 @@ def seed_from_row(row) -> Seed:
     return Seed(int(row.recording_id), str(row.title), str(row.artist), int(row.duration_ms) if pd.notna(row.duration_ms) else None)
 
 
+def redundant_version_variant(title: str) -> str:
+    pattern = r"\b(acoustic|unplugged|sped up|instrumental|karaoke|demo)\b(?!\s+version)(?=\s*(?:\)|$))"
+    return re.sub(pattern, lambda match: f"{match.group(1)} Version", title, count=1, flags=re.IGNORECASE)
+
+
 def positive_pair(seed: Seed, rng: random.Random, feature_source: Seed | None = None) -> tuple[tuple[str, str], tuple[str, str], str]:
     if feature_source is not None and rng.random() < 0.30:
         primaries, _features = credit_parts(seed.artist)
@@ -182,7 +187,7 @@ def positive_pair(seed: Seed, rng: random.Random, feature_source: Seed | None = 
             augmented_artist = join_primary(primaries, rng) + feature_clause([featured], rng)
             seed = Seed(seed.recording_id, seed.title, augmented_artist, seed.duration_ms)
     if rng.random() < 0.32:
-        kind = rng.choice(["remaster", "radio_edit", "extended", "live"])
+        kind = rng.choice(VARIANT_KINDS)
         variant_title = add_version(base_title(seed.title), kind, rng)
         variant_seed = Seed(seed.recording_id, variant_title, seed.artist, seed.duration_ms)
         reverse = rng.random() < 0.25
@@ -192,6 +197,11 @@ def positive_pair(seed: Seed, rng: random.Random, feature_source: Seed | None = 
         reverse = rng.random() < 0.25
         a = render_listing(seed, rng)
         b = render_listing(seed, rng, reverse_primaries=reverse)
+    if rng.random() < 0.12:
+        if rng.random() < 0.5:
+            a = (redundant_version_variant(a[0]), a[1])
+        else:
+            b = (redundant_version_variant(b[0]), b[1])
     return a, b, "same_recording_formatting"
 
 
