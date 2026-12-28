@@ -223,6 +223,16 @@ test('unbracketed feature credits do not hide short songs', async () => {
   assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Stan (feat. Dido)', '86']]);
 });
 
+
+test('guest typos and split guest credits still validate', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Closer (feat. Halsey)', artistName: 'The Chainsmokers', trackId: 87 }]);
+  const typo = await extractSongs('Closer (feat. Halsay) - The Chainsmokers', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Closer (feat. Halsey)', '87']]);
+  const splitHtml = appleSearchHtml([{ trackName: 'Base Song (feat. Guest One)', artistName: 'Main Artist · Guest Two', trackId: 88 }]);
+  const split = await extractSongs('Base Song (feat. Guest One & Guest Two) - Main Artist', { fetchImpl: async () => new Response(splitHtml, { status: 200 }) });
+  assert.deepEqual(split.songs.map((song) => [song.title, song.catalogId]), [['Base Song (feat. Guest One)', '88']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

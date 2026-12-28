@@ -367,6 +367,11 @@ function catalogMatchScore(candidate, result) {
   };
 }
 
+function personMatchesApproximately(person, catalogPerson) {
+  if (normalize(person) === normalize(catalogPerson)) return true;
+  return textSimilarity(person, catalogPerson) >= 0.8;
+}
+
 function requestedFeaturesSatisfied(candidate, result) {
   const requested = parseListing(candidate.title, candidate.artist);
   if (!requested.featuredArtists.length) return true;
@@ -374,7 +379,11 @@ function requestedFeaturesSatisfied(candidate, result) {
   const requestedNames = requested.featuredArtists;
   const catalogFeatureNorms = new Set(catalog.featuredArtists.map((person) => normalize(person)));
   if (requestedNames.every((person) => catalogFeatureNorms.has(normalize(person)))) return true;
-  return creditTextIncludedInArtist(requestedNames.join(' & '), result.artistName);
+  if (creditTextIncludedInArtist(requestedNames.join(' & '), result.artistName)) return true;
+  const catalogCreditParts = splitCatalogArtistCredit(result.artistName)
+    .flatMap((part) => part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean));
+  const catalogPeople = [...catalog.featuredArtists, ...catalogCreditParts];
+  return requestedNames.every((person) => catalogPeople.some((catalogPerson) => personMatchesApproximately(person, catalogPerson)));
 }
 
 function guardCoreTitle(title, artist) {
