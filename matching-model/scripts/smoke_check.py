@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import joblib
 
 from banger_matching.predict import score_pair
+from banger_matching.text import parse_listing
 
 CASES = [
     ("Anti-Hero", "Taylor Swift", "anti hero", "Taylor Swift", True),
@@ -41,6 +42,18 @@ CASES = [
 def main() -> int:
     model_path = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "artifacts" / "song_version_matcher.joblib")
     artifact = joblib.load(model_path)
+    parse_failures = []
+    for artist, expected_features in [
+        ("Host feat. Little Feat", ("Little Feat",)),
+        ("Host feat. FT", ("FT",)),
+    ]:
+        parsed = parse_listing("Song", artist)
+        if parsed.featured_artists != expected_features:
+            parse_failures.append((artist, parsed.featured_artists, expected_features))
+    if parse_failures:
+        for failure in parse_failures:
+            print("FAIL", failure)
+        return 1
     failures = []
     for title_a, artist_a, title_b, artist_b, expected in CASES:
         score = score_pair(artifact, title_a, artist_a, title_b, artist_b)

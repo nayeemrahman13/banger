@@ -36,9 +36,10 @@ REDUNDANT_VERSION_RE = re.compile(
     re.IGNORECASE,
 )
 
-FEATURE_RE = re.compile(r"(?<!\w)(?:feat\.?|featuring|ft\.?)(?!\w)", re.IGNORECASE)
+FEATURE_RE = re.compile(r"(?<!\w)(?:feat\.?|featuring|ft\.?|Feat\.?|Featuring|Ft\.?|FEAT\.?|FEATURING|FT\.?)(?!\w)(?=\s+\S)")
 BRACKET_RE = re.compile(r"[\(\[]([^\]\)]+)[\]\)]")
-FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b|(?<!\w)feat\.?(?!\w)|(?<!\w)featuring(?!\w)|(?<!\w)ft\.?(?!\w))\s*", re.IGNORECASE)
+FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b)\s*", re.IGNORECASE)
+REPEATED_FEATURE_SPLIT_RE = re.compile(r"\s*(?<!\w)(?:feat\.?|featuring|ft\.?|Feat\.?|Featuring|Ft\.?|FEAT\.?|FEATURING|FT\.?)(?!\w)(?=\s+\S)\s*")
 
 
 def canonical_dashes(value: object) -> str:
@@ -145,7 +146,10 @@ def feature_texts(title: object, artist: object) -> list[str]:
 
 
 def split_people(value: object) -> list[str]:
-    return [part.strip() for part in FEATURE_SPLIT_RE.split(str(value or "")) if part.strip()]
+    parts = []
+    for piece in FEATURE_SPLIT_RE.split(str(value or "")):
+        parts.extend(REPEATED_FEATURE_SPLIT_RE.split(piece))
+    return [part.strip() for part in parts if part.strip()]
 
 
 @dataclass(frozen=True)
