@@ -264,6 +264,13 @@ test('medley matching accepts minor typos and mixed spelling variants', async ()
   assert.deepEqual(dash.songs.map((song) => [song.title, song.catalogId]), [['Massive / Attack - Mixed', '93']]);
 });
 
+
+test('short title fragments with meaningful added letters do not match', async () => {
+  const html = appleSearchHtml([{ trackName: 'Here', artistName: 'Same Artist', trackId: 94 }]);
+  const result = await extractSongs('Her - Same Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

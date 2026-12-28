@@ -419,12 +419,27 @@ function guardCoreTitle(title, artist) {
   return parseListing(stripFeaturedCredit(title), artist).normCoreTitle;
 }
 
+function oneRepeatedLetterTypo(left, right) {
+  const a = [...left];
+  const b = [...right];
+  if (Math.abs(a.length - b.length) !== 1) return false;
+  const shorter = a.length < b.length ? a : b;
+  const longer = a.length < b.length ? b : a;
+  for (let index = 0; index < longer.length - 1; index += 1) {
+    if (longer[index] !== longer[index + 1]) continue;
+    const collapsed = [...longer.slice(0, index), ...longer.slice(index + 1)];
+    if (collapsed.join('') === shorter.join('')) return true;
+  }
+  return false;
+}
+
 function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   if (vector[7] < 0.3) return false;
   const wanted = guardCoreTitle(candidate.title, candidate.artist);
   const catalog = guardCoreTitle(result.trackName, result.artistName);
   const shortest = Math.min([...wanted].length, [...catalog].length);
-  return shortest > 4 || wanted === catalog || vector[7] >= 0.85;
+  const plausibleTypo = oneRepeatedLetterTypo(wanted, catalog);
+  return shortest > 4 || wanted === catalog || plausibleTypo;
 }
 
 function hasMixedMarker(title) {
