@@ -1,3 +1,4 @@
+import { featureVector, parseListing, scoreFeatureVector, scoreSongPair, SONG_MODEL_THRESHOLD } from './song-model.mjs';
 const URL_RE = /https?:\/\/[^\s<>"'()\]]+/gi;
 const SPOTIFY_TRACK_RE = /(?:open\.spotify\.com\/(?:[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]+)/i;
 function isAppleMusicHost(host) {
@@ -314,16 +315,20 @@ function normalizeCredit(value) {
   return normalize(value).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function artistIncludesFeaturedCredit(title, artist) {
-  const creditText = featuredCreditText(title);
+function creditTextIncludedInArtist(creditText, artist) {
   const creditParts = splitArtistCredit(creditText);
   if (!creditParts.length) return false;
   const catalogParts = splitCatalogArtistCredit(artist);
   const normalizePart = creditParts.length > 1 ? normalizeCredit : normalize;
-  const catalogExactParts = new Set(catalogParts.map((part) => normalizePart(part)));
+  const expandedCatalogParts = catalogParts.flatMap((part) => part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean));
+  const catalogExactParts = new Set(expandedCatalogParts.map((part) => normalizePart(part)));
   if (creditParts.every((part) => catalogExactParts.has(normalizePart(part)))) return true;
   const credit = normalizePart(creditText);
   return catalogParts.some((part) => normalizePart(part) === credit);
+}
+
+function artistIncludesFeaturedCredit(title, artist) {
+  return creditTextIncludedInArtist(featuredCreditText(title), artist);
 }
 
 function stripFeaturedCredit(value) {
@@ -360,6 +365,62 @@ function catalogMatchScore(candidate, result) {
     detailedTitle: normalize(stripFeaturedCredit(candidate.title)) === normalize(stripFeaturedCredit(result.trackName)),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
+}
+
+function requestedFeaturesSatisfied(candidate, result) {
+  const requested = parseListing(candidate.title, candidate.artist);
+  if (!requested.featuredArtists.length) return true;
+  const catalog = parseListing(result.trackName, result.artistName);
+  const requestedNames = requested.featuredArtists;
+  const catalogFeatureNorms = new Set(catalog.featuredArtists.map((person) => normalize(person)));
+  if (requestedNames.every((person) => catalogFeatureNorms.has(normalize(person)))) return true;
+  return creditTextIncludedInArtist(requestedNames.join(' & '), result.artistName);
+}
+
+function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
+  if (vector[7] < 0.3) return false;
+  const wanted = parseListing(candidate.title, candidate.artist).normCoreTitle;
+  const catalog = parseListing(result.trackName, result.artistName).normCoreTitle;
+  const shortest = Math.min([...wanted].length, [...catalog].length);
+  return shortest > 4 || wanted === catalog;
+}
+
+function hasMixedMarker(title) {
+  return /[([]\s*mixed\s*[\])]|\bmixed\s*$/i.test(title);
+}
+
+function hasMedleySeparator(title) {
+  return /\s+\/\s+/.test(title);
+}
+
+export function adaptedModelScore(candidate, result) {
+  if (normalize(candidate.title) === normalize(result.trackName) && normalize(candidate.artist) === normalize(result.artistName)) return 1;
+  if (hasMixedMarker(candidate.title) !== hasMixedMarker(result.trackName)) return 0;
+  if (hasMedleySeparator(candidate.title) !== hasMedleySeparator(result.trackName)) return 0;
+  const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);
+  if (!sameShortTitleOrFuzzyEnough(vector, candidate, result)) return 0;
+  if (!requestedFeaturesSatisfied(candidate, result)) return 0;
+
+  let modelScore = scoreFeatureVector(vector);
+  const requested = parseListing(candidate.title, candidate.artist);
+  const catalog = parseListing(result.trackName, result.artistName);
+  if (catalog.featuredArtists.length) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      candidate.title,
+      candidate.artist,
+      stripFeaturedCredit(result.trackName),
+      result.artistName,
+    ));
+  }
+  if (requested.flags.has('live') && catalog.flags.has('live') && !requested.detailTokens.size && catalog.detailTokens.size) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      collapseLiveVersionDetails(candidate.title),
+      candidate.artist,
+      collapseLiveVersionDetails(result.trackName),
+      result.artistName,
+    ));
+  }
+  return modelScore;
 }
 
 function repairMojibake(value) {
@@ -415,7 +476,7 @@ function appleSearchResults(htmlText) {
   return results.slice(0, 10);
 }
 
-async function searchCatalog(fetchImpl, term, country) {
+export async function searchCatalog(fetchImpl, term, country) {
   const storefront = /^[a-z]{2}$/i.test(country || '') ? country.toLowerCase() : 'us';
   const params = new URLSearchParams({ term });
   try {
@@ -428,19 +489,43 @@ async function searchCatalog(fetchImpl, term, country) {
   }
 }
 
-async function validateTextCandidate(candidate, fetchImpl, country) {
+export function selectCatalogMatch(candidate, results, { useModel = true } = {}) {
   let best = null;
-  const results = await searchCatalog(fetchImpl, `${candidate.title} ${candidate.artist}`.trim(), country);
+  const exactMatches = [];
   for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
-    const scored = catalogMatchScore(candidate, result);
-    if (!best || scored.score > best.score || (scored.score === best.score && (
-      (scored.exactArtist && !best.exactArtist)
-      || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
-      || (scored.exactArtist === best.exactArtist && scored.exactTitle === best.exactTitle && scored.detailedTitle && !best.detailedTitle)
-    ))) best = { ...scored, result };
+    const heuristic = catalogMatchScore(candidate, result);
+    const modelScore = useModel ? adaptedModelScore(candidate, result) : 0;
+    const scored = { ...heuristic, modelScore, result };
+    if (useModel && modelScore >= SONG_MODEL_THRESHOLD
+      && normalize(candidate.title) === normalize(result.trackName)
+      && normalize(candidate.artist) === normalize(result.artistName)) {
+      exactMatches.push(scored);
+    }
+    const tieBreak = scored.exactArtist === best?.exactArtist && scored.exactTitle === best?.exactTitle && scored.detailedTitle && !best?.detailedTitle;
+    const better = useModel
+      ? scored.modelScore > best?.modelScore || (scored.modelScore === best?.modelScore && (
+        (scored.exactArtist && !best.exactArtist)
+        || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+        || tieBreak
+      ))
+      : scored.score > best?.score || (scored.score === best?.score && (
+        (scored.exactArtist && !best.exactArtist)
+        || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+        || tieBreak
+      ));
+    if (!best || better) best = scored;
   }
-  if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;
+  if (!best) return null;
+  if (useModel ? best.modelScore < SONG_MODEL_THRESHOLD : (best.titleScore < 0.76 || best.artistScore < 0.62)) return null;
+  if (exactMatches.length) return exactMatches[0];
+  return best;
+}
+
+async function validateTextCandidate(candidate, fetchImpl, country) {
+  const results = await searchCatalog(fetchImpl, `${candidate.title} ${candidate.artist}`.trim(), country);
+  const best = selectCatalogMatch(candidate, results);
+  if (!best) return null;
   return {
     ...candidate,
     title: best.result.trackName,

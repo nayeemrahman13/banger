@@ -151,6 +151,38 @@ function catalogFetch() {
   };
 }
 
+
+test('exact catalog rows beat continuous-mix duplicates', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Espresso (Mixed)', artistName: 'Sabrina Carpenter', trackId: 70 },
+    { trackName: 'Espresso', artistName: 'Sabrina Carpenter', trackId: 71 },
+  ]);
+  const result = await extractSongs('Espresso - Sabrina Carpenter', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Espresso', '71']]);
+});
+
+test('continuous-mix rows do not satisfy unmixed requests', async () => {
+  const html = appleSearchHtml([{ trackName: 'Closer (feat. Halsey) [Mixed]', artistName: 'The Chainsmokers', trackId: 72 }]);
+  const result = await extractSongs('Closer (feat. Halsey) - The Chainsmokers', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('medley rows with extra songs are rejected', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stan (feat. Dido) / Babylon Boy (Mixed)', artistName: 'Cham & Eminem', trackId: 73 }]);
+  const result = await extractSongs('Stan (feat. Dido) [Mixed] - Eminem', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('feature credits moved into the artist still select the requested remix', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Uptown Funk (feat. Bruno Mars) [Dave Audé Remix] [Mixed]', artistName: 'Mark Ronson', trackId: 74 },
+    { trackName: 'Uptown Funk (feat. Bruno Mars) [Dave Audé Remix]', artistName: 'Mark Ronson', trackId: 75 },
+    { trackName: 'Uptown Funk (feat. Bruno Mars)', artistName: 'Mark Ronson', trackId: 76 },
+  ]);
+  const result = await extractSongs('Uptown Funk [Dave Audé Remix] - Mark Ronson feat. Bruno Mars', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Uptown Funk (feat. Bruno Mars) [Dave Audé Remix]', '75']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
