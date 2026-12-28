@@ -64,7 +64,9 @@ def train_real(args: argparse.Namespace) -> dict:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     pairs = load_frame(Path(args.real_pairs))
-    generated = ensure_synthetic_pairs(Path(args.data_dir))
+    generated = None
+    if not args.synthetic_train_pairs or not args.synthetic_challenge_pairs:
+        generated = ensure_synthetic_pairs(Path(args.data_dir))
     synthetic_train_path = Path(args.synthetic_train_pairs) if args.synthetic_train_pairs else generated["train"]
     synthetic_challenge_path = Path(args.synthetic_challenge_pairs) if args.synthetic_challenge_pairs else generated["challenge"]
     synthetic_train = load_frame(synthetic_train_path)
