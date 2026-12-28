@@ -19,7 +19,7 @@ The test is the same independent MusicBrainz real-listing test from the matcher 
 
 | System | Accuracy | Wrong-version picks | Right-song misses |
 | --- | ---: | ---: | ---: |
-| integrated production matcher | **0.8710 [0.8633, 0.8794]** | **176 / 4,489 (3.92% [2.99%, 4.89%])** | 1,201 / 6,183 (19.42% [18.34%, 20.56%]) |
+| integrated production matcher | **0.8714 [0.8636, 0.8797]** | **176 / 4,489 (3.92% [2.99%, 4.89%])** | 1,196 / 6,183 (19.34% [18.27%, 20.48%]) |
 | strict documented rules | 0.6079 [0.5950, 0.6210] | 188 / 4,489 (4.19%) | 3,996 / 6,183 (64.63%) |
 | Banger live Apple rules | 0.5024 [0.4890, 0.5150] | 5,664 / 8,978 directional cases (63.09%) | 4,956 / 12,366 directional cases (40.08%) |
 
@@ -49,12 +49,12 @@ The two remaining wrong selections are conservatively counted catalog rows whose
 
 Median local worker-runtime selection time over five benchmark runs of all 170 fixture searches (each run itself uses the median of five repetitions):
 
-- current rules: 0.277 ms/search
-- model matcher: 0.694 ms/search
-- added delay: **0.422 ms/search** on this fixture
+- current rules: 0.306 ms/search
+- model matcher: 0.748 ms/search
+- added delay: **0.443 ms/search** on this fixture
 
-Exact normalized catalog rows use a fast path, so this fixture average is lower than the worst case. Scoring a non-exact catalog pair costs about 0.46 ms; with ten non-exact catalog results, that is about **4.6 ms** of added CPU time. This is CPU time only. Apple catalog search network latency is unchanged and is normally much larger than the added CPU time.
+Exact normalized catalog rows use a fast path, so this fixture average is lower than the worst case. Scoring a non-exact catalog pair costs about 0.48 ms; with ten non-exact catalog results, that is about **4.8 ms** of added CPU time. This is CPU time only. Apple catalog search network latency is unchanged and is normally much larger than the added CPU time.
 
 ## Verdict
 
-**Worth shipping behind review.** The model matcher adds right versions more often than the current rules in full catalog searches (98.82% versus 91.76% correct), eliminates the fixture misses caused by moved feature credits, and stays below the strict-rule wrong-version ceiling on the real-listing test. It is not a complete correctness solution: ambiguous collaboration/credit negatives remain the largest residual precision risk, and 19.42% of right-song pairs are still rejected.
+**Worth shipping behind review.** The model matcher adds right versions more often than the current rules in full catalog searches (98.82% versus 91.76% correct), eliminates the fixture misses caused by moved feature credits, and stays below the strict-rule wrong-version ceiling on the real-listing test. It is not a complete correctness solution: ambiguous collaboration/credit negatives remain the largest residual precision risk, and 19.34% of right-song pairs are still rejected.
