@@ -40,6 +40,7 @@ CASES = [
     ("Live at Wembley Stadium Version 2 (Edit)", "Artist", "Live at Wembley Stadium 2", "Artist", False),
     ("Song", "Host feat.Selena Gomez", "Song", "Host feat. Selena Gomez", True),
     ("Song", "Host fEaT. Selena Gomez", "Song", "Host feat. Selena Gomez", True),
+    ("Song (Club Collective Rework)", "Artist", "Song (Club Collectiev Rework)", "Artist", True),
 ]
 
 

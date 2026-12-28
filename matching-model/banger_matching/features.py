@@ -113,6 +113,20 @@ def _fuzzy_overlap_ratio(left: set[str], right: set[str], threshold: float = 0.8
     return min(matched_left / len(left), matched_right / len(right))
 
 
+def _detail_tokens_conflict(left: set[str], right: set[str], threshold: float = 0.84) -> bool:
+    if left == right:
+        return False
+    if not left or not right:
+        return True
+    for token in left - right:
+        if max((_ratio(token, other) for other in right), default=0.0) < threshold:
+            return True
+    for token in right - left:
+        if max((_ratio(token, other) for other in left), default=0.0) < threshold:
+            return True
+    return False
+
+
 def feature_dict(title_a: object, artist_a: object, title_b: object, artist_b: object) -> dict[str, float]:
     a = parse_listing(title_a, artist_a)
     b = parse_listing(title_b, artist_b)
@@ -135,6 +149,7 @@ def feature_dict(title_a: object, artist_a: object, title_b: object, artist_b: o
         and flags_a == flags_b
         and (detail_a or detail_b)
         and detail_a != detail_b
+        and _detail_tokens_conflict(detail_a, detail_b)
     )
     direct_version_conflict = bool(
         (both_versions and flags_differ)

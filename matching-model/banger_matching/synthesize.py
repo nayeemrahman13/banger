@@ -523,4 +523,5 @@ CHALLENGE_CASES = [
     row("Live at Wembley Stadium Version 2 (Edit)", "Artist", "Live at Wembley Stadium 2", "Artist", 0, "explicit_edit_not_redundant_version"),
     row("Song", "Host feat.Selena Gomez", "Song", "Host feat. Selena Gomez", 1, "feature_marker_without_space"),
     row("Song", "Host fEaT. Selena Gomez", "Song", "Host feat. Selena Gomez", 1, "feature_marker_mixed_case"),
+    row("Song (Club Collective Rework)", "Artist", "Song (Club Collectiev Rework)", "Artist", 1, "version_detail_typo"),
 ]
