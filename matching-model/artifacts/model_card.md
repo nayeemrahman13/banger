@@ -16,11 +16,11 @@ The held-out test rows use the same transformation families as training but disj
 
 | Model | Test accuracy | Test F1 | Challenge accuracy | Speed |
 |---|---:|---:|---:|---:|
-| Trained small model | 0.999 | 0.999 | 1.000 | 1611.3 µs/pair single, 370.0 µs/pair batched end-to-end vs 5508.7 µs/pair for the existing cross-encoder |
-| Banger live worker Apple scorer | 0.714 | 0.670 | 0.564 | see metrics.json |
-| Banger live worker Spotify scorer | 0.619 | 0.611 | 0.691 | see metrics.json |
-| Strict documented rules | 0.941 | 0.903 | 0.982 | see metrics.json |
-| Existing cross-encoder (cross-encoder/ms-marco-MiniLM-L6-v2) | 0.715 | 0.574 | 0.727 | 5508.7 µs/pair batched |
+| Trained small model | 0.999 | 0.999 | 1.000 | 1948.9 µs/pair single, 383.2 µs/pair batched end-to-end vs 5529.9 µs/pair for the existing cross-encoder |
+| Banger live worker Apple scorer | 0.714 | 0.670 | 0.593 | see metrics.json |
+| Banger live worker Spotify scorer | 0.619 | 0.611 | 0.695 | see metrics.json |
+| Strict documented rules | 0.941 | 0.903 | 0.966 | see metrics.json |
+| Existing cross-encoder (cross-encoder/ms-marco-MiniLM-L6-v2) | 0.715 | 0.574 | 0.695 | 5529.9 µs/pair batched |
 
 ## Baseline reference
 
