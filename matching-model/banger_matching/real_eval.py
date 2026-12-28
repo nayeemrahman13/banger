@@ -436,20 +436,20 @@ def cluster_bootstrap_intervals(
         positive_correct=("positive_correct", "sum"),
         negative_correct=("negative_correct", "sum"),
     )
-    totals_by_cluster = grouped["total"].to_numpy(dtype=np.float64)
-    correct_by_cluster = grouped["correct"].to_numpy(dtype=np.float64)
-    positives_by_cluster = grouped["positives"].to_numpy(dtype=np.float64)
-    positive_correct_by_cluster = grouped["positive_correct"].to_numpy(dtype=np.float64)
-    negative_correct_by_cluster = grouped["negative_correct"].to_numpy(dtype=np.float64)
+    cluster_stats = grouped[["total", "correct", "positives", "positive_correct", "negative_correct"]].to_numpy(dtype=np.float64)
 
     rng = np.random.default_rng(seed)
     cluster_count = len(grouped)
-    draws = rng.integers(0, cluster_count, size=(bootstraps, cluster_count))
-    totals = totals_by_cluster[draws].sum(axis=1)
-    correct = correct_by_cluster[draws].sum(axis=1)
-    positives = positives_by_cluster[draws].sum(axis=1)
-    positive_correct = positive_correct_by_cluster[draws].sum(axis=1)
-    negative_correct = negative_correct_by_cluster[draws].sum(axis=1)
+    resampled = np.empty((bootstraps, cluster_stats.shape[1]), dtype=np.float64)
+    for index in range(bootstraps):
+        draws = rng.integers(0, cluster_count, size=cluster_count)
+        counts = np.bincount(draws, minlength=cluster_count)
+        resampled[index] = counts @ cluster_stats
+    totals = resampled[:, 0]
+    correct = resampled[:, 1]
+    positives = resampled[:, 2]
+    positive_correct = resampled[:, 3]
+    negative_correct = resampled[:, 4]
     negatives = totals - positives
 
     accuracy = correct / totals
@@ -578,7 +578,7 @@ def write_report(path: Path, metrics: dict, *, metrics_name: str = "real_metrics
         lines.extend([
             f"Primary held-out rows: {data.get('real_test_rows', data.get('test_rows'))} "
             f"({data.get('test_positive_rows')} positive, {data.get('test_negative_rows')} negative). "
-            "Train/validation/test splits are disjoint by connected ISRC/recording component; rows overlapping the synthetic train/validation catalog universe are excluded. Exact same-string different-recording controls are reported separately rather than scored as learnable binary cases.",
+            "Train/validation/test splits are disjoint by connected ISRC/recording component; rows overlapping the synthetic train/validation catalog universe are excluded. Exact same-string different-recording controls are counted separately and excluded rather than scored as learnable binary cases.",
             "",
         ])
     lines.extend([
