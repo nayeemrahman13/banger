@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 import duckdb
 import pandas as pd
+import pyarrow.parquet as pq
 
 MUSICBRAINZ_REVISION = "d53149c3f1764dd5161d974b367e9cf3415abb4b"
 HF_BASE = f"https://huggingface.co/datasets/tompipe/musicbrainz/resolve/{MUSICBRAINZ_REVISION}"
@@ -21,6 +24,26 @@ LICENSE_NOTE = (
 )
 
 
+def _valid_parquet(path: Path) -> bool:
+    try:
+        return bool(path.stat().st_size > 1_000_000 and pq.ParquetFile(path).metadata.num_rows > 0)
+    except Exception:
+        return False
+
+
+def _download_atomic(url: str, target: Path) -> None:
+    fd, temporary_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".download", dir=target.parent)
+    os.close(fd)
+    temporary = Path(temporary_name)
+    try:
+        subprocess.run(["wget", "-q", "-O", str(temporary), url], check=True)
+        if not _valid_parquet(temporary):
+            raise RuntimeError(f"downloaded parquet failed validation: {url}")
+        os.replace(temporary, target)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 def download_core_tables(data_dir: Path) -> tuple[Path, Path]:
     raw = data_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
@@ -29,9 +52,9 @@ def download_core_tables(data_dir: Path) -> tuple[Path, Path]:
         raw / "artist_credit.parquet": ARTIST_CREDIT_URL,
     }
     for target, url in targets.items():
-        if target.exists() and target.stat().st_size > 1_000_000:
+        if target.exists() and _valid_parquet(target):
             continue
-        subprocess.run(["wget", "-q", "-O", str(target), url], check=True)
+        _download_atomic(url, target)
     return raw / "recording.parquet", raw / "artist_credit.parquet"
 
 
