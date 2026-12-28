@@ -113,15 +113,34 @@ def strip_version_segments(title: object, *, strip_features: bool = True) -> str
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _inside_brackets(text: str, position: int) -> bool:
+    depth = 0
+    for char in text[:position]:
+        if char in "([":
+            depth += 1
+        elif char in ")]":
+            depth = max(0, depth - 1)
+    return depth > 0
+
+
+def _feature_outside_brackets(text: str) -> re.Match[str] | None:
+    for match in FEATURE_RE.finditer(text):
+        if not _inside_brackets(text, match.start()):
+            return match
+    return None
+
+
 def feature_texts(title: object, artist: object) -> list[str]:
     chunks: list[str] = []
     for segment in bracket_segments(title):
         if has_feature_marker(segment):
             chunks.append(FEATURE_RE.sub(" ", segment))
-    unbracketed_title = BRACKET_RE.sub(" ", str(title or ""))
-    embedded_feature = FEATURE_RE.search(unbracketed_title)
+    title_text = str(title or "")
+    embedded_feature = _feature_outside_brackets(title_text)
     if embedded_feature:
-        chunks.append(unbracketed_title[embedded_feature.end():])
+        tail = title_text[embedded_feature.end():]
+        tail = BRACKET_RE.sub(lambda match: " " if version_flags(match.group(1)) else match.group(0), tail)
+        chunks.append(tail)
     artist_text = str(artist or "")
     parts = FEATURE_RE.split(artist_text, maxsplit=1)
     if len(parts) == 2:
