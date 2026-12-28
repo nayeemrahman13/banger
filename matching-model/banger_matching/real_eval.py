@@ -419,7 +419,7 @@ def cluster_bootstrap_intervals(
     *,
     bootstraps: int = 1000,
     seed: int = 20261228,
-) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
+) -> dict[str, tuple[float, float]]:
     if not (len(labels) == len(predictions) == len(cluster_ids)):
         raise ValueError("labels, predictions, and cluster ids must have the same length")
     frame = pd.DataFrame({
@@ -464,7 +464,16 @@ def cluster_bootstrap_intervals(
         low, high = np.percentile(finite, [2.5, 97.5])
         return float(low), float(high)
 
-    return interval(accuracy), interval(miss), interval(pick)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        recall = positive_correct / positives
+        rejection = negative_correct / negatives
+    return {
+        "accuracy": interval(accuracy),
+        "right_song_miss": interval(miss),
+        "right_song_recall": interval(recall),
+        "wrong_version_pick": interval(pick),
+        "wrong_version_rejection": interval(rejection),
+    }
 
 
 def system_metrics(labels: list[int], predictions: list[int], cluster_ids: list[str] | None = None) -> dict:
@@ -475,24 +484,30 @@ def system_metrics(labels: list[int], predictions: list[int], cluster_ids: list[
     fn = sum(1 for label, prediction in zip(labels, predictions) if label == 1 and prediction == 0)
     fp = sum(1 for label, prediction in zip(labels, predictions) if label == 0 and prediction == 1)
     if cluster_ids is not None and len(set(cluster_ids)) > 1:
-        (acc_low, acc_high), (miss_low, miss_high), (pick_low, pick_high) = cluster_bootstrap_intervals(labels, predictions, cluster_ids)
+        intervals = cluster_bootstrap_intervals(labels, predictions, cluster_ids)
         interval_method = "cluster_bootstrap95"
     else:
-        acc_low, acc_high = wilson_interval(correct, total)
-        miss_low, miss_high = wilson_interval(positives - fn, positives)
-        pick_low, pick_high = wilson_interval(negatives - fp, negatives)
+        intervals = {
+            "accuracy": wilson_interval(correct, total),
+            "right_song_miss": wilson_interval(fn, positives),
+            "right_song_recall": wilson_interval(positives - fn, positives),
+            "wrong_version_pick": wilson_interval(fp, negatives),
+            "wrong_version_rejection": wilson_interval(negatives - fp, negatives),
+        }
         interval_method = "wilson95"
     return {
         **binary_metrics(labels, predictions),
         "rows": total,
         "correct": correct,
-        "accuracy_interval95": [acc_low, acc_high],
+        "accuracy_interval95": list(intervals["accuracy"]),
         "right_song_missed": fn,
         "right_song_miss_rate": fn / max(1, positives),
-        "right_song_recall_interval95": [miss_low, miss_high],
+        "right_song_miss_interval95": list(intervals["right_song_miss"]),
+        "right_song_recall_interval95": list(intervals["right_song_recall"]),
         "wrong_version_picked": fp,
         "wrong_version_pick_rate": fp / max(1, negatives),
-        "wrong_version_rejection_interval95": [pick_low, pick_high],
+        "wrong_version_pick_interval95": list(intervals["wrong_version_pick"]),
+        "wrong_version_rejection_interval95": list(intervals["wrong_version_rejection"]),
         "interval_method": interval_method,
     }
 
@@ -555,7 +570,7 @@ def write_report(path: Path, metrics: dict, *, metrics_name: str = "real_metrics
     lines = [
         "# Real catalog listing evaluation",
         "",
-        "MusicBrainz track appearances are real catalog listings. Positive pairs are different appearances of the same ISRC; negative pairs are different ISRCs with the same normalized core title and primary artist. Labels come from MusicBrainz ISRC/recording identity, not from the training transformations. Because these pairs are unordered, the directional live Apple scorer is evaluated in both request/catalog orientations; its counts are directional evaluation cases.",
+        "MusicBrainz track appearances are real catalog listings. Positive pairs are different appearances of the same ISRC; negative pairs are recordings with disjoint ISRC sets clustered by the same normalized core title and primary artist. Labels come from MusicBrainz ISRC/recording identity, not from the training transformations. Because these pairs are unordered, the directional live Apple scorer is evaluated in both request/catalog orientations; its counts are directional evaluation cases.",
         "",
     ]
     data = metrics.get("data") or {}
