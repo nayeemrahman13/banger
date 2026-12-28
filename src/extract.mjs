@@ -552,18 +552,18 @@ export async function searchCatalog(fetchImpl, term, country) {
 }
 
 export function selectCatalogMatch(candidate, results, { useModel = true } = {}) {
+  if (useModel) {
+    const exactResult = results.find((result) => result?.trackName && result?.artistName
+      && normalize(candidate.title) === normalize(result.trackName)
+      && normalize(candidate.artist) === normalize(result.artistName));
+    if (exactResult) return { ...catalogMatchScore(candidate, exactResult), modelScore: 1, result: exactResult };
+  }
   let best = null;
-  const exactMatches = [];
   for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
     const heuristic = catalogMatchScore(candidate, result);
     const modelScore = useModel ? adaptedModelScore(candidate, result) : 0;
     const scored = { ...heuristic, modelScore, result };
-    if (useModel && modelScore >= SONG_MODEL_THRESHOLD
-      && normalize(candidate.title) === normalize(result.trackName)
-      && normalize(candidate.artist) === normalize(result.artistName)) {
-      exactMatches.push(scored);
-    }
     const tieBreak = scored.exactArtist === best?.exactArtist && scored.exactTitle === best?.exactTitle && scored.detailedTitle && !best?.detailedTitle;
     const better = useModel
       ? scored.modelScore > best?.modelScore || (scored.modelScore === best?.modelScore && (
@@ -580,7 +580,6 @@ export function selectCatalogMatch(candidate, results, { useModel = true } = {})
   }
   if (!best) return null;
   if (useModel ? best.modelScore < SONG_MODEL_THRESHOLD : (best.titleScore < 0.76 || best.artistScore < 0.62)) return null;
-  if (exactMatches.length) return exactMatches[0];
   return best;
 }
 
