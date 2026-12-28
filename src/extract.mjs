@@ -488,11 +488,12 @@ const VERSION_TYPO_FLAGS = {
   extended: 'extended',
 };
 
-function intendedVersionTypoFlags(title) {
+function intendedVersionTypoFlags(title, catalogArtist = '') {
   const flags = new Set();
+  const catalogArtistTokens = new Set(normalize(catalogArtist).split(' ').filter(Boolean));
   for (const match of String(title || '').matchAll(/[([]([^\])]+)[\])]/g)) {
-    const versionText = match[1].replace(/\b(?:feat(?:uring)?|ft|with)\b\.?\s*.*$/i, ' ');
-    for (const token of normalize(versionText).split(' ').filter(Boolean)) {
+    for (const token of normalize(match[1]).split(' ').filter(Boolean)) {
+      if (catalogArtistTokens.has(token)) continue;
       for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
         if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
       }
@@ -508,7 +509,7 @@ export function adaptedModelScore(candidate, result) {
   const catalogMedley = medleyParts(result.trackName);
   if (!medleyPartsMatch(wantedMedley, catalogMedley)) return 0;
   const catalogParsed = parseListing(result.trackName, result.artistName);
-  for (const flag of intendedVersionTypoFlags(candidate.title)) {
+  for (const flag of intendedVersionTypoFlags(candidate.title, result.artistName)) {
     if (!catalogParsed.flags.has(flag)) return 0;
   }
   const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);

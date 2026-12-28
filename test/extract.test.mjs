@@ -271,6 +271,16 @@ test('short title fragments with meaningful added letters do not match', async (
   assert.deepEqual(result.songs, []);
 });
 
+
+test('collaboration text does not hide typoed live requests', async () => {
+  const studioHtml = appleSearchHtml([{ trackName: 'Base Song Title', artistName: 'Main Artist', trackId: 95 }]);
+  const studio = await extractSongs('Base Song Title (with Orchestra, Lvie) - Main Artist', { fetchImpl: async () => new Response(studioHtml, { status: 200 }) });
+  assert.deepEqual(studio.songs, []);
+  const liveHtml = appleSearchHtml([{ trackName: 'Base Song Title (Live)', artistName: 'Main Artist', trackId: 96 }]);
+  const live = await extractSongs('Base Song Title (with Orchestra, Lvie) - Main Artist', { fetchImpl: async () => new Response(liveHtml, { status: 200 }) });
+  assert.deepEqual(live.songs.map((song) => [song.title, song.catalogId]), [['Base Song Title (Live)', '96']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
