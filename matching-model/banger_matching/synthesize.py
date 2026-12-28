@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .text import normalize_text, parse_artist_credit, strip_version_segments, version_flags
+from .text import canonical_dashes, normalize_text, parse_artist_credit, strip_version_segments, version_flags
 
 CITIES = [
     "London", "Tokyo", "New York", "Los Angeles", "Berlin", "Paris", "Toronto", "Sydney",
@@ -174,6 +174,7 @@ def seed_from_row(row) -> Seed:
 
 
 def redundant_version_variant(title: str) -> str:
+    title = canonical_dashes(title)
     pattern = r"([\(\[]\s*|\s+-\s+)(acoustic|unplugged|sped up|instrumental|karaoke|demo)\b(?!\s+version)(\s*\)|\s*$)"
     return re.sub(pattern, lambda match: f"{match.group(1)}{match.group(2)} Version{match.group(3)}", title, count=1, flags=re.IGNORECASE)
 
