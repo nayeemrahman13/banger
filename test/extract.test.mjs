@@ -183,6 +183,16 @@ test('feature credits moved into the artist still select the requested remix', a
   assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Uptown Funk (feat. Bruno Mars) [Dave Audé Remix]', '75']]);
 });
 
+
+test('version typos prefer the intended live recording', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Fix You', artistName: 'Coldplay', trackId: 80 },
+    { trackName: 'Fix You (Live)', artistName: 'Coldplay', trackId: 81 },
+  ]);
+  const result = await extractSongs('Fix You (Lvie) - Coldplay', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Fix You (Live)', '81']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

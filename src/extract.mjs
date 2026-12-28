@@ -393,17 +393,62 @@ function hasMedleySeparator(title) {
   return /\s+\/\s+/.test(title);
 }
 
+
+function sameLengthOneTypo(left, right) {
+  if (left.length !== right.length || !left.length) return false;
+  const mismatches = [];
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) mismatches.push(index);
+  }
+  if (mismatches.length === 1) return true;
+  return mismatches.length === 2
+    && mismatches[1] === mismatches[0] + 1
+    && left[mismatches[0]] === right[mismatches[1]]
+    && left[mismatches[1]] === right[mismatches[0]];
+}
+
+const VERSION_TYPO_FLAGS = {
+  live: 'live',
+  remix: 'remix',
+  acoustic: 'acoustic',
+  unplugged: 'acoustic',
+  slowed: 'slowed',
+  remaster: 'remaster',
+  instrumental: 'instrumental',
+  karaoke: 'karaoke',
+  cover: 'cover',
+  demo: 'demo',
+  deluxe: 'deluxe',
+  extended: 'extended',
+};
+
+function intendedVersionTypoFlags(title) {
+  const flags = new Set();
+  for (const match of String(title || '').matchAll(/[([][^\])]*[\])]/g)) {
+    for (const token of normalize(match[0]).split(' ').filter(Boolean)) {
+      for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
+        if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
+      }
+    }
+  }
+  return flags;
+}
+
 export function adaptedModelScore(candidate, result) {
   if (normalize(candidate.title) === normalize(result.trackName) && normalize(candidate.artist) === normalize(result.artistName)) return 1;
   if (hasMixedMarker(candidate.title) !== hasMixedMarker(result.trackName)) return 0;
   if (hasMedleySeparator(candidate.title) !== hasMedleySeparator(result.trackName)) return 0;
+  const catalogParsed = parseListing(result.trackName, result.artistName);
+  for (const flag of intendedVersionTypoFlags(candidate.title)) {
+    if (!catalogParsed.flags.has(flag)) return 0;
+  }
   const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);
   if (!sameShortTitleOrFuzzyEnough(vector, candidate, result)) return 0;
   if (!requestedFeaturesSatisfied(candidate, result)) return 0;
 
   let modelScore = scoreFeatureVector(vector);
   const requested = parseListing(candidate.title, candidate.artist);
-  const catalog = parseListing(result.trackName, result.artistName);
+  const catalog = catalogParsed;
   if (catalog.featuredArtists.length) {
     modelScore = Math.max(modelScore, scoreSongPair(
       candidate.title,
