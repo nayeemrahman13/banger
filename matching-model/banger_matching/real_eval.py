@@ -205,9 +205,12 @@ def _primary_key(artist: object) -> str:
 
 def _negative_rows(df: pd.DataFrame, *, split: str, max_pairs_per_group: int = 8) -> list[dict]:
     groups: dict[tuple[str, str], dict[str, tuple[int, int, str, str]]] = {}
+    recording_isrcs: dict[int, set[str]] = {}
     for row in df.itertuples(index=False):
         title = str(row.title).strip()
         artist = str(row.artist).strip()
+        isrc = str(row.isrc)
+        recording_isrcs.setdefault(int(row.recording_id), set()).add(isrc)
         core = normalize_text(core_title(title))
         primary = _primary_key(artist)
         if len(core) < 2 or not primary:
@@ -215,7 +218,7 @@ def _negative_rows(df: pd.DataFrame, *, split: str, max_pairs_per_group: int = 8
         key = (core, primary)
         by_isrc = groups.setdefault(key, {})
         # Keep the first real appearance deterministically for each ISRC.
-        by_isrc.setdefault(str(row.isrc), (int(row.track_id), int(row.recording_id), title, artist))
+        by_isrc.setdefault(isrc, (int(row.track_id), int(row.recording_id), title, artist))
 
     rows: list[dict] = []
     seen_recording_pairs = set()
@@ -229,6 +232,8 @@ def _negative_rows(df: pd.DataFrame, *, split: str, max_pairs_per_group: int = 8
             if made >= max_pairs_per_group:
                 break
             if left[1] == right[1]:
+                continue
+            if recording_isrcs.get(int(left[1]), {str(left_id)}) & recording_isrcs.get(int(right[1]), {str(right_id)}):
                 continue
             pair_key = tuple(sorted((left_id, right_id)))
             if pair_key in seen_recording_pairs:
