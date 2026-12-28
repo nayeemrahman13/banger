@@ -301,6 +301,13 @@ test('parenthesized catalog artist names do not trigger version typo filters', a
   assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Solo', '99']]);
 });
 
+
+test('catalog-backed parentheses do not loosen short title matching', async () => {
+  const html = appleSearchHtml([{ trackName: 'Her', artistName: 'Love', trackId: 100 }]);
+  const result = await extractSongs('Hero (Love) - Love', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

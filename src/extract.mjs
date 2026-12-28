@@ -435,12 +435,15 @@ function oneRepeatedLetterTypo(left, right) {
 
 function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   if (vector[7] < 0.3) return false;
-  const creditNames = catalogCreditNameSet(result);
-  const wanted = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
-  const catalog = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
+  const wanted = guardCoreTitle(candidate.title, candidate.artist);
+  const catalog = guardCoreTitle(result.trackName, result.artistName);
   const shortest = Math.min([...wanted].length, [...catalog].length);
   const plausibleTypo = oneRepeatedLetterTypo(wanted, catalog);
-  return shortest > 4 || wanted === catalog || plausibleTypo;
+  if (shortest > 4 || wanted === catalog || plausibleTypo) return true;
+  const creditNames = catalogCreditNameSet(result);
+  const wantedWithoutCredit = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
+  const catalogWithoutCredit = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
+  return wantedWithoutCredit.length > 0 && wantedWithoutCredit === catalogWithoutCredit;
 }
 
 function hasMixedMarker(title) {
