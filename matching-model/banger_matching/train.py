@@ -365,7 +365,7 @@ The script downloads pinned MusicBrainz mirror revision `d53149c3f1764dd5161d974
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", default="/tmp/banger-matching-data")
+    parser.add_argument("--data-dir", default="~/.cache/banger-matching-data")
     parser.add_argument("--output-dir", default="artifacts")
     parser.add_argument("--sample-lt", type=int, default=15)
     parser.add_argument("--train-seeds", type=int, default=42000)

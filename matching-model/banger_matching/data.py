@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 import subprocess
 import tempfile
 from pathlib import Path
@@ -22,6 +23,19 @@ LICENSE_NOTE = (
     "downloads and uses only the core recording and artist_credit tables. No Spotify "
     "data or real user messages are used."
 )
+
+
+def ensure_private_dir(path: Path) -> Path:
+    path = path.expanduser()
+    if path.is_symlink() or (path.exists() and not path.is_dir()):
+        raise RuntimeError(f"unsafe training cache path: {path}")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    info = path.lstat()
+    if info.st_uid != os.getuid():
+        raise RuntimeError(f"training cache path is owned by another user: {path}")
+    if stat.S_IMODE(info.st_mode) != 0o700:
+        os.chmod(path, 0o700)
+    return path
 
 
 def _valid_parquet(path: Path) -> bool:
@@ -45,8 +59,8 @@ def _download_atomic(url: str, target: Path) -> None:
 
 
 def download_core_tables(data_dir: Path) -> tuple[Path, Path]:
-    raw = data_dir / "raw"
-    raw.mkdir(parents=True, exist_ok=True)
+    raw = ensure_private_dir(data_dir) / "raw"
+    raw = ensure_private_dir(raw)
     targets = {
         raw / "recording.parquet": RECORDING_URL,
         raw / "artist_credit.parquet": ARTIST_CREDIT_URL,
@@ -60,7 +74,7 @@ def download_core_tables(data_dir: Path) -> tuple[Path, Path]:
 
 def extract_catalog(data_dir: Path, *, sample_mod: int = 997, sample_lt: int = 15) -> Path:
     """Extract a deterministic compact slice of MusicBrainz core recordings."""
-    data_dir.mkdir(parents=True, exist_ok=True)
+    data_dir = ensure_private_dir(data_dir)
     recording, artist_credit = download_core_tables(data_dir)
     out = data_dir / "catalog_sample.parquet"
     meta = data_dir / "catalog_sample_metadata.json"

@@ -21,7 +21,7 @@ python -m venv .venv
 .venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/pip install -r requirements-eval.txt
 .venv/bin/python -m banger_matching.train \
-  --data-dir /tmp/banger-matching-data \
+  --data-dir ~/.cache/banger-matching-data \
   --output-dir artifacts
 ```
 
@@ -32,7 +32,7 @@ boat new --type default --name banger-song-match-train \
   --label project=banger-song-matching --label purpose=train-eval
 boat scp -r ./matching-model <sandbox>:matching-model
 boat exec --timeout 600 <sandbox> -- bash -lc \
-  'python3 -m venv venv && venv/bin/pip install -r matching-model/requirements.txt && venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu && venv/bin/pip install -r matching-model/requirements-eval.txt && cd matching-model && ../venv/bin/python -m banger_matching.train --data-dir /tmp/banger-matching-data --output-dir artifacts'
+  'python3 -m venv venv && venv/bin/pip install -r matching-model/requirements.txt && venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu && venv/bin/pip install -r matching-model/requirements-eval.txt && cd matching-model && ../venv/bin/python -m banger_matching.train --data-dir ~/.cache/banger-matching-data --output-dir artifacts'
 boat stop <sandbox>
 ```
 
