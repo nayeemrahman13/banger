@@ -308,6 +308,19 @@ test('catalog-backed parentheses do not loosen short title matching', async () =
   assert.deepEqual(result.songs, []);
 });
 
+
+test('parenthesized artist credits do not inflate short titles', async () => {
+  const html = appleSearchHtml([{ trackName: 'Fix You', artistName: 'Coldplay', trackId: 101 }]);
+  const result = await extractSongs('Fix (Coldplay) - Coldplay', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('parenthesized artist credits still allow repeated-letter typos', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stay', artistName: 'Zedd & Alessia Cara', trackId: 102 }]);
+  const result = await extractSongs('Stayy (Zedd) - Zedd & Alessia Cara', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Stay', '102']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

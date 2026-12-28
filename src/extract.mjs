@@ -435,15 +435,15 @@ function oneRepeatedLetterTypo(left, right) {
 
 function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   if (vector[7] < 0.3) return false;
-  const wanted = guardCoreTitle(candidate.title, candidate.artist);
-  const catalog = guardCoreTitle(result.trackName, result.artistName);
-  const shortest = Math.min([...wanted].length, [...catalog].length);
-  const plausibleTypo = oneRepeatedLetterTypo(wanted, catalog);
-  if (shortest > 4 || wanted === catalog || plausibleTypo) return true;
   const creditNames = catalogCreditNameSet(result);
-  const wantedWithoutCredit = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
-  const catalogWithoutCredit = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
-  return wantedWithoutCredit.length > 0 && wantedWithoutCredit === catalogWithoutCredit;
+  const rawWanted = guardCoreTitle(candidate.title, candidate.artist);
+  const rawCatalog = guardCoreTitle(result.trackName, result.artistName);
+  const wanted = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
+  const catalog = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
+  const shortest = Math.min([...wanted].length, [...catalog].length);
+  const exactTitle = rawWanted === rawCatalog || wanted === catalog;
+  const plausibleTypo = oneRepeatedLetterTypo(rawWanted, rawCatalog) || oneRepeatedLetterTypo(wanted, catalog);
+  return shortest > 4 || exactTitle || plausibleTypo;
 }
 
 function hasMixedMarker(title) {
