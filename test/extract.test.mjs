@@ -281,6 +281,19 @@ test('collaboration text does not hide typoed live requests', async () => {
   assert.deepEqual(live.songs.map((song) => [song.title, song.catalogId]), [['Base Song Title (Live)', '96']]);
 });
 
+
+test('title-only guest names do not trigger version typo filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Solo (feat. Demi Lovato)', artistName: 'Main Artist', trackId: 97 }]);
+  const result = await extractSongs('Solo (featuring Demi Lovato) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Solo (feat. Demi Lovato)', '97']]);
+});
+
+test('artist names outside guest credits do not hide version typos', async () => {
+  const html = appleSearchHtml([{ trackName: 'Alone Again Or', artistName: 'Love', trackId: 98 }]);
+  const result = await extractSongs('Alone Again Or (Love at the Fillmore) - Love', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

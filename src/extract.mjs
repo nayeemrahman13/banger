@@ -488,14 +488,28 @@ const VERSION_TYPO_FLAGS = {
   extended: 'extended',
 };
 
-function intendedVersionTypoFlags(title, catalogArtist = '') {
+function intendedVersionTypoFlags(title, catalogText = '') {
   const flags = new Set();
-  const catalogArtistTokens = new Set(normalize(catalogArtist).split(' ').filter(Boolean));
+  const catalogTokens = new Set(normalize(catalogText).split(' ').filter(Boolean));
   for (const match of String(title || '').matchAll(/[([]([^\])]+)[\])]/g)) {
-    for (const token of normalize(match[1]).split(' ').filter(Boolean)) {
-      if (catalogArtistTokens.has(token)) continue;
-      for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
-        if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
+    const inner = match[1];
+    const pieces = [];
+    const feature = inner.match(/\b(?:feat(?:uring)?|ft)\b\.?\s*/i);
+    if (feature) {
+      pieces.push({ text: inner.slice(0, feature.index), credit: false });
+      pieces.push({ text: inner.slice(feature.index + feature[0].length), credit: true });
+    } else {
+      const withCredit = inner.match(/^\s*with\s+/i);
+      pieces.push(withCredit
+        ? { text: inner.slice(withCredit[0].length), credit: true }
+        : { text: inner, credit: false });
+    }
+    for (const piece of pieces) {
+      for (const token of normalize(piece.text).split(' ').filter(Boolean)) {
+        if (piece.credit && catalogTokens.has(token)) continue;
+        for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
+          if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
+        }
       }
     }
   }
@@ -509,7 +523,7 @@ export function adaptedModelScore(candidate, result) {
   const catalogMedley = medleyParts(result.trackName);
   if (!medleyPartsMatch(wantedMedley, catalogMedley)) return 0;
   const catalogParsed = parseListing(result.trackName, result.artistName);
-  for (const flag of intendedVersionTypoFlags(candidate.title, result.artistName)) {
+  for (const flag of intendedVersionTypoFlags(candidate.title, `${result.trackName} ${result.artistName}`)) {
     if (!catalogParsed.flags.has(flag)) return 0;
   }
   const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);
