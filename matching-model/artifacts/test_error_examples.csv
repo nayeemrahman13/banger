@@ -1,16 +1,17 @@
 case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
-collaborator_substitution,0,1,0.9405156088022362,Diesel and Shale,Jim Mageean Johnny Collins,Diesel and Sahle,Jim Mageean & WAFFFENSUPERMARKT
-same_recording_formatting,1,0,0.5559826977985135,Interlude (Nobody Better Than Max),Max B Young Riot,Interlude (Nobody Better Than Max),Young Riot x Max B
-same_recording_formatting,1,0,0.8511453799013463,Glitch Noon,Echo  Tito,Glitch Noon,Echo and Tito
-same_recording_formatting,1,0,0.7906163186756195,Herr Radioven: Der einzige Zeuge,Kalk Welk,Herr Radioven: Der einzige Zeuge,Welk and Kalk
-same_recording_formatting,1,0,0.765184705963348,Loretta (Club Collectiev Rework),Chuck Hix x Count Downs,loretta (club collective rework),Count Downs & Chuck Hix
-same_recording_formatting,1,0,3.974391457760588e-05,Rack (Farron Remix),Kincaid,Rack  (Farorn  Remix),Kincaid
-same_recording_formatting,1,0,0.0009059135698339441,Dallon,Ten and Trracer,Dallon,Ten & Traer
-same_recording_formatting,1,0,0.03481076870740977,Redemption Song – Club Collective Remix,Bob Marley x The Wailers,Redemption Song - Club Collecitve Remix,Bob Marley and The Wailers
-same_recording_formatting,1,0,0.02912428374351373,Roller Coaster,SIRUP & SUMIN & A.G.O,Roller Coaaster,AGO and SUMIN and SIRUP
-same_recording_formatting,1,0,0.8506787117081369,hydraulic menace (full mix),Eliot Pulse Malcolm,hydraulic menace (full mix),"Malcolm, Eliot Pulse"
-same_recording_formatting,1,0,0.023807588530168358,Can You Come Down With Us? (Club Collective Remix),The Elephant Six Orchestra ft. The Glue,Can You Come Down With Us (Club Clolective Remix),The Elephant Six Orchestra featuring The Glue
-same_title_different_primary,0,1,0.9660777332286332,"Johannes–Passion,  BWV  245:  Teil  II,  XL.  Choral  ""Ach  Herr,  laß  dein  lieb  Engelein""",Wiener Symphoniker and Ferdinand Grossmann,"Johannes-Passion BWV 245: Teil II XL Choral ""Ach Herr laß dein lieb Engelein""",Dave Bloor x Roberto Sahonero x Marco Sahonero
-same_recording_formatting,1,0,0.1805013085999836,District Q (Club Collective Remix),Oblongar,District Q (Club Collectvie Remix),Oblongar
-same_recording_formatting,1,0,0.0005076863519563383,Beautiful  Way,Kim and Buran,beautiful way,Kim & Bruan
-same_recording_formatting,1,0,0.850884481771843,DKDLNS,EA80,d.k.d.l.n.s.,ea80
+collaborator_substitution,0,1,0.8895308912038872,Diesel and Shale,Jim Mageean Johnny Collins,Diesel and Sahle,Jim Mageean & WAFFFENSUPERMARKT
+same_recording_formatting,1,0,0.6343086570872346,Interlude (Nobody Better Than Max),Max B Young Riot,Interlude (Nobody Better Than Max),Young Riot x Max B
+same_recording_formatting,1,0,4.181561515216084e-05,Rack (Farron Remix),Kincaid,Rack  (Farorn  Remix),Kincaid
+same_recording_formatting,1,0,0.0004598185094271712,Dallon,Ten and Trracer,Dallon,Ten & Traer
+same_recording_formatting,1,0,0.037622706917537184,Redemption Song – Club Collective Remix,Bob Marley x The Wailers,Redemption Song - Club Collecitve Remix,Bob Marley and The Wailers
+same_recording_formatting,1,0,0.04702900536565061,Roller Coaster,SIRUP & SUMIN & A.G.O,Roller Coaaster,AGO and SUMIN and SIRUP
+same_recording_formatting,1,0,0.39567921898608216,cuida tu fe,ANIMAL,Cuida tu fe,A.N.I.M.A.L.
+same_recording_formatting,1,0,0.06628315835046421,Can You Come Down With Us? (Club Collective Remix),The Elephant Six Orchestra ft. The Glue,Can You Come Down With Us (Club Clolective Remix),The Elephant Six Orchestra featuring The Glue
+same_title_different_primary,0,1,0.9710887488843405,"Johannes–Passion,  BWV  245:  Teil  II,  XL.  Choral  ""Ach  Herr,  laß  dein  lieb  Engelein""",Wiener Symphoniker and Ferdinand Grossmann,"Johannes-Passion BWV 245: Teil II XL Choral ""Ach Herr laß dein lieb Engelein""",Dave Bloor x Roberto Sahonero x Marco Sahonero
+collaborator_substitution,0,1,0.856164662292332,Sunshine Lover (ft. Anthony B),alika  &  nueva  alianza,Sunshine Lover,Alika x Viktor Petrov featuring Anthony B
+same_recording_formatting,1,0,0.18595765107440856,District Q (Club Collective Remix),Oblongar,District Q (Club Collectvie Remix),Oblongar
+collaborator_substitution,0,1,0.7653035069772725,See You Again - featuring Michael Warren,DJ Fresh x Adam F,See  You  Again,DJ Fresh & When Saints Go Machine ft. Michael Warren
+collaborator_substitution,0,1,0.7601340849829519,Stay on Track,Deborah Conway x Willy Zygier,Stay  on  Track,Deborah Conway Joanie Maddden
+same_recording_formatting,1,0,0.39567921898608216,Das  musste  ja  so  kommen,ROCKET,Das musste ja so kommen,R.O.C.K.E.T.
+same_recording_formatting,1,0,0.0003718499370586113,Beautiful  Way,Kim and Buran,beautiful way,Kim & Bruan
+same_title_different_primary,0,1,0.7624294282890112,Home,Bears  x  the  Woods,Home,The Flanders

@@ -1,19 +1,22 @@
 case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
-same_recording_formatting,1,0,0.4534992057575673,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
-same_recording_formatting,1,0,0.4904922928992719,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Collective Remix)",žoržs  siksna,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Coollective Remix)",Žoržs Siksna
-same_recording_formatting,1,0,0.1901793954921114,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
-same_recording_formatting,1,0,0.8098909006084158,Han som reiste (2007 A.Y.P. s) (Live in Toronto),Winter Depression feat Lust,Han som reiste (2007 A.Y.P. s) (Live in Torono),Winter Depression featuring Lust
-same_recording_formatting,1,0,0.7279108274143877,متل الكذب,Samir Sargon,متل الكذب,"Sargon, Samir"
-same_recording_formatting,1,0,0.19330713938992888,"How Can I Fall (Live, Chicago 2015)",Mandy & Randy,"How Can I Fall (Live, Chicaog 2015)",Randy & Mandy
-same_recording_formatting,1,0,0.8035226829970251,Serenade (featuring Palo Chodelka),R.I.O.,Serenade,RIO featuring Palo Chodelka
-same_recording_formatting,1,0,0.6477858077191736,as one (club collective rework),abingdon boys school,As One (Club Collecitve Rework),abiingdon boys school
-same_recording_formatting,1,0,0.050010151383697084,Knight's Quest (Dwarven remix),SIRCH,Knight's Quest (Dwarvne remix),SIRCH
-same_recording_formatting,1,0,0.056473829645775894,i had an old coat (club collectiev remix),Sally Rogers and Claudia Schmidt,i had an old coat (club collective remix),"Sally  Rogers,  Claudia  Schmidt"
-same_recording_formatting,1,0,0.050413605542785504,Cymbolic (Club Collective Remix),Peter William Kneser,Cymbolic (Club Clolective Remix),Peter William Kneser
-same_recording_formatting,1,0,2.1028611661813237e-06,,Flabaire,???,Flabaire
-same_recording_formatting,1,0,0.26100513822403215,Nia’s Barndance & Cúlfhionn March,"Dermot Byrne, Éamonn Coyne, John Doyle",Nia’s Barnadnce & Cúlfhionn March,John Doyle and Éamonn Coyne and Dermot Byrne
-same_recording_formatting,1,0,0.008369037172211704,Part One (Live in Manchester),The  Tiger  Lillies,Part One (Live in Macnhester),The Tiger Lillies
-same_recording_formatting,1,0,0.2546230618586663,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
-collaborator_substitution,0,1,0.9580770185766766,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
-same_recording_formatting,1,0,0.0011174507820670941,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
-same_recording_formatting,1,0,0.06266845296611465,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
+same_recording_formatting,1,0,0.06934182028916581,para moorir iguales - feat 蒼井樹 (cv木村良平),Los Tres Gallos y El Trio De Los Hermanos Aguilar,Para morir iguales,Los Tres Gallos y El Trio De Los Hermanos Aguilar feat 蒼井樹 (CV.木村良平)
+original_vs_acoustic,0,1,0.9339868853413688,Acoustic Track,Sight of Emptiness,Acoustic Track — Unplugged,Sight of Emptiness
+same_recording_formatting,1,0,0.39567921898608216,[untitled],WASTE,[untitled],W.A.S.T.E.
+same_recording_formatting,1,0,0.5207471783441423,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
+same_recording_formatting,1,0,0.39567921898608216,[untitled],WASTE,[untitled],w.a.s.t.e.
+same_recording_formatting,1,0,0.38716444199304756,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
+different_version_details,0,1,0.6758549300245117,Aria - Toccata: No 3 Epilogue (Version 2),Κώστας Γρηγορέας,"aria – toccata: no. 3, epilogue (version 3)",Κώστας Γρηγορέας
+same_recording_formatting,1,0,0.23862054471623456,"How Can I Fall (Live, Chicago 2015)",Mandy & Randy,"How Can I Fall (Live, Chicaog 2015)",Randy & Mandy
+same_recording_formatting,1,0,0.05770543870552747,Knight's Quest (Dwarven remix),SIRCH,Knight's Quest (Dwarvne remix),SIRCH
+same_recording_formatting,1,0,0.08036879619545857,i had an old coat (club collectiev remix),Sally Rogers and Claudia Schmidt,i had an old coat (club collective remix),"Sally  Rogers,  Claudia  Schmidt"
+collaborator_substitution,0,1,0.8169294982187089,born to run,Bruce Springsteen x The E Street Band,Born to Run,bruce springsteen ad infinitum
+same_recording_formatting,1,0,0.050612503698781015,Cymbolic (Club Collective Remix),Peter William Kneser,Cymbolic (Club Clolective Remix),Peter William Kneser
+collaborator_substitution,0,1,0.7092100750827943,Valse  Triste  op  44,"royal philharmonic orchestra, ole schmidt","Valse Triste, op. 44",royal philharmonic orchestra leviathan
+same_recording_formatting,1,0,2.3407557285608138e-06,,Flabaire,???,Flabaire
+same_recording_formatting,1,0,0.0071363152933176825,Part One (Live in Manchester),The  Tiger  Lillies,Part One (Live in Macnhester),The Tiger Lillies
+same_recording_formatting,1,0,0.33460402538711714,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
+collaborator_substitution,0,1,0.9611187519714437,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
+same_recording_formatting,1,0,0.004035182550487232,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
+same_recording_formatting,1,0,0.05290099670029788,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
+musicbrainz_visible_version_pair,0,1,0.8556674869286494,Flash Pipe (60 second version),Thomas Schneider,Flash Pipe (30 second version),Thomas Schneider
+musicbrainz_visible_version_pair,0,1,0.8556674869286494,Little Guy (60 second version),Michael Kakhiani,Little Guy (30 second version),Michael Kakhiani
