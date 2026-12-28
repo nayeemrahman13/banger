@@ -1,3 +1,4 @@
+import { featureVector, parseListing, scoreFeatureVector, scoreSongPair, versionFlags, SONG_MODEL_THRESHOLD } from './song-model.mjs';
 const URL_RE = /https?:\/\/[^\s<>"'()\]]+/gi;
 const SPOTIFY_TRACK_RE = /(?:open\.spotify\.com\/(?:[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]+)/i;
 function isAppleMusicHost(host) {
@@ -314,22 +315,38 @@ function normalizeCredit(value) {
   return normalize(value).replace(/\band\b/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function artistIncludesFeaturedCredit(title, artist) {
-  const creditText = featuredCreditText(title);
+function creditTextIncludedInArtist(creditText, artist) {
   const creditParts = splitArtistCredit(creditText);
   if (!creditParts.length) return false;
   const catalogParts = splitCatalogArtistCredit(artist);
   const normalizePart = creditParts.length > 1 ? normalizeCredit : normalize;
-  const catalogExactParts = new Set(catalogParts.map((part) => normalizePart(part)));
+  const expandedCatalogParts = catalogParts.flatMap((part) => part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean));
+  const catalogExactParts = new Set(expandedCatalogParts.map((part) => normalizePart(part)));
   if (creditParts.every((part) => catalogExactParts.has(normalizePart(part)))) return true;
   const credit = normalizePart(creditText);
   return catalogParts.some((part) => normalizePart(part) === credit);
 }
 
+function artistIncludesFeaturedCredit(title, artist) {
+  return creditTextIncludedInArtist(featuredCreditText(title), artist);
+}
+
 function stripFeaturedCredit(value) {
-  return String(value || '').replace(/\s*[\[(]([^\])]*\bfeat(?:uring)?\b[^\])]*)[\])]/gi, (whole, inner) => {
-    const remainder = inner.replace(/\bfeat(?:uring)?\b\.?\s*.*$/i, '').trim();
+  return String(value || '').replace(/\s*[\[(]([^\])]*\b(?:feat(?:uring)?|ft)\b[^\])]*)[\])]/gi, (whole, inner) => {
+    const remainder = inner.replace(/\b(?:feat(?:uring)?|ft)\b\.?\s*.*$/i, '').trim();
     return remainder ? ` ${remainder} ` : ' ';
+  }).replace(/\s+(?:feat(?:uring)?|ft)\.?\s+(.+)$/i, (whole, tail) => {
+    const preserved = [];
+    let rest = tail;
+    for (;;) {
+      const trailing = rest.match(/\s*([\[(][^\])]*[\])])\s*$/);
+      if (!trailing) break;
+      const segment = trailing[1].slice(1, -1);
+      if (!versionFlags(segment).size) break;
+      preserved.unshift(trailing[1]);
+      rest = rest.slice(0, trailing.index);
+    }
+    return preserved.length ? ` ${preserved.join(' ')} ` : ' ';
   }).replace(/\s+/g, ' ').trim();
 }
 
@@ -360,6 +377,209 @@ function catalogMatchScore(candidate, result) {
     detailedTitle: normalize(stripFeaturedCredit(candidate.title)) === normalize(stripFeaturedCredit(result.trackName)),
     score: (titleScore * 0.68) + (artistScore * 0.32),
   };
+}
+
+function personMatchesApproximately(person, catalogPerson) {
+  if (normalize(person) === normalize(catalogPerson)) return true;
+  return textSimilarity(person, catalogPerson) >= 0.8;
+}
+
+function requestedFeaturesSatisfied(candidate, result) {
+  const requested = parseListing(candidate.title, candidate.artist);
+  if (!requested.featuredArtists.length) return true;
+  const catalog = parseListing(result.trackName, result.artistName);
+  const requestedNames = requested.featuredArtists;
+  const catalogFeatureNorms = new Set(catalog.featuredArtists.map((person) => normalize(person)));
+  if (requestedNames.every((person) => catalogFeatureNorms.has(normalize(person)))) return true;
+  if (creditTextIncludedInArtist(requestedNames.join(' & '), result.artistName)) return true;
+  const catalogCreditParts = splitCatalogArtistCredit(result.artistName)
+    .flatMap((part) => part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean));
+  const catalogPeople = [...catalog.featuredArtists, ...catalogCreditParts];
+  const uniqueRequestedNames = [...new Map(requestedNames.map((person) => [normalize(person), person])).values()];
+  const memo = new Map();
+  const canMatch = (index, usedMask) => {
+    if (index === uniqueRequestedNames.length) return true;
+    const key = `${index}:${usedMask}`;
+    if (memo.has(key)) return memo.get(key);
+    for (let catalogIndex = 0; catalogIndex < catalogPeople.length; catalogIndex += 1) {
+      const mask = 1 << catalogIndex;
+      if ((usedMask & mask) || !personMatchesApproximately(uniqueRequestedNames[index], catalogPeople[catalogIndex])) continue;
+      if (canMatch(index + 1, usedMask | mask)) {
+        memo.set(key, true);
+        return true;
+      }
+    }
+    memo.set(key, false);
+    return false;
+  };
+  return canMatch(0, 0);
+}
+
+function guardCoreTitle(title, artist) {
+  return parseListing(stripFeaturedCredit(title), artist).normCoreTitle;
+}
+
+function oneRepeatedLetterTypo(left, right) {
+  const a = [...left];
+  const b = [...right];
+  if (Math.abs(a.length - b.length) !== 1) return false;
+  const shorter = a.length < b.length ? a : b;
+  const longer = a.length < b.length ? b : a;
+  for (let index = 0; index < longer.length - 1; index += 1) {
+    if (longer[index] !== longer[index + 1]) continue;
+    const collapsed = [...longer.slice(0, index), ...longer.slice(index + 1)];
+    if (collapsed.join('') === shorter.join('')) return true;
+  }
+  return false;
+}
+
+function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
+  if (vector[7] < 0.3) return false;
+  const creditNames = catalogCreditNameSet(result);
+  const rawWanted = guardCoreTitle(candidate.title, candidate.artist);
+  const rawCatalog = guardCoreTitle(result.trackName, result.artistName);
+  const wanted = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
+  const catalog = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
+  const shortest = Math.min([...wanted].length, [...catalog].length);
+  const exactTitle = rawWanted === rawCatalog || wanted === catalog;
+  const plausibleTypo = oneRepeatedLetterTypo(rawWanted, rawCatalog) || oneRepeatedLetterTypo(wanted, catalog);
+  return shortest > 4 || exactTitle || plausibleTypo;
+}
+
+function hasMixedMarker(title) {
+  return /[([]\s*mixed\s*[\])]|\bmixed\s*$/i.test(title);
+}
+
+function medleyParts(title) {
+  const outsideBrackets = String(title || '').replace(/[([][^\])]*[\])]/g, ' ');
+  if (!/\s+\/\s+/.test(outsideBrackets)) return [];
+  return outsideBrackets.split(/\s+\/\s+/)
+    .map((part) => normalize(part.replace(/\s+-\s+mixed\s*$/i, ' ').replace(/\s+mixed\s*$/i, ' ')))
+    .filter(Boolean);
+}
+
+function medleyPartsMatch(wanted, catalog) {
+  if (wanted.length !== catalog.length) return false;
+  return wanted.every((part, index) => part === catalog[index] || textSimilarity(part, catalog[index]) >= 0.85);
+}
+
+
+function sameLengthOneTypo(left, right) {
+  if (left.length !== right.length || !left.length) return false;
+  const mismatches = [];
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) mismatches.push(index);
+  }
+  if (mismatches.length === 1) return true;
+  return mismatches.length === 2
+    && mismatches[1] === mismatches[0] + 1
+    && left[mismatches[0]] === right[mismatches[1]]
+    && left[mismatches[1]] === right[mismatches[0]];
+}
+
+const VERSION_TYPO_FLAGS = {
+  live: 'live',
+  remix: 'remix',
+  acoustic: 'acoustic',
+  unplugged: 'acoustic',
+  slowed: 'slowed',
+  remaster: 'remaster',
+  instrumental: 'instrumental',
+  karaoke: 'karaoke',
+  cover: 'cover',
+  demo: 'demo',
+  deluxe: 'deluxe',
+  extended: 'extended',
+};
+
+function catalogCreditNameSet(result) {
+  const names = new Set([normalize(result.artistName)]);
+  for (const part of splitCatalogArtistCredit(result.artistName)) {
+    for (const person of part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean)) {
+      names.add(normalize(person));
+    }
+  }
+  return names;
+}
+
+function stripCatalogArtistParentheses(title, creditNames) {
+  return String(title || '').replace(/[([]([^\])]+)[\])]/g, (whole, inner) => (
+    creditNames.has(normalize(inner)) ? ' ' : whole
+  ));
+}
+
+function intendedVersionTypoFlags(title, result) {
+  const flags = new Set();
+  const catalogTokens = new Set(normalize(`${result.trackName} ${result.artistName}`).split(' ').filter(Boolean));
+  const catalogCreditNames = catalogCreditNameSet(result);
+  for (const match of String(title || '').matchAll(/[([]([^\])]+)[\])]/g)) {
+    const inner = match[1];
+    if (catalogCreditNames.has(normalize(inner))) continue;
+    const pieces = [];
+    const feature = inner.match(/\b(?:feat(?:uring)?|ft)\b\.?\s*/i);
+    if (feature) {
+      pieces.push({ text: inner.slice(0, feature.index), credit: false });
+      pieces.push({ text: inner.slice(feature.index + feature[0].length), credit: true });
+    } else {
+      const withCredit = inner.match(/^\s*with\s+/i);
+      pieces.push(withCredit
+        ? { text: inner.slice(withCredit[0].length), credit: true }
+        : { text: inner, credit: false });
+    }
+    for (const piece of pieces) {
+      for (const token of normalize(piece.text).split(' ').filter(Boolean)) {
+        if (piece.credit && catalogTokens.has(token)) continue;
+        for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
+          if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
+        }
+      }
+    }
+  }
+  return flags;
+}
+
+export function adaptedModelScore(candidate, result) {
+  if (normalize(candidate.title) === normalize(result.trackName) && normalize(candidate.artist) === normalize(result.artistName)) return 1;
+  if (hasMixedMarker(candidate.title) !== hasMixedMarker(result.trackName)) return 0;
+  const wantedMedley = medleyParts(candidate.title);
+  const catalogMedley = medleyParts(result.trackName);
+  if (!medleyPartsMatch(wantedMedley, catalogMedley)) return 0;
+  const catalogParsed = parseListing(result.trackName, result.artistName);
+  for (const flag of intendedVersionTypoFlags(candidate.title, result)) {
+    if (!catalogParsed.flags.has(flag)) return 0;
+  }
+  const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);
+  if (!sameShortTitleOrFuzzyEnough(vector, candidate, result)) return 0;
+  if (!requestedFeaturesSatisfied(candidate, result)) return 0;
+
+  let modelScore = scoreFeatureVector(vector);
+  const requested = parseListing(candidate.title, candidate.artist);
+  const catalog = catalogParsed;
+  if (catalog.featuredArtists.length) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      candidate.title,
+      candidate.artist,
+      stripFeaturedCredit(result.trackName),
+      result.artistName,
+    ));
+  }
+  if (hasFeaturedCredit(candidate.title) && artistIncludesFeaturedCredit(candidate.title, result.artistName)) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      stripFeaturedCredit(candidate.title),
+      candidate.artist,
+      stripFeaturedCredit(result.trackName),
+      result.artistName,
+    ));
+  }
+  if (requested.flags.has('live') && catalog.flags.has('live') && !requested.detailTokens.size && catalog.detailTokens.size) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      collapseLiveVersionDetails(candidate.title),
+      candidate.artist,
+      collapseLiveVersionDetails(result.trackName),
+      result.artistName,
+    ));
+  }
+  return modelScore;
 }
 
 function repairMojibake(value) {
@@ -415,7 +635,7 @@ function appleSearchResults(htmlText) {
   return results.slice(0, 10);
 }
 
-async function searchCatalog(fetchImpl, term, country) {
+export async function searchCatalog(fetchImpl, term, country) {
   const storefront = /^[a-z]{2}$/i.test(country || '') ? country.toLowerCase() : 'us';
   const params = new URLSearchParams({ term });
   try {
@@ -428,19 +648,42 @@ async function searchCatalog(fetchImpl, term, country) {
   }
 }
 
-async function validateTextCandidate(candidate, fetchImpl, country) {
+export function selectCatalogMatch(candidate, results, { useModel = true } = {}) {
+  if (useModel) {
+    const exactResult = results.find((result) => result?.trackName && result?.artistName
+      && normalize(candidate.title) === normalize(result.trackName)
+      && normalize(candidate.artist) === normalize(result.artistName));
+    if (exactResult) return { ...catalogMatchScore(candidate, exactResult), modelScore: 1, result: exactResult };
+  }
   let best = null;
-  const results = await searchCatalog(fetchImpl, `${candidate.title} ${candidate.artist}`.trim(), country);
   for (const result of results) {
     if (!result?.trackName || !result?.artistName) continue;
-    const scored = catalogMatchScore(candidate, result);
-    if (!best || scored.score > best.score || (scored.score === best.score && (
-      (scored.exactArtist && !best.exactArtist)
-      || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
-      || (scored.exactArtist === best.exactArtist && scored.exactTitle === best.exactTitle && scored.detailedTitle && !best.detailedTitle)
-    ))) best = { ...scored, result };
+    const heuristic = catalogMatchScore(candidate, result);
+    const modelScore = useModel ? adaptedModelScore(candidate, result) : 0;
+    const scored = { ...heuristic, modelScore, result };
+    const tieBreak = scored.exactArtist === best?.exactArtist && scored.exactTitle === best?.exactTitle && scored.detailedTitle && !best?.detailedTitle;
+    const better = useModel
+      ? scored.modelScore > best?.modelScore || (scored.modelScore === best?.modelScore && (
+        (scored.exactArtist && !best.exactArtist)
+        || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+        || tieBreak
+      ))
+      : scored.score > best?.score || (scored.score === best?.score && (
+        (scored.exactArtist && !best.exactArtist)
+        || (scored.exactArtist === best.exactArtist && scored.exactTitle && !best.exactTitle)
+        || tieBreak
+      ));
+    if (!best || better) best = scored;
   }
-  if (!best || best.titleScore < 0.76 || best.artistScore < 0.62) return null;
+  if (!best) return null;
+  if (useModel ? best.modelScore < SONG_MODEL_THRESHOLD : (best.titleScore < 0.76 || best.artistScore < 0.62)) return null;
+  return best;
+}
+
+async function validateTextCandidate(candidate, fetchImpl, country) {
+  const results = await searchCatalog(fetchImpl, `${candidate.title} ${candidate.artist}`.trim(), country);
+  const best = selectCatalogMatch(candidate, results);
+  if (!best) return null;
   return {
     ...candidate,
     title: best.result.trackName,

@@ -151,6 +151,176 @@ function catalogFetch() {
   };
 }
 
+
+test('exact catalog rows beat continuous-mix duplicates', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Espresso (Mixed)', artistName: 'Sabrina Carpenter', trackId: 70 },
+    { trackName: 'Espresso', artistName: 'Sabrina Carpenter', trackId: 71 },
+  ]);
+  const result = await extractSongs('Espresso - Sabrina Carpenter', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Espresso', '71']]);
+});
+
+test('continuous-mix rows do not satisfy unmixed requests', async () => {
+  const html = appleSearchHtml([{ trackName: 'Closer (feat. Halsey) [Mixed]', artistName: 'The Chainsmokers', trackId: 72 }]);
+  const result = await extractSongs('Closer (feat. Halsey) - The Chainsmokers', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('medley rows with extra songs are rejected', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stan (feat. Dido) / Babylon Boy (Mixed)', artistName: 'Cham & Eminem', trackId: 73 }]);
+  const result = await extractSongs('Stan (feat. Dido) [Mixed] - Eminem', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('feature credits moved into the artist still select the requested remix', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Uptown Funk (feat. Bruno Mars) [Dave Audé Remix] [Mixed]', artistName: 'Mark Ronson', trackId: 74 },
+    { trackName: 'Uptown Funk (feat. Bruno Mars) [Dave Audé Remix]', artistName: 'Mark Ronson', trackId: 75 },
+    { trackName: 'Uptown Funk (feat. Bruno Mars)', artistName: 'Mark Ronson', trackId: 76 },
+  ]);
+  const result = await extractSongs('Uptown Funk [Dave Audé Remix] - Mark Ronson feat. Bruno Mars', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Uptown Funk (feat. Bruno Mars) [Dave Audé Remix]', '75']]);
+});
+
+
+test('version typos prefer the intended live recording', async () => {
+  const html = appleSearchHtml([
+    { trackName: 'Fix You', artistName: 'Coldplay', trackId: 80 },
+    { trackName: 'Fix You (Live)', artistName: 'Coldplay', trackId: 81 },
+  ]);
+  const result = await extractSongs('Fix You (Lvie) - Coldplay', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Fix You (Live)', '81']]);
+});
+
+
+test('different medley second songs do not match', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stan / Believe (Mixed)', artistName: 'Eminem', trackId: 82 }]);
+  const result = await extractSongs('Stan / Babylon Boy (Mixed) - Eminem', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('slashes inside live recording dates are not medleys', async () => {
+  const html = appleSearchHtml([{ trackName: 'Mr. Brightside (Live at Connect / 2004)', artistName: 'The Killers', trackId: 83 }]);
+  const result = await extractSongs('Mr. Brightside (Live) - The Killers', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Mr. Brightside (Live at Connect / 2004)', '83']]);
+});
+
+
+test('short-title typos still canonicalize without accepting fragments', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Stay', artistName: 'Zedd & Alessia Cara', trackId: 84 }]);
+  const typo = await extractSongs('Stayy - Zedd & Alessia Cara', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Stay', '84']]);
+  const fragmentHtml = appleSearchHtml([{ trackName: 'One', artistName: 'U2', trackId: 85 }]);
+  const fragment = await extractSongs('One Tree Hill - U2', { fetchImpl: async () => new Response(fragmentHtml, { status: 200 }) });
+  assert.deepEqual(fragment.songs, []);
+});
+
+
+test('unbracketed feature credits do not hide short songs', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stan (feat. Dido)', artistName: 'Eminem', trackId: 86 }]);
+  const result = await extractSongs('Stan ft. Dido - Eminem', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Stan (feat. Dido)', '86']]);
+});
+
+
+test('guest typos and split guest credits still validate', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Closer (feat. Halsey)', artistName: 'The Chainsmokers', trackId: 87 }]);
+  const typo = await extractSongs('Closer (feat. Halsay) - The Chainsmokers', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Closer (feat. Halsey)', '87']]);
+  const splitHtml = appleSearchHtml([{ trackName: 'Base Song (feat. Guest One)', artistName: 'Main Artist · Guest Two', trackId: 88 }]);
+  const split = await extractSongs('Base Song (feat. Guest One & Guest Two) - Main Artist', { fetchImpl: async () => new Response(splitHtml, { status: 200 }) });
+  assert.deepEqual(split.songs.map((song) => [song.title, song.catalogId]), [['Base Song (feat. Guest One)', '88']]);
+});
+
+
+test('unbracketed feature stripping preserves following version markers', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song ft. Guest (Live)', artistName: 'Main Artist', trackId: 89 }]);
+  const result = await extractSongs('Base Song ft. Guest - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+
+test('one catalog guest cannot satisfy two similar requested guests', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song Title', artistName: 'Main Artist · Alyssa', trackId: 90 }]);
+  const result = await extractSongs('Base Song Title (feat. Alyssa & Alissa) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+
+test('guest names resembling version words do not trigger version filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Love', trackId: 91 }]);
+  const result = await extractSongs('Base Song (feat. Love) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Base Song', '91']]);
+});
+
+
+test('medley matching accepts minor typos and mixed spelling variants', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Massive / Massive (Mixed)', artistName: 'Main Artist', trackId: 92 }]);
+  const typo = await extractSongs('Massive / Masive (Mixed) - Main Artist', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Massive / Massive (Mixed)', '92']]);
+  const dashHtml = appleSearchHtml([{ trackName: 'Massive / Attack - Mixed', artistName: 'Main Artist', trackId: 93 }]);
+  const dash = await extractSongs('Massive / Attack (Mixed) - Main Artist', { fetchImpl: async () => new Response(dashHtml, { status: 200 }) });
+  assert.deepEqual(dash.songs.map((song) => [song.title, song.catalogId]), [['Massive / Attack - Mixed', '93']]);
+});
+
+
+test('short title fragments with meaningful added letters do not match', async () => {
+  const html = appleSearchHtml([{ trackName: 'Here', artistName: 'Same Artist', trackId: 94 }]);
+  const result = await extractSongs('Her - Same Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+
+test('collaboration text does not hide typoed live requests', async () => {
+  const studioHtml = appleSearchHtml([{ trackName: 'Base Song Title', artistName: 'Main Artist', trackId: 95 }]);
+  const studio = await extractSongs('Base Song Title (with Orchestra, Lvie) - Main Artist', { fetchImpl: async () => new Response(studioHtml, { status: 200 }) });
+  assert.deepEqual(studio.songs, []);
+  const liveHtml = appleSearchHtml([{ trackName: 'Base Song Title (Live)', artistName: 'Main Artist', trackId: 96 }]);
+  const live = await extractSongs('Base Song Title (with Orchestra, Lvie) - Main Artist', { fetchImpl: async () => new Response(liveHtml, { status: 200 }) });
+  assert.deepEqual(live.songs.map((song) => [song.title, song.catalogId]), [['Base Song Title (Live)', '96']]);
+});
+
+
+test('title-only guest names do not trigger version typo filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Solo (feat. Demi Lovato)', artistName: 'Main Artist', trackId: 97 }]);
+  const result = await extractSongs('Solo (featuring Demi Lovato) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Solo (feat. Demi Lovato)', '97']]);
+});
+
+test('artist names outside guest credits do not hide version typos', async () => {
+  const html = appleSearchHtml([{ trackName: 'Alone Again Or', artistName: 'Love', trackId: 98 }]);
+  const result = await extractSongs('Alone Again Or (Love at the Fillmore) - Love', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+
+test('parenthesized catalog artist names do not trigger version typo filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Solo', artistName: 'Main Artist · Demi Lovato', trackId: 99 }]);
+  const result = await extractSongs('Solo (Demi Lovato) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Solo', '99']]);
+});
+
+
+test('catalog-backed parentheses do not loosen short title matching', async () => {
+  const html = appleSearchHtml([{ trackName: 'Her', artistName: 'Love', trackId: 100 }]);
+  const result = await extractSongs('Hero (Love) - Love', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+
+test('parenthesized artist credits do not inflate short titles', async () => {
+  const html = appleSearchHtml([{ trackName: 'Fix You', artistName: 'Coldplay', trackId: 101 }]);
+  const result = await extractSongs('Fix (Coldplay) - Coldplay', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
+test('parenthesized artist credits still allow repeated-letter typos', async () => {
+  const html = appleSearchHtml([{ trackName: 'Stay', artistName: 'Zedd & Alessia Cara', trackId: 102 }]);
+  const result = await extractSongs('Stayy (Zedd) - Zedd & Alessia Cara', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Stay', '102']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
