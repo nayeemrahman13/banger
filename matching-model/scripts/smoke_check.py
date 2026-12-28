@@ -36,6 +36,7 @@ CASES = [
     ("Song - feat. Guest One feat. Guest Two", "Host", "Song", "Host feat. Guest One & Guest Two", True),
     ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix) (Version 2)", "Artist", True),
     ("Song (Club Mix Version 2)", "Artist", "Song (Club Mix 2)", "Artist", True),
+    ("Flash Pipe (60 second version)", "Thomas Schneider", "Flash Pipe (30 second version)", "Thomas Schneider", False),
 ]
 
 

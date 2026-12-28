@@ -133,9 +133,8 @@ def feature_dict(title_a: object, artist_a: object, title_b: object, artist_b: o
     detail_conflict = bool(
         both_versions
         and flags_a == flags_b
-        and detail_a
-        and detail_b
-        and detail_a.isdisjoint(detail_b)
+        and (detail_a or detail_b)
+        and detail_a != detail_b
     )
     direct_version_conflict = bool(
         (both_versions and flags_differ)

@@ -519,4 +519,5 @@ CHALLENGE_CASES = [
     row("Song - feat. Guest One feat. Guest Two", "Host", "Song", "Host feat. Guest One & Guest Two", 1, "repeated_feature_markers"),
     row("Song (Club Mix Version 2)", "Artist", "Song (Club Mix) (Version 2)", "Artist", 1, "numbered_club_mix_version"),
     row("Song (Club Mix Version 2)", "Artist", "Song (Club Mix 2)", "Artist", 1, "compact_numbered_club_mix_version"),
+    row("Flash Pipe (60 second version)", "Thomas Schneider", "Flash Pipe (30 second version)", "Thomas Schneider", 0, "different_duration_versions"),
 ]
