@@ -31,6 +31,9 @@ test('setup page and config render', async () => {
   assert.ok(!html.includes('Demo mode'));
   assert.ok(!html.includes('manual setup'));
   assert.ok(!html.includes('OCR'));
+  assert.ok(html.includes('function installReadyForShortcut()'));
+  assert.ok(html.includes('!configurationReadyForTest()||!state.automationOn'));
+  assert.ok(html.includes('Finish setup and turn on the Message automation before testing Banger.'));
 });
 
 test('signed shortcut route serves the signed installer from KV', async () => {

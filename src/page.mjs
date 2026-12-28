@@ -360,6 +360,12 @@ function testResultPassed(value){
   const match=String(value||'').match(/^banger-result:(\\d+):(\\d+)$/);
   return !!match&&(Number(match[1])>0||Number(match[2])>0);
 }
+function installReadyForShortcut(){
+  return !!(state.service&&state.connected&&state.installStarted&&state.installed);
+}
+function configurationReadyForTest(){
+  return installReadyForShortcut()&&state.configured&&(state.service==='apple'||!!installToken);
+}
 function render(){
   document.body.classList.toggle('setup-started',!!state.service);
   const info=stepInfo();
@@ -452,9 +458,15 @@ const outcome=(pathParts[1]==='setup'&&pathParts[2]?decodeURIComponent(pathParts
 const shortcutResult=pageQuery.get('result')||'';
 if(outcome){
   if(outcome==='configured'){
-    state.configured=true;state.installed=true;saveState();toast('Banger setup finished.');
+    if(installReadyForShortcut()&&(state.service==='apple'||installToken)){
+      state.configured=true;state.installed=true;saveState();toast('Banger setup finished.');
+    }else{
+      toast('Finish the earlier setup steps before running the Banger setup shortcut.');
+    }
   }else if(outcome==='tested'){
-    if(testResultPassed(shortcutResult)){
+    if(!configurationReadyForTest()||!state.automationOn){
+      toast('Finish setup and turn on the Message automation before testing Banger.');
+    }else if(testResultPassed(shortcutResult)){
       state.tested=true;state.done=true;saveState();toast('Test song sent through Banger.');
     }else{
       toast('Banger finished, but the test song did not reach the playlist. Try again.');
