@@ -326,7 +326,7 @@ A small feature-based `{trained['selected']}` binary classifier. Input is two st
 
 Pairs are deterministic synthetic renderings and mutations of public catalog rows: formatting-positive pairs and hard negatives for remix, live, acoustic, sped-up/slowed, remaster, radio/extended edit, instrumental, karaoke, demo, primary artist, featured artist, and unrelated pairs. Train/validation/test are split by disjoint MusicBrainz recording IDs. No Spotify data and no real messages were used.
 
-The held-out test rows use the same transformation families as training but disjoint seed recordings. They measure generalization to unseen catalog rows under this synthetic evaluation, not production traffic; no production-message evaluation exists.
+The held-out test rows use the same transformation families as training but disjoint seed recordings. They measure generalization to unseen catalog rows under this synthetic evaluation, not production traffic; no production-message evaluation exists. Because the labels and trained positives share those transformation families, the comparison with strict rules is partly circular: it is evidence of learned formatting/version generalization, not an independent production accuracy estimate.
 
 ## Held-out results
 
