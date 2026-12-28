@@ -389,8 +389,10 @@ function hasMixedMarker(title) {
   return /[([]\s*mixed\s*[\])]|\bmixed\s*$/i.test(title);
 }
 
-function hasMedleySeparator(title) {
-  return /\s+\/\s+/.test(title);
+function medleyParts(title) {
+  const outsideBrackets = String(title || '').replace(/[([][^\])]*[\])]/g, ' ');
+  if (!/\s+\/\s+/.test(outsideBrackets)) return [];
+  return outsideBrackets.split(/\s+\/\s+/).map((part) => normalize(part)).filter(Boolean);
 }
 
 
@@ -437,7 +439,9 @@ function intendedVersionTypoFlags(title) {
 export function adaptedModelScore(candidate, result) {
   if (normalize(candidate.title) === normalize(result.trackName) && normalize(candidate.artist) === normalize(result.artistName)) return 1;
   if (hasMixedMarker(candidate.title) !== hasMixedMarker(result.trackName)) return 0;
-  if (hasMedleySeparator(candidate.title) !== hasMedleySeparator(result.trackName)) return 0;
+  const wantedMedley = medleyParts(candidate.title);
+  const catalogMedley = medleyParts(result.trackName);
+  if (wantedMedley.length !== catalogMedley.length || wantedMedley.some((part, index) => part !== catalogMedley[index])) return 0;
   const catalogParsed = parseListing(result.trackName, result.artistName);
   for (const flag of intendedVersionTypoFlags(candidate.title)) {
     if (!catalogParsed.flags.has(flag)) return 0;
