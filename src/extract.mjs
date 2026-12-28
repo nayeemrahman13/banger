@@ -1,4 +1,4 @@
-import { featureVector, parseListing, scoreFeatureVector, scoreSongPair, SONG_MODEL_THRESHOLD } from './song-model.mjs';
+import { featureVector, parseListing, scoreFeatureVector, scoreSongPair, versionFlags, SONG_MODEL_THRESHOLD } from './song-model.mjs';
 const URL_RE = /https?:\/\/[^\s<>"'()\]]+/gi;
 const SPOTIFY_TRACK_RE = /(?:open\.spotify\.com\/(?:[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]+)/i;
 function isAppleMusicHost(host) {
@@ -335,7 +335,19 @@ function stripFeaturedCredit(value) {
   return String(value || '').replace(/\s*[\[(]([^\])]*\b(?:feat(?:uring)?|ft)\b[^\])]*)[\])]/gi, (whole, inner) => {
     const remainder = inner.replace(/\b(?:feat(?:uring)?|ft)\b\.?\s*.*$/i, '').trim();
     return remainder ? ` ${remainder} ` : ' ';
-  }).replace(/\s+(?:feat(?:uring)?|ft)\.?\s+.*$/i, ' ').replace(/\s+/g, ' ').trim();
+  }).replace(/\s+(?:feat(?:uring)?|ft)\.?\s+(.+)$/i, (whole, tail) => {
+    const preserved = [];
+    let rest = tail;
+    for (;;) {
+      const trailing = rest.match(/\s*([\[(][^\])]*[\])])\s*$/);
+      if (!trailing) break;
+      const segment = trailing[1].slice(1, -1);
+      if (!versionFlags(segment).size) break;
+      preserved.unshift(trailing[1]);
+      rest = rest.slice(0, trailing.index);
+    }
+    return preserved.length ? ` ${preserved.join(' ')} ` : ' ';
+  }).replace(/\s+/g, ' ').trim();
 }
 
 function collapseLiveVersionDetails(value) {

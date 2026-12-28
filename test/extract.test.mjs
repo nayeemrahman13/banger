@@ -233,6 +233,13 @@ test('guest typos and split guest credits still validate', async () => {
   assert.deepEqual(split.songs.map((song) => [song.title, song.catalogId]), [['Base Song (feat. Guest One)', '88']]);
 });
 
+
+test('unbracketed feature stripping preserves following version markers', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song ft. Guest (Live)', artistName: 'Main Artist', trackId: 89 }]);
+  const result = await extractSongs('Base Song ft. Guest - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs, []);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
