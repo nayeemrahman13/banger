@@ -98,7 +98,7 @@ def strip_version_segments(title: object, *, strip_features: bool = True) -> str
 
     text = BRACKET_RE.sub(replace_bracket, text)
     text = re.sub(
-        r"\s+-\s+(?=[^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b).*$",
+        r"\s+-\s+(?=[^\-]*\b(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b).*$",
         " ",
         text,
         flags=re.IGNORECASE,
@@ -171,7 +171,7 @@ def version_years(title: object) -> frozenset[str]:
     chunks = [segment for segment in bracket_segments(title) if version_flags(segment)]
     dashed = canonical_dashes(title)
     dash = re.search(
-        r"\s+-\s+([^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
+        r"\s+-\s+([^\-]*\b(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
         dashed,
         flags=re.IGNORECASE,
     )
@@ -190,7 +190,7 @@ def version_detail_tokens(title: object) -> frozenset[str]:
             chunks.append(segment)
     dashed = canonical_dashes(title)
     dash = re.search(
-        r"\s+-\s+([^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
+        r"\s+-\s+([^\-]*\b(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
         dashed,
         flags=re.IGNORECASE,
     )
