@@ -395,7 +395,24 @@ function requestedFeaturesSatisfied(candidate, result) {
   const catalogCreditParts = splitCatalogArtistCredit(result.artistName)
     .flatMap((part) => part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean));
   const catalogPeople = [...catalog.featuredArtists, ...catalogCreditParts];
-  return requestedNames.every((person) => catalogPeople.some((catalogPerson) => personMatchesApproximately(person, catalogPerson)));
+  const uniqueRequestedNames = [...new Map(requestedNames.map((person) => [normalize(person), person])).values()];
+  const memo = new Map();
+  const canMatch = (index, usedMask) => {
+    if (index === uniqueRequestedNames.length) return true;
+    const key = `${index}:${usedMask}`;
+    if (memo.has(key)) return memo.get(key);
+    for (let catalogIndex = 0; catalogIndex < catalogPeople.length; catalogIndex += 1) {
+      const mask = 1 << catalogIndex;
+      if ((usedMask & mask) || !personMatchesApproximately(uniqueRequestedNames[index], catalogPeople[catalogIndex])) continue;
+      if (canMatch(index + 1, usedMask | mask)) {
+        memo.set(key, true);
+        return true;
+      }
+    }
+    memo.set(key, false);
+    return false;
+  };
+  return canMatch(0, 0);
 }
 
 function guardCoreTitle(title, artist) {
