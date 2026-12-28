@@ -1,20 +1,23 @@
 case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
-original_vs_acoustic,0,1,0.7507776351684278,Acoustic Track,Sight of Emptiness,Acoustic Track — Unplugged,Sight of Emptiness
-same_recording_formatting,1,0,0.3267493774242538,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
-same_recording_formatting,1,0,0.40870501586565794,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
-same_recording_formatting,1,0,0.22456997889712266,"How Can I Fall (Live, Chicago 2015)",Mandy & Randy,"How Can I Fall (Live, Chicaog 2015)",Randy & Mandy
-same_recording_formatting,1,0,0.05443504927108503,Knight's Quest (Dwarven remix),SIRCH,Knight's Quest (Dwarvne remix),SIRCH
-same_recording_formatting,1,0,0.09629604563948735,i had an old coat (club collectiev remix),Sally Rogers and Claudia Schmidt,i had an old coat (club collective remix),"Sally  Rogers,  Claudia  Schmidt"
-collaborator_substitution,0,1,0.6890795711095399,my ann elizer,Arthur F Collins and Samuel H Dudley and Ancient City Quartette and Orchestra,my ann elizer,Arthur F. Collins and Samuel H. Dudley and Ancient City Quartette and yohine
-original_vs_demo,0,1,0.6579179392469954,My My My (Comin' Apart) (Bootleg mix) — ft. Gary Wright,G & G,My My My (Comin’ Apart) (Bootleg mix) (Demo),G x G feat. Gary Wright
-collaborator_substitution,0,1,0.8375574291742719,born to run,Bruce Springsteen x The E Street Band,Born to Run,bruce springsteen ad infinitum
-same_recording_formatting,1,0,0.05066124304005652,Cymbolic (Club Collective Remix),Peter William Kneser,Cymbolic (Club Clolective Remix),Peter William Kneser
-same_recording_formatting,1,0,1.6992948175555335e-06,,Flabaire,???,Flabaire
-same_recording_formatting,1,0,0.007843522944277497,Part One (Live in Manchester),The  Tiger  Lillies,Part One (Live in Macnhester),The Tiger Lillies
-same_recording_formatting,1,0,0.4011638432043679,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
-collaborator_substitution,0,1,0.9472056096348472,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
-same_recording_formatting,1,0,0.003044532263878567,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
-same_recording_formatting,1,0,0.042323212598042996,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
-original_vs_demo,0,1,0.7626192457887848,Three Hundred Pounds of Joy — feat. Rebirth Brass Band,The Kenny Wayne Shepherd Band,Three Hundred Pounds of Joy (Demo),The Kenny Wayne Shepherd Band ft. Rebirth Brass Band
-musicbrainz_visible_version_pair,0,1,0.8902719205290827,Flash Pipe (60 second version),Thomas Schneider,Flash Pipe (30 second version),Thomas Schneider
-musicbrainz_visible_version_pair,0,1,0.8902719205290827,Little Guy (60 second version),Michael Kakhiani,Little Guy (30 second version),Michael Kakhiani
+same_recording_formatting,1,0,0.8019321087977445,[untitled],WASTE,[untitled],W.A.S.T.E.
+same_recording_formatting,1,0,0.35889925668528555,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
+same_recording_formatting,1,0,0.3333378682565844,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Collective Remix)",žoržs  siksna,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Coollective Remix)",Žoržs Siksna
+same_recording_formatting,1,0,0.8019321087977445,[untitled],WASTE,[untitled],w.a.s.t.e.
+same_recording_formatting,1,0,0.28564547974693183,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
+same_recording_formatting,1,0,0.826031732462812,Han som reiste (2007 A.Y.P. s) (Live in Toronto),Winter Depression feat Lust,Han som reiste (2007 A.Y.P. s) (Live in Torono),Winter Depression featuring Lust
+same_recording_formatting,1,0,0.7531692266154327,Smiel Smile,蒼井樹 (CV.木村良平) x FORTUNA ALL STARS,smile smile,FORTUNA ALL STARS and 蒼井樹 (CV木村良平)
+same_recording_formatting,1,0,0.6388092480093794,متل الكذب,Samir Sargon,متل الكذب,"Sargon, Samir"
+same_recording_formatting,1,0,0.1205292089994285,"How Can I Fall (Live, Chicago 2015)",Mandy & Randy,"How Can I Fall (Live, Chicaog 2015)",Randy & Mandy
+same_recording_formatting,1,0,0.7660403061484495,as one (club collective rework),abingdon boys school,As One (Club Collecitve Rework),abiingdon boys school
+same_recording_formatting,1,0,0.04863052845046448,Knight's Quest (Dwarven remix),SIRCH,Knight's Quest (Dwarvne remix),SIRCH
+same_recording_formatting,1,0,0.0403381547422459,i had an old coat (club collectiev remix),Sally Rogers and Claudia Schmidt,i had an old coat (club collective remix),"Sally  Rogers,  Claudia  Schmidt"
+same_recording_formatting,1,0,0.046014010498014665,Cymbolic (Club Collective Remix),Peter William Kneser,Cymbolic (Club Clolective Remix),Peter William Kneser
+same_recording_formatting,1,0,4.211764174283347e-06,,Flabaire,???,Flabaire
+same_recording_formatting,1,0,0.2941103307943693,Feel  It  (Club  Collective  Rework),The  Tamperer  feat.  Maya,Feel It (Club Clolective Rework),The Tamperer feat Maya
+same_recording_formatting,1,0,0.0073244672835949785,Part One (Live in Manchester),The  Tiger  Lillies,Part One (Live in Macnhester),The Tiger Lillies
+same_recording_formatting,1,0,0.019631391460546065,Sasita (60 second version),Javier Fioramonti & Toby Herschmann,Salsita (60 secnod version),Javier Fioramonti and Toby Herschmann
+same_recording_formatting,1,0,0.5537300944750185,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
+collaborator_substitution,0,1,0.9575392863714699,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
+same_recording_formatting,1,0,0.0007331785511112512,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
+same_recording_formatting,1,0,0.8505536002824601,Last (Demo Version),Redshift,Last (Demo),Redshift
+same_recording_formatting,1,0,0.05378823498401799,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
