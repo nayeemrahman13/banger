@@ -167,7 +167,7 @@ def write_error_examples(path: Path, df: pd.DataFrame, scores: np.ndarray, predi
 def train(args: argparse.Namespace) -> dict:
     root = Path(args.output_dir)
     root.mkdir(parents=True, exist_ok=True)
-    data_dir = Path(args.data_dir)
+    data_dir = Path(args.data_dir).expanduser()
     catalog_path = extract_catalog(data_dir, sample_lt=args.sample_lt)
     catalog = load_catalog(catalog_path)
     pair_paths = synthesize_datasets(
