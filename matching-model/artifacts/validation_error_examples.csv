@@ -1,27 +1,19 @@
 case_type,label,prediction,score,title_a,artist_a,title_b,artist_b
-same_recording_formatting,1,0,0.15585032864657739,The Silver Bell (Live Berlin 2021),faith x the muse,The  Silver  Bell  (Live  Berlin  2021),Fiath and the Muse
-same_recording_formatting,1,0,0.6311854631584496,Pure  and  Easy  (Live  Chiicago  2004),pete townshend,pure and easy (live cicago 2004),Pete Townshend
-same_recording_formatting,1,0,0.5559914494153176,حسيت بدفا قلبك,Samir Sargon,حسيت بدفا قلبك,"sargon, samir"
-collaborator_substitution,0,1,0.9962670164971122,夜道の浮雲(Instrumental) – ft. 2,LILY and YU,夜道の浮雲(Instrumental),LILY x Fanesky feat 2
-same_recording_formatting,1,0,0.2553978637154979,Nia’s Barndance & Cúlfhionn March,"Dermot Byrne, Éamonn Coyne, John Doyle",Nia’s Barnadnce & Cúlfhionn March,John Doyle and Éamonn Coyne and Dermot Byrne
-same_recording_formatting,1,0,0.02026934701034768,revamp (live in glastonbury),Polyrhythm Addicts,Revamp (Live in Glastnobury),polyrhythm addicts
-same_recording_formatting,1,0,0.5559914494153176,متل الكذب,Samir Sargon,متل الكذب,"Sargon, Samir"
-same_recording_formatting,1,0,0.013857537414153897,[untitled],WASTE,[untitled],w.a.s.t.e.
-same_recording_formatting,1,0,0.12663233710057564,"Picture Me Rollin’ (Live, London 2015)",Miko517,"Picture Me Rollin’ (Live, Londno 2015)",Miko517
-same_recording_formatting,1,0,0.006695223218949049,Prošel jsem hlubokým lesem - Live in London,Jaromír Nohavica,Prošel jsem hlubokým lesem - Live in Londno,Jaromír Nohavica
-same_recording_formatting,1,0,0.019007679413674414,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold
-same_recording_formatting,1,0,0.09924951736714344,Necrotriumph (Live in Meixco City),Hexekration Rites,Necrotriumph (Live in Mexico City),Hexekration Rites
-same_recording_formatting,1,0,0.09034001289445176,In Those Timse,sup,In Those Times,S.U.P.
-same_recording_formatting,1,0,0.19010039573997417,Trance Express (30 seocnd version),"Dean Barrett, Judy Whittaker",Trance Express (30 second version),Judy Whittaker x Dean Barrett
-same_recording_formatting,1,0,0.0563334507557695,Vorhang auf (automaticrmx),Anajo,Vorhang auf (auto.matic.rmx),anajo
-same_recording_formatting,1,0,0.5754029382830833,Tumbling Dice - Live in Amsterdam,The Rolling Stones,Tumbling Dice — Live in Amstredam,The Rolling Stones
-same_recording_formatting,1,0,0.054300670704159865,"goodbye  (live,  paris  2019)",Joi Cardwell,"Goodbye (Live, Parsi 2019)",Joi Cardwell
-collaborator_substitution,0,1,0.960649343006082,"Baby, Won’t You Please Come Home",Count Basie His Orchestra,Baby Won’t You Please Come Home,count basie and max sedgley
-same_recording_formatting,1,0,0.7284685506750194,Bad Dreams,Kool Keith Thetan,Bad Draems,"Kool Ketih, Thetan"
-same_recording_formatting,1,0,0.37037098200412955,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
-same_recording_formatting,1,0,4.891262516133112e-06,Get That Rhythm Right,!!!,Get That Rhythm Right,!!!
-collaborator_substitution,0,1,0.9945516732389181,Love Has Gone,Dave Armstrong Redroche feat H—Boogie,Love Has Gone,Dave Armstrong & GOHV feat H–Boogie
-same_recording_formatting,1,0,0.12903479314460545,Guilty (Single Edit),Ella Fitzgerald Eddie Heywood His Orchestra feat Fine Friday,Guilty (Single Edit) — featuring Fine Friday,"Ella Fitzgerald, Eddie Heywood, His Orchestra"
-same_recording_formatting,1,0,0.42856612635369623,Nixon in China: Act I Scene III: Cheers - featuring Jess Mcdonough,Thomas Hammons James Maddalena Carolann Page Sanford Sylvan Orchestra of St Luke’s Edo de Waart,"Nixon in China: Act I, Scene III: Cheers",Thomas Hammons x James Maddalena x Carolann Page x Sanford Sylvan x Orchestra of St. Luke’s x Edo de Waart featuring Jess Mcdonough
-same_recording_formatting,1,0,0.023852544896364788,Indie (Live in Chicgao),Rachid Taha,Indie (Live in Chicago),Rachid  Taha
-same_recording_formatting,1,0,0.4434945635093634,"Hôtel de ville - Live, Pairs 2015",Nicolas Matton,"hôtel de ville - live, paris 2015",Nicolas Matton
+same_recording_formatting,1,0,0.4534992057575673,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),scoper and bubba feat kkfs,I‘m Satisfied (Kirby & Aruba remix - Jackspot edit),Scoper & Bbuba feat KKFS
+same_recording_formatting,1,0,0.4904922928992719,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Collective Remix)",žoržs  siksna,"So ihr mich von ganzem Herzen suchet (""Elias"") (Club Coollective Remix)",Žoržs Siksna
+same_recording_formatting,1,0,0.1901793954921114,On the Street Where You Live,Lenrer x Loewe,On the Street Where You Live,Lerner & Loewe
+same_recording_formatting,1,0,0.8098909006084158,Han som reiste (2007 A.Y.P. s) (Live in Toronto),Winter Depression feat Lust,Han som reiste (2007 A.Y.P. s) (Live in Torono),Winter Depression featuring Lust
+same_recording_formatting,1,0,0.7279108274143877,متل الكذب,Samir Sargon,متل الكذب,"Sargon, Samir"
+same_recording_formatting,1,0,0.19330713938992888,"How Can I Fall (Live, Chicago 2015)",Mandy & Randy,"How Can I Fall (Live, Chicaog 2015)",Randy & Mandy
+same_recording_formatting,1,0,0.8035226829970251,Serenade (featuring Palo Chodelka),R.I.O.,Serenade,RIO featuring Palo Chodelka
+same_recording_formatting,1,0,0.6477858077191736,as one (club collective rework),abingdon boys school,As One (Club Collecitve Rework),abiingdon boys school
+same_recording_formatting,1,0,0.050010151383697084,Knight's Quest (Dwarven remix),SIRCH,Knight's Quest (Dwarvne remix),SIRCH
+same_recording_formatting,1,0,0.056473829645775894,i had an old coat (club collectiev remix),Sally Rogers and Claudia Schmidt,i had an old coat (club collective remix),"Sally  Rogers,  Claudia  Schmidt"
+same_recording_formatting,1,0,0.050413605542785504,Cymbolic (Club Collective Remix),Peter William Kneser,Cymbolic (Club Clolective Remix),Peter William Kneser
+same_recording_formatting,1,0,2.1028611661813237e-06,,Flabaire,???,Flabaire
+same_recording_formatting,1,0,0.26100513822403215,Nia’s Barndance & Cúlfhionn March,"Dermot Byrne, Éamonn Coyne, John Doyle",Nia’s Barnadnce & Cúlfhionn March,John Doyle and Éamonn Coyne and Dermot Byrne
+same_recording_formatting,1,0,0.008369037172211704,Part One (Live in Manchester),The  Tiger  Lillies,Part One (Live in Macnhester),The Tiger Lillies
+same_recording_formatting,1,0,0.2546230618586663,Katteda,Manicka Vinayagam and Tippu and Gemon and Rimy Tomy,Kattedda,Manicka  Vinayagam  Tippu  Gemon  Rimy  Tomy
+collaborator_substitution,0,1,0.9580770185766766,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »",Vesselina Kasarova Anthony Michaels‐Moore Francesco Piccoli Münchner Rundfunkorchester Marcello Viotti,"La Favorite: Acte II, Scène 1. « Jardins de l’Alcazar »","Vesselina Kasarova, Anthony Michaels‐Moore, Francesco Piccoli, Münchner Rundfunkorchester, Íse"
+same_recording_formatting,1,0,0.0011174507820670941,opening fanfare,Morris Concert Band Ransome Marles Work Band Yorkshire Imperial Metals Band Camborne Town Band Harry Mortimer,Opening Fanfare,Harry Mortimer x Camborne Town Band x Yorkshire Imperial Metals Band x Marles Work Band x Ransome x Morris Concert Band
+same_recording_formatting,1,0,0.06266845296611465,in the spotlight,David Arnold Paul Hart,In the Spotlight,Paul Hart David Arnold

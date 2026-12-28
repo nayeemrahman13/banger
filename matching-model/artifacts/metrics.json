@@ -2,156 +2,156 @@
   "best_existing_model": {
     "batch_speed": {
       "batch_size": 24,
-      "microseconds_per_pair": 5815.5216216666,
+      "microseconds_per_pair": 5672.785979334245,
       "pairs": 3000,
-      "seconds": 17.4465648649998
+      "seconds": 17.018357938002737
     },
     "challenge": {
-      "accuracy": 0.868421052631579,
-      "f1": 0.8,
-      "fn": 3,
-      "fp": 2,
-      "precision": 0.8333333333333334,
-      "recall": 0.7692307692307693,
-      "tn": 23,
-      "tp": 10
+      "accuracy": 0.8333333333333334,
+      "f1": 0.7586206896551724,
+      "fn": 4,
+      "fp": 3,
+      "precision": 0.7857142857142857,
+      "recall": 0.7333333333333333,
+      "tn": 24,
+      "tp": 11
     },
     "model_name": "cross-encoder/ms-marco-MiniLM-L6-v2",
     "test": {
-      "accuracy": 0.709,
-      "f1": 0.5211190345584201,
-      "fn": 491,
-      "fp": 382,
-      "precision": 0.5542590431738623,
-      "recall": 0.4917184265010352,
-      "tn": 1652,
-      "tp": 475
+      "accuracy": 0.715,
+      "f1": 0.57356608478803,
+      "fn": 372,
+      "fp": 483,
+      "precision": 0.5434782608695652,
+      "recall": 0.6071805702217529,
+      "tn": 1570,
+      "tp": 575
     },
     "test_rows": 3000,
-    "threshold_tuned_on_validation": 0.9998768783369542,
-    "total_eval_seconds_including_download_and_validation": 32.887725389000025,
-    "validation_accuracy_at_threshold": 0.7127777777777777
+    "threshold_tuned_on_validation": 0.9998423576362417,
+    "total_eval_seconds_including_download_and_validation": 32.66496493899831,
+    "validation_accuracy_at_threshold": 0.7172222222222222
   },
   "candidate_validation": {
     "hist_gradient_boosting": {
-      "accuracy": 0.9987733534629175,
-      "f1": 0.998140200286123,
-      "fit_seconds": 1.4102518579998105,
-      "fn": 23,
-      "fp": 3,
-      "precision": 0.9995702005730659,
-      "recall": 0.9967142857142857,
-      "threshold": 0.7861065781216966,
-      "tn": 14193,
-      "tp": 6977
+      "accuracy": 0.9991509433962265,
+      "f1": 0.9987128146453089,
+      "fit_seconds": 1.6865395380009431,
+      "fn": 17,
+      "fp": 1,
+      "precision": 0.9998568155784651,
+      "recall": 0.9975714285714286,
+      "threshold": 0.8602316265668505,
+      "tn": 14199,
+      "tp": 6983
     },
     "logistic_regression": {
-      "accuracy": 0.9841479524438573,
-      "f1": 0.9760751922529194,
-      "fit_seconds": 1.7167179910002233,
-      "fn": 146,
-      "fp": 190,
-      "precision": 0.9730266893810335,
-      "recall": 0.9791428571428571,
-      "threshold": 0.28689372539520264,
-      "tn": 14006,
-      "tp": 6854
+      "accuracy": 0.9961792452830188,
+      "f1": 0.9942064230026464,
+      "fit_seconds": 0.7830478860014409,
+      "fn": 50,
+      "fp": 31,
+      "precision": 0.9955593754476436,
+      "recall": 0.9928571428571429,
+      "threshold": 0.5273949503898621,
+      "tn": 14169,
+      "tp": 6950
     }
   },
   "data": {
-    "baseline_reference": "Banger prototype branch devin/1766466040-banger-prototype at 48c2fec67913002e0553d8fc10ea2d5c66992866 (src/extract.mjs Apple scorer and src/spotify.mjs substring scorer)",
+    "baseline_reference": "Banger live worker branch devin/1766466040-banger-prototype at c3167e5e573f5b658a6854de66ed07c01b38a367 (src/extract.mjs Apple scorer and src/spotify.mjs substring scorer)",
     "catalog_rows": 156906,
-    "challenge_rows": 38,
+    "challenge_rows": 42,
     "license_note": "MusicBrainz core recording and artist-credit metadata is CC0/public-domain per https://musicbrainz.org/doc/MusicBrainz_Database#License. The Hugging Face mirror contains other supplementary tables under CC-BY-NC-SA, but this training pipeline downloads and uses only the core recording and artist_credit tables. No Spotify data or real user messages are used.",
-    "positive_rate_test": 0.329908568196814,
-    "positive_rate_train": 0.3306201489365052,
+    "positive_rate_test": 0.32983084389577344,
+    "positive_rate_train": 0.33060713639118694,
     "split_method": "recording_id modulo disjoint train/validation/test; no seed recording appears in more than one split",
-    "test_rows": 21218,
-    "train_rows": 127034,
-    "validation_rows": 21196
+    "test_rows": 21223,
+    "train_rows": 127039,
+    "validation_rows": 21200
   },
   "fast_baselines": {
     "banger_documented_rules_challenge": {
-      "accuracy": 0.9736842105263158,
-      "f1": 0.962962962962963,
+      "accuracy": 0.9761904761904762,
+      "f1": 0.967741935483871,
       "fn": 0,
       "fp": 1,
-      "precision": 0.9285714285714286,
+      "precision": 0.9375,
       "recall": 1.0,
-      "tn": 24,
-      "tp": 13
+      "tn": 26,
+      "tp": 15
     },
     "banger_documented_rules_test": {
-      "accuracy": 0.9302479027241022,
-      "f1": 0.8838851404362154,
-      "fn": 1367,
-      "fp": 113,
-      "precision": 0.9803341454925165,
-      "recall": 0.8047142857142857,
-      "tn": 14105,
-      "tp": 5633
+      "accuracy": 0.9379918013475946,
+      "f1": 0.8979528535980149,
+      "fn": 1210,
+      "fp": 106,
+      "precision": 0.98202170963365,
+      "recall": 0.8271428571428572,
+      "tn": 14117,
+      "tp": 5790
     },
     "banger_prototype_apple_scorer_challenge": {
-      "accuracy": 0.47368421052631576,
-      "f1": 0.5454545454545454,
-      "fn": 1,
-      "fp": 19,
-      "precision": 0.3870967741935484,
-      "recall": 0.9230769230769231,
-      "tn": 6,
-      "tp": 12
-    },
-    "banger_prototype_apple_scorer_test": {
-      "accuracy": 0.6038740691865397,
-      "f1": 0.6097776127025396,
-      "fn": 433,
-      "fp": 7972,
-      "precision": 0.4516816837471628,
-      "recall": 0.9381428571428572,
-      "tn": 6246,
-      "tp": 6567
-    },
-    "banger_prototype_spotify_scorer_challenge": {
-      "accuracy": 0.631578947368421,
-      "f1": 0.65,
-      "fn": 0,
-      "fp": 14,
-      "precision": 0.48148148148148145,
-      "recall": 1.0,
-      "tn": 11,
+      "accuracy": 0.6428571428571429,
+      "f1": 0.6341463414634146,
+      "fn": 2,
+      "fp": 13,
+      "precision": 0.5,
+      "recall": 0.8666666666666667,
+      "tn": 14,
       "tp": 13
     },
+    "banger_prototype_apple_scorer_test": {
+      "accuracy": 0.7143193704942751,
+      "f1": 0.6700048984923529,
+      "fn": 845,
+      "fp": 5218,
+      "precision": 0.5411940560977754,
+      "recall": 0.8792857142857143,
+      "tn": 9005,
+      "tp": 6155
+    },
+    "banger_prototype_spotify_scorer_challenge": {
+      "accuracy": 0.6666666666666666,
+      "f1": 0.6818181818181819,
+      "fn": 0,
+      "fp": 14,
+      "precision": 0.5172413793103449,
+      "recall": 1.0,
+      "tn": 13,
+      "tp": 15
+    },
     "banger_prototype_spotify_scorer_test": {
-      "accuracy": 0.6271090583466867,
-      "f1": 0.6176300019331142,
-      "fn": 610,
-      "fp": 7302,
-      "precision": 0.46669588080631025,
-      "recall": 0.9128571428571428,
-      "tn": 6916,
-      "tp": 6390
+      "accuracy": 0.6266786034019696,
+      "f1": 0.6155936150599194,
+      "fn": 656,
+      "fp": 7267,
+      "precision": 0.46609360076408785,
+      "recall": 0.9062857142857143,
+      "tn": 6956,
+      "tp": 6344
     }
   },
   "speed": {
     "documented_rules_single_pair": {
-      "microseconds_per_pair": 216.86992533326094,
+      "microseconds_per_pair": 246.75277566711884,
       "pairs": 3000,
-      "seconds": 0.6506097759997829
+      "seconds": 0.7402583270013565
     },
     "prototype_scorer_single_pair": {
-      "microseconds_per_pair": 142.46136900010242,
+      "microseconds_per_pair": 108.93177566686063,
       "pairs": 3000,
-      "seconds": 0.42738410700030727
+      "seconds": 0.3267953270005819
     },
     "trained_model_batch_end_to_end": {
-      "microseconds_per_pair": 330.3872810001849,
+      "microseconds_per_pair": 370.6100929994136,
       "pairs": 1000,
-      "seconds": 0.3303872810001849
+      "seconds": 0.3706100929994136
     },
     "trained_model_single_pair": {
-      "microseconds_per_pair": 1478.5022724444286,
+      "microseconds_per_pair": 1786.5778617779142,
       "pairs": 4500,
-      "seconds": 6.653260225999929
+      "seconds": 8.039600378000614
     }
   },
   "trained_model": {
@@ -212,6 +212,28 @@
         "tp": 0
       },
       "demo_vs_original": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 1,
+        "tn": 1,
+        "tp": 0
+      },
+      "different_dash_remaster_years": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 1,
+        "tn": 1,
+        "tp": 0
+      },
+      "different_dash_version_numbers": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -409,6 +431,17 @@
         "tn": 1,
         "tp": 0
       },
+      "redundant_acoustic_version": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
       "remaster_vs_original": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -519,6 +552,17 @@
         "tn": 1,
         "tp": 0
       },
+      "symbol_only_artist": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
       "trailing_period": {
         "accuracy": 1.0,
         "f1": 1.0,
@@ -583,8 +627,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 10,
+        "tn": 10,
         "tp": 0
       },
       "acoustic_vs_extended": {
@@ -605,121 +649,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 10,
-        "tn": 10,
+        "rows": 13,
+        "tn": 13,
         "tp": 0
       },
       "acoustic_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "acoustic_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 10,
-        "tn": 10,
-        "tp": 0
-      },
-      "acoustic_vs_radio_edit": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "acoustic_vs_remaster": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 19,
-        "tn": 19,
-        "tp": 0
-      },
-      "acoustic_vs_remix": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "acoustic_vs_slowed": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "acoustic_vs_sped_up": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 15,
-        "tn": 15,
-        "tp": 0
-      },
-      "collaborator_substitution": {
-        "accuracy": 0.9963768115942029,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 5,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 1380,
-        "tn": 1375,
-        "tp": 0
-      },
-      "demo_vs_acoustic": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 16,
-        "tn": 16,
-        "tp": 0
-      },
-      "demo_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "demo_vs_instrumental": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -730,18 +664,7 @@
         "tn": 9,
         "tp": 0
       },
-      "demo_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 15,
-        "tn": 15,
-        "tp": 0
-      },
-      "demo_vs_live": {
+      "acoustic_vs_live": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -752,7 +675,95 @@
         "tn": 16,
         "tp": 0
       },
-      "demo_vs_radio_edit": {
+      "acoustic_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 13,
+        "tn": 13,
+        "tp": 0
+      },
+      "acoustic_vs_remaster": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "acoustic_vs_remix": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 15,
+        "tn": 15,
+        "tp": 0
+      },
+      "acoustic_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 15,
+        "tn": 15,
+        "tp": 0
+      },
+      "acoustic_vs_sped_up": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
+      "collaborator_substitution": {
+        "accuracy": 0.9992947813822285,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 1418,
+        "tn": 1417,
+        "tp": 0
+      },
+      "demo_vs_acoustic": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 12,
+        "tn": 12,
+        "tp": 0
+      },
+      "demo_vs_extended": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
+      "demo_vs_instrumental": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -763,6 +774,39 @@
         "tn": 17,
         "tp": 0
       },
+      "demo_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 18,
+        "tn": 18,
+        "tp": 0
+      },
+      "demo_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 14,
+        "tn": 14,
+        "tp": 0
+      },
+      "demo_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
       "demo_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -770,8 +814,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 13,
+        "tn": 13,
         "tp": 0
       },
       "demo_vs_remix": {
@@ -792,8 +836,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 7,
-        "tn": 7,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
       "demo_vs_sped_up": {
@@ -803,8 +847,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 7,
+        "tn": 7,
         "tp": 0
       },
       "different_feature": {
@@ -814,8 +858,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 1455,
-        "tn": 1455,
+        "rows": 1388,
+        "tn": 1388,
         "tp": 0
       },
       "different_live_details": {
@@ -825,8 +869,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 489,
-        "tn": 489,
+        "rows": 508,
+        "tn": 508,
         "tp": 0
       },
       "different_remaster_details": {
@@ -836,8 +880,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 493,
-        "tn": 493,
+        "rows": 501,
+        "tn": 501,
         "tp": 0
       },
       "different_remix_details": {
@@ -847,8 +891,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 453,
-        "tn": 453,
+        "rows": 514,
+        "tn": 514,
         "tp": 0
       },
       "different_song_same_artist": {
@@ -858,8 +902,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 1389,
-        "tn": 1389,
+        "rows": 1421,
+        "tn": 1421,
         "tp": 0
       },
       "different_version_details": {
@@ -869,8 +913,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 490,
-        "tn": 490,
+        "rows": 474,
+        "tn": 474,
         "tp": 0
       },
       "extended_vs_acoustic": {
@@ -880,44 +924,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 12,
+        "tn": 12,
         "tp": 0
       },
       "extended_vs_demo": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "extended_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 10,
-        "tn": 10,
-        "tp": 0
-      },
-      "extended_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "extended_vs_live": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -928,106 +939,18 @@
         "tn": 17,
         "tp": 0
       },
-      "extended_vs_radio_edit": {
+      "extended_vs_instrumental": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 20,
-        "tn": 20,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
-      "extended_vs_remaster": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "extended_vs_remix": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "extended_vs_slowed": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "extended_vs_sped_up": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "instrumental_vs_acoustic": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "instrumental_vs_demo": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "instrumental_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "instrumental_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 18,
-        "tn": 18,
-        "tp": 0
-      },
-      "instrumental_vs_live": {
+      "extended_vs_karaoke": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1038,7 +961,106 @@
         "tn": 10,
         "tp": 0
       },
-      "instrumental_vs_radio_edit": {
+      "extended_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 15,
+        "tn": 15,
+        "tp": 0
+      },
+      "extended_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 8,
+        "tn": 8,
+        "tp": 0
+      },
+      "extended_vs_remaster": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "extended_vs_remix": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 10,
+        "tn": 10,
+        "tp": 0
+      },
+      "extended_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "extended_vs_sped_up": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 12,
+        "tn": 12,
+        "tp": 0
+      },
+      "instrumental_vs_acoustic": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "instrumental_vs_demo": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 10,
+        "tn": 10,
+        "tp": 0
+      },
+      "instrumental_vs_extended": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 8,
+        "tn": 8,
+        "tp": 0
+      },
+      "instrumental_vs_karaoke": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1049,6 +1071,28 @@
         "tn": 16,
         "tp": 0
       },
+      "instrumental_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
+      "instrumental_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
       "instrumental_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -1056,8 +1100,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 14,
+        "tn": 14,
         "tp": 0
       },
       "instrumental_vs_remix": {
@@ -1089,8 +1133,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 10,
-        "tn": 10,
+        "rows": 13,
+        "tn": 13,
         "tp": 0
       },
       "karaoke_vs_acoustic": {
@@ -1100,66 +1144,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 18,
-        "tn": 18,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
       "karaoke_vs_demo": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "karaoke_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "karaoke_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "karaoke_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "karaoke_vs_radio_edit": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 16,
-        "tn": 16,
-        "tp": 0
-      },
-      "karaoke_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1170,18 +1159,51 @@
         "tn": 14,
         "tp": 0
       },
-      "karaoke_vs_remix": {
+      "karaoke_vs_extended": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 15,
-        "tn": 15,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
-      "karaoke_vs_slowed": {
+      "karaoke_vs_instrumental": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 25,
+        "tn": 25,
+        "tp": 0
+      },
+      "karaoke_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 19,
+        "tn": 19,
+        "tp": 0
+      },
+      "karaoke_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 13,
+        "tn": 13,
+        "tp": 0
+      },
+      "karaoke_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1192,7 +1214,7 @@
         "tn": 16,
         "tp": 0
       },
-      "karaoke_vs_sped_up": {
+      "karaoke_vs_remix": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1201,6 +1223,28 @@
         "recall": 0.0,
         "rows": 13,
         "tn": 13,
+        "tp": 0
+      },
+      "karaoke_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 22,
+        "tn": 22,
+        "tp": 0
+      },
+      "karaoke_vs_sped_up": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 14,
+        "tn": 14,
         "tp": 0
       },
       "live_vs_acoustic": {
@@ -1210,8 +1254,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
+        "rows": 14,
+        "tn": 14,
         "tp": 0
       },
       "live_vs_demo": {
@@ -1221,8 +1265,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 13,
+        "tn": 13,
         "tp": 0
       },
       "live_vs_extended": {
@@ -1243,8 +1287,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 19,
+        "tn": 19,
         "tp": 0
       },
       "live_vs_karaoke": {
@@ -1265,8 +1309,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 18,
+        "tn": 18,
         "tp": 0
       },
       "live_vs_remaster": {
@@ -1276,8 +1320,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 7,
+        "tn": 7,
         "tp": 0
       },
       "live_vs_remix": {
@@ -1287,8 +1331,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 8,
+        "tn": 8,
         "tp": 0
       },
       "live_vs_slowed": {
@@ -1298,8 +1342,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 10,
-        "tn": 10,
+        "rows": 15,
+        "tn": 15,
         "tp": 0
       },
       "live_vs_sped_up": {
@@ -1309,8 +1353,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 16,
-        "tn": 16,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
       "musicbrainz_visible_version_pair": {
@@ -1320,8 +1364,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 218,
-        "tn": 218,
+        "rows": 223,
+        "tn": 223,
         "tp": 0
       },
       "original_vs_acoustic": {
@@ -1331,8 +1375,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 321,
-        "tn": 321,
+        "rows": 325,
+        "tn": 325,
         "tp": 0
       },
       "original_vs_demo": {
@@ -1342,8 +1386,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 334,
-        "tn": 334,
+        "rows": 310,
+        "tn": 310,
         "tp": 0
       },
       "original_vs_extended": {
@@ -1353,8 +1397,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 356,
-        "tn": 356,
+        "rows": 320,
+        "tn": 320,
         "tp": 0
       },
       "original_vs_instrumental": {
@@ -1364,33 +1408,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 329,
-        "tn": 329,
+        "rows": 298,
+        "tn": 298,
         "tp": 0
       },
       "original_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 330,
-        "tn": 330,
-        "tp": 0
-      },
-      "original_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 305,
-        "tn": 305,
-        "tp": 0
-      },
-      "original_vs_radio_edit": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1401,6 +1423,28 @@
         "tn": 331,
         "tp": 0
       },
+      "original_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 323,
+        "tn": 323,
+        "tp": 0
+      },
+      "original_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 336,
+        "tn": 336,
+        "tp": 0
+      },
       "original_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -1408,8 +1452,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 311,
-        "tn": 311,
+        "rows": 330,
+        "tn": 330,
         "tp": 0
       },
       "original_vs_remix": {
@@ -1419,8 +1463,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 333,
-        "tn": 333,
+        "rows": 315,
+        "tn": 315,
         "tp": 0
       },
       "original_vs_slowed": {
@@ -1430,8 +1474,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 285,
-        "tn": 285,
+        "rows": 341,
+        "tn": 341,
         "tp": 0
       },
       "original_vs_sped_up": {
@@ -1441,110 +1485,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 343,
-        "tn": 343,
+        "rows": 355,
+        "tn": 355,
         "tp": 0
       },
       "radio_edit_vs_acoustic": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 9,
-        "tn": 9,
-        "tp": 0
-      },
-      "radio_edit_vs_demo": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 17,
-        "tn": 17,
-        "tp": 0
-      },
-      "radio_edit_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "radio_edit_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 22,
-        "tn": 22,
-        "tp": 0
-      },
-      "radio_edit_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 9,
-        "tn": 9,
-        "tp": 0
-      },
-      "radio_edit_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 6,
-        "tn": 6,
-        "tp": 0
-      },
-      "radio_edit_vs_remaster": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 17,
-        "tn": 17,
-        "tp": 0
-      },
-      "radio_edit_vs_remix": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 16,
-        "tn": 16,
-        "tp": 0
-      },
-      "radio_edit_vs_slowed": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 21,
-        "tn": 21,
-        "tp": 0
-      },
-      "radio_edit_vs_sped_up": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1555,95 +1500,29 @@
         "tn": 10,
         "tp": 0
       },
-      "remaster_vs_acoustic": {
+      "radio_edit_vs_demo": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 20,
-        "tn": 20,
+        "rows": 5,
+        "tn": 5,
         "tp": 0
       },
-      "remaster_vs_demo": {
+      "radio_edit_vs_extended": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 21,
+        "tn": 21,
         "tp": 0
       },
-      "remaster_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 16,
-        "tn": 16,
-        "tp": 0
-      },
-      "remaster_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 19,
-        "tn": 19,
-        "tp": 0
-      },
-      "remaster_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "remaster_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "remaster_vs_radio_edit": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 9,
-        "tn": 9,
-        "tp": 0
-      },
-      "remaster_vs_remix": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "remaster_vs_slowed": {
+      "radio_edit_vs_instrumental": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1654,7 +1533,62 @@
         "tn": 13,
         "tp": 0
       },
-      "remaster_vs_sped_up": {
+      "radio_edit_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 15,
+        "tn": 15,
+        "tp": 0
+      },
+      "radio_edit_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
+      "radio_edit_vs_remaster": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 18,
+        "tn": 18,
+        "tp": 0
+      },
+      "radio_edit_vs_remix": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
+      "radio_edit_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "radio_edit_vs_sped_up": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1663,6 +1597,116 @@
         "recall": 0.0,
         "rows": 14,
         "tn": 14,
+        "tp": 0
+      },
+      "remaster_vs_acoustic": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "remaster_vs_demo": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 9,
+        "tn": 9,
+        "tp": 0
+      },
+      "remaster_vs_extended": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "remaster_vs_instrumental": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 14,
+        "tn": 14,
+        "tp": 0
+      },
+      "remaster_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 14,
+        "tn": 14,
+        "tp": 0
+      },
+      "remaster_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
+      "remaster_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 12,
+        "tn": 12,
+        "tp": 0
+      },
+      "remaster_vs_remix": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 15,
+        "tn": 15,
+        "tp": 0
+      },
+      "remaster_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 12,
+        "tn": 12,
+        "tp": 0
+      },
+      "remaster_vs_sped_up": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
         "tp": 0
       },
       "remix_vs_acoustic": {
@@ -1683,11 +1727,44 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
+        "rows": 13,
+        "tn": 13,
+        "tp": 0
+      },
+      "remix_vs_extended": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
         "rows": 9,
         "tn": 9,
         "tp": 0
       },
-      "remix_vs_extended": {
+      "remix_vs_instrumental": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
+      "remix_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 11,
+        "tn": 11,
+        "tp": 0
+      },
+      "remix_vs_live": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1698,106 +1775,7 @@
         "tn": 10,
         "tp": 0
       },
-      "remix_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 17,
-        "tn": 17,
-        "tp": 0
-      },
-      "remix_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "remix_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 21,
-        "tn": 21,
-        "tp": 0
-      },
       "remix_vs_radio_edit": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 19,
-        "tn": 19,
-        "tp": 0
-      },
-      "remix_vs_remaster": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "remix_vs_slowed": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 17,
-        "tn": 17,
-        "tp": 0
-      },
-      "remix_vs_sped_up": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 17,
-        "tn": 17,
-        "tp": 0
-      },
-      "same_recording_formatting": {
-        "accuracy": 0.9971428571428571,
-        "f1": 0.9985693848354792,
-        "fn": 20,
-        "fp": 0,
-        "precision": 1.0,
-        "recall": 0.9971428571428571,
-        "rows": 7000,
-        "tn": 0,
-        "tp": 6980
-      },
-      "same_title_different_primary": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 1379,
-        "tn": 1379,
-        "tp": 0
-      },
-      "slowed_vs_acoustic": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1808,62 +1786,7 @@
         "tn": 18,
         "tp": 0
       },
-      "slowed_vs_demo": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
-        "tp": 0
-      },
-      "slowed_vs_extended": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 13,
-        "tn": 13,
-        "tp": 0
-      },
-      "slowed_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 14,
-        "tn": 14,
-        "tp": 0
-      },
-      "slowed_vs_karaoke": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 9,
-        "tn": 9,
-        "tp": 0
-      },
-      "slowed_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 15,
-        "tn": 15,
-        "tp": 0
-      },
-      "slowed_vs_radio_edit": {
+      "remix_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1874,6 +1797,127 @@
         "tn": 20,
         "tp": 0
       },
+      "remix_vs_slowed": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 13,
+        "tn": 13,
+        "tp": 0
+      },
+      "remix_vs_sped_up": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
+      "same_recording_formatting": {
+        "accuracy": 0.9981428571428571,
+        "f1": 0.9990705655251304,
+        "fn": 13,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.9981428571428571,
+        "rows": 7000,
+        "tn": 0,
+        "tp": 6987
+      },
+      "same_title_different_primary": {
+        "accuracy": 0.999275887038378,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 1381,
+        "tn": 1380,
+        "tp": 0
+      },
+      "slowed_vs_acoustic": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 17,
+        "tn": 17,
+        "tp": 0
+      },
+      "slowed_vs_demo": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 18,
+        "tn": 18,
+        "tp": 0
+      },
+      "slowed_vs_extended": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 8,
+        "tn": 8,
+        "tp": 0
+      },
+      "slowed_vs_instrumental": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 10,
+        "tn": 10,
+        "tp": 0
+      },
+      "slowed_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 10,
+        "tn": 10,
+        "tp": 0
+      },
+      "slowed_vs_live": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 13,
+        "tn": 13,
+        "tp": 0
+      },
+      "slowed_vs_radio_edit": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 10,
+        "tn": 10,
+        "tp": 0
+      },
       "slowed_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -1881,8 +1925,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 12,
-        "tn": 12,
+        "rows": 13,
+        "tn": 13,
         "tp": 0
       },
       "slowed_vs_remix": {
@@ -1903,8 +1947,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 18,
-        "tn": 18,
+        "rows": 15,
+        "tn": 15,
         "tp": 0
       },
       "sped_up_vs_acoustic": {
@@ -1914,8 +1958,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
+        "rows": 14,
+        "tn": 14,
         "tp": 0
       },
       "sped_up_vs_demo": {
@@ -1925,8 +1969,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 15,
-        "tn": 15,
+        "rows": 9,
+        "tn": 9,
         "tp": 0
       },
       "sped_up_vs_extended": {
@@ -1936,22 +1980,11 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 20,
-        "tn": 20,
+        "rows": 19,
+        "tn": 19,
         "tp": 0
       },
       "sped_up_vs_instrumental": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "sped_up_vs_karaoke": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1962,29 +1995,18 @@
         "tn": 13,
         "tp": 0
       },
+      "sped_up_vs_karaoke": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
+        "tp": 0
+      },
       "sped_up_vs_live": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 23,
-        "tn": 23,
-        "tp": 0
-      },
-      "sped_up_vs_radio_edit": {
-        "accuracy": 1.0,
-        "f1": 0.0,
-        "fn": 0,
-        "fp": 0,
-        "precision": 0.0,
-        "recall": 0.0,
-        "rows": 11,
-        "tn": 11,
-        "tp": 0
-      },
-      "sped_up_vs_remaster": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -1995,7 +2017,7 @@
         "tn": 12,
         "tp": 0
       },
-      "sped_up_vs_remix": {
+      "sped_up_vs_radio_edit": {
         "accuracy": 1.0,
         "f1": 0.0,
         "fn": 0,
@@ -2004,6 +2026,28 @@
         "recall": 0.0,
         "rows": 13,
         "tn": 13,
+        "tp": 0
+      },
+      "sped_up_vs_remaster": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 7,
+        "tn": 7,
+        "tp": 0
+      },
+      "sped_up_vs_remix": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 16,
+        "tn": 16,
         "tp": 0
       },
       "sped_up_vs_slowed": {
@@ -2024,8 +2068,8 @@
         "fp": 0,
         "precision": 0.0,
         "recall": 0.0,
-        "rows": 1397,
-        "tn": 1397,
+        "rows": 1392,
+        "tn": 1392,
         "tp": 0
       }
     },
@@ -2036,8 +2080,8 @@
       "fp": 0,
       "precision": 1.0,
       "recall": 1.0,
-      "tn": 25,
-      "tp": 13
+      "tn": 27,
+      "tp": 15
     },
     "challenge_error_rows": 0,
     "error_example_files": [
@@ -2045,34 +2089,34 @@
       "test_error_examples.csv",
       "challenge_error_examples.csv"
     ],
-    "model_file_bytes": 146932,
+    "model_file_bytes": 183960,
     "selected": "hist_gradient_boosting",
     "test": {
-      "accuracy": 0.9988217551135828,
-      "f1": 0.9982123703968536,
-      "fn": 20,
-      "fp": 5,
-      "precision": 0.9992841803865425,
-      "recall": 0.9971428571428571,
-      "tn": 14213,
-      "tp": 6980
+      "accuracy": 0.9992932196202233,
+      "f1": 0.9989277289298734,
+      "fn": 13,
+      "fp": 2,
+      "precision": 0.9997138360280441,
+      "recall": 0.9981428571428571,
+      "tn": 14221,
+      "tp": 6987
     },
-    "test_error_rows": 25,
-    "threshold": 0.7861065781216966,
+    "test_error_rows": 15,
+    "threshold": 0.8602316265668505,
     "validation": {
-      "accuracy": 0.9987733534629175,
-      "f1": 0.998140200286123,
-      "fn": 23,
-      "fp": 3,
-      "precision": 0.9995702005730659,
-      "recall": 0.9967142857142857,
-      "tn": 14193,
-      "tp": 6977
+      "accuracy": 0.9991509433962265,
+      "f1": 0.9987128146453089,
+      "fn": 17,
+      "fp": 1,
+      "precision": 0.9998568155784651,
+      "recall": 0.9975714285714286,
+      "tn": 14199,
+      "tp": 6983
     },
-    "validation_error_rows": 26
+    "validation_error_rows": 18
   },
   "training_seconds": {
-    "candidate_fitting": 3.300038466999922,
-    "feature_extraction": 60.32411778599999
+    "candidate_fitting": 2.637781544999598,
+    "feature_extraction": 61.98925266199876
   }
 }
