@@ -19,11 +19,11 @@ The test is the same independent MusicBrainz real-listing test from the matcher 
 
 | System | Accuracy | Wrong-version picks | Right-song misses |
 | --- | ---: | ---: | ---: |
-| integrated production matcher | **0.8713 [0.8638, 0.8794]** | **172 / 4,489 (3.83% [2.91%, 4.81%])** | 1,201 / 6,183 (19.42% [18.34%, 20.56%]) |
+| integrated production matcher | **0.8710 [0.8633, 0.8794]** | **176 / 4,489 (3.92% [2.99%, 4.89%])** | 1,201 / 6,183 (19.42% [18.34%, 20.56%]) |
 | strict documented rules | 0.6079 [0.5950, 0.6210] | 188 / 4,489 (4.19%) | 3,996 / 6,183 (64.63%) |
 | Banger live Apple rules | 0.5024 [0.4890, 0.5150] | 5,664 / 8,978 directional cases (63.09%) | 4,956 / 12,366 directional cases (40.08%) |
 
-The integrated matcher is below the 4.2% strict-rule wrong-version ceiling while recovering about 45 points of right-song recall over strict rules. Within negatives, visible wrong-version acceptance is 25 / 4,242 (0.59%); most accepted negatives are ambiguous artist-credit/listing variants with no visible version marker (147 / 247, 59.51%).
+The integrated matcher is below the 4.2% strict-rule wrong-version ceiling while recovering about 45 points of right-song recall over strict rules. Within negatives, visible wrong-version acceptance is 26 / 4,242 (0.61%); most accepted negatives are ambiguous artist-credit/listing variants with no visible version marker (150 / 247, 60.73%).
 
 ## Full Apple catalog searches
 
@@ -47,13 +47,13 @@ The two remaining wrong selections are conservatively counted catalog rows whose
 
 ## Added delay
 
-Median local worker-runtime selection time over five repetitions of all 170 fixture searches:
+Median local worker-runtime selection time over five benchmark runs of all 170 fixture searches (each run itself uses the median of five repetitions):
 
-- current rules: 0.648 ms/search
-- model matcher: 3.096 ms/search
-- added delay: **2.449 ms/search**, or **0.284 ms per catalog candidate**
+- current rules: 0.277 ms/search
+- model matcher: 0.694 ms/search
+- added delay: **0.422 ms/search** on this fixture
 
-This is CPU time only. Apple catalog search network latency is unchanged and is normally much larger than the added CPU time.
+Exact normalized catalog rows use a fast path, so this fixture average is lower than the worst case. Scoring a non-exact catalog pair costs about 0.46 ms; with ten non-exact catalog results, that is about **4.6 ms** of added CPU time. This is CPU time only. Apple catalog search network latency is unchanged and is normally much larger than the added CPU time.
 
 ## Verdict
 
