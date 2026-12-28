@@ -419,7 +419,7 @@ def cluster_bootstrap_intervals(
     *,
     bootstraps: int = 1000,
     seed: int = 20261228,
-) -> dict[str, tuple[float, float]]:
+) -> dict[str, tuple[float | None, float | None]]:
     if not (len(labels) == len(predictions) == len(cluster_ids)):
         raise ValueError("labels, predictions, and cluster ids must have the same length")
     frame = pd.DataFrame({
@@ -457,22 +457,34 @@ def cluster_bootstrap_intervals(
         miss = (positives - positive_correct) / positives
         pick = (negatives - negative_correct) / negatives
 
-    def interval(values: np.ndarray) -> tuple[float, float]:
+    positive_clusters = int((grouped["positives"] > 0).sum())
+    negative_clusters = int(((grouped["total"] - grouped["positives"]) > 0).sum())
+
+    def interval(values: np.ndarray, effective_clusters: int) -> tuple[float | None, float | None]:
         finite = values[np.isfinite(values)]
-        if not len(finite):
-            return 0.0, 0.0
+        if not len(finite) or effective_clusters <= 0:
+            return None, None
         low, high = np.percentile(finite, [2.5, 97.5])
+        # Percentile bootstrap degenerates at an observed boundary: no resample can
+        # contain an event that was never observed. Use the exact two-sided
+        # Clopper-Pearson boundary over independent clusters in that case.
+        if float(low) == float(high):
+            boundary = 0.025 ** (1.0 / effective_clusters)
+            if float(high) >= 1.0:
+                return float(boundary), 1.0
+            if float(low) <= 0.0:
+                return 0.0, float(1.0 - boundary)
         return float(low), float(high)
 
     with np.errstate(invalid="ignore", divide="ignore"):
         recall = positive_correct / positives
         rejection = negative_correct / negatives
     return {
-        "accuracy": interval(accuracy),
-        "right_song_miss": interval(miss),
-        "right_song_recall": interval(recall),
-        "wrong_version_pick": interval(pick),
-        "wrong_version_rejection": interval(rejection),
+        "accuracy": interval(accuracy, cluster_count),
+        "right_song_miss": interval(miss, positive_clusters),
+        "right_song_recall": interval(recall, positive_clusters),
+        "wrong_version_pick": interval(pick, negative_clusters),
+        "wrong_version_rejection": interval(rejection, negative_clusters),
     }
 
 
@@ -489,10 +501,10 @@ def system_metrics(labels: list[int], predictions: list[int], cluster_ids: list[
     else:
         intervals = {
             "accuracy": wilson_interval(correct, total),
-            "right_song_miss": wilson_interval(fn, positives),
-            "right_song_recall": wilson_interval(positives - fn, positives),
-            "wrong_version_pick": wilson_interval(fp, negatives),
-            "wrong_version_rejection": wilson_interval(negatives - fp, negatives),
+            "right_song_miss": wilson_interval(fn, positives) if positives else (None, None),
+            "right_song_recall": wilson_interval(positives - fn, positives) if positives else (None, None),
+            "wrong_version_pick": wilson_interval(fp, negatives) if negatives else (None, None),
+            "wrong_version_rejection": wilson_interval(negatives - fp, negatives) if negatives else (None, None),
         }
         interval_method = "wilson95"
     return {
