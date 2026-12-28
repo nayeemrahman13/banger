@@ -44,7 +44,7 @@ The exact run used for the committed artifacts is described in `artifacts/metric
 
 ## Real catalog evaluation and retraining
 
-`banger_matching.real_eval` builds an independent test set from real MusicBrainz track appearances. Positive pairs are different appearances of one ISRC; negative pairs are recordings with disjoint ISRC sets clustered by normalized core title and primary artist. It excludes pairs overlapping the synthetic train/validation catalog universe and splits connected ISRC/recording components, so held-out listings are entity-disjoint from retraining data. The primary test scope excludes exact same-string different-recording pairs (indistinguishable from title/artist alone) and positive pairs a title-keyed catalog search would not plausibly surface.
+`banger_matching.real_eval` builds an independent test set from real MusicBrainz track appearances. Positive pairs are different appearances of one ISRC; negative pairs are recordings with disjoint ISRC sets clustered by normalized core title and primary artist. It excludes pairs overlapping the synthetic train/validation catalog universe and splits connected ISRC/recording components, so held-out listings are entity-disjoint from retraining data. The primary test scope excludes exact same-string different-recording pairs (indistinguishable from title/artist alone) and positive pairs a title-keyed catalog search would not plausibly surface. Reported intervals are cluster-bootstrapped over those components; because real pair rows are unordered, the directional live Apple scorer is evaluated in both request/catalog orientations.
 
 ```bash
 .venv/bin/python -m banger_matching.real_eval \
