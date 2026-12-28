@@ -134,7 +134,7 @@ def feature_texts(title: object, artist: object) -> list[str]:
     chunks: list[str] = []
     for segment in bracket_segments(title):
         if has_feature_marker(segment):
-            chunks.append(FEATURE_RE.sub(" ", segment))
+            chunks.append(FEATURE_RE.split(segment, maxsplit=1)[1])
     title_text = str(title or "")
     embedded_feature = _feature_outside_brackets(title_text)
     if embedded_feature:

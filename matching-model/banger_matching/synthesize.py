@@ -514,4 +514,5 @@ CHALLENGE_CASES = [
     row("Song - feat. Guest (Band)", "Host", "Song", "Host feat. Guest (Band)", 1, "parenthesized_guest_name"),
     row("Song (Club Mix)", "Artist", "Song (Club Mix Version)", "Artist", 1, "redundant_club_mix_version"),
     row("Song — Acoustic", "Artist", "Song - Acoustic Version", "Artist", 1, "typographic_dash_redundant_version"),
+    row("Song (Live feat. Guest)", "Host", "Song (Live)", "Host feat. Guest", 1, "version_bracket_feature_moved"),
 ]

@@ -30,6 +30,7 @@ CASES = [
     ("Song - feat. Guest (Band)", "Host", "Song", "Host feat. Guest (Band)", True),
     ("Song (Club Mix)", "Artist", "Song (Club Mix Version)", "Artist", True),
     ("Song — Acoustic", "Artist", "Song - Acoustic Version", "Artist", True),
+    ("Song (Live feat. Guest)", "Host", "Song (Live)", "Host feat. Guest", True),
 ]
 
 
