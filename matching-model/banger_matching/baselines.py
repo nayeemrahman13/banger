@@ -215,7 +215,7 @@ def prototype_spotify_match(title_a: object, artist_a: object, title_b: object, 
     score = 0
     if got_title == wanted_title:
         score += 5
-    elif wanted_title and got_title and (wanted_title in got_title or got_title in wanted_title):
+    elif wanted_title in got_title or got_title in wanted_title:
         score += 3
     if score == 0:
         return False, 0
