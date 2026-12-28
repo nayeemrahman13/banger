@@ -247,6 +247,13 @@ test('one catalog guest cannot satisfy two similar requested guests', async () =
   assert.deepEqual(result.songs, []);
 });
 
+
+test('guest names resembling version words do not trigger version filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Base Song', artistName: 'Main Artist · Love', trackId: 91 }]);
+  const result = await extractSongs('Base Song (feat. Love) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Base Song', '91']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

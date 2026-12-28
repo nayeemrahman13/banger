@@ -468,8 +468,9 @@ const VERSION_TYPO_FLAGS = {
 
 function intendedVersionTypoFlags(title) {
   const flags = new Set();
-  for (const match of String(title || '').matchAll(/[([][^\])]*[\])]/g)) {
-    for (const token of normalize(match[0]).split(' ').filter(Boolean)) {
+  for (const match of String(title || '').matchAll(/[([]([^\])]+)[\])]/g)) {
+    const versionText = match[1].replace(/\b(?:feat(?:uring)?|ft|with)\b\.?\s*.*$/i, ' ');
+    for (const token of normalize(versionText).split(' ').filter(Boolean)) {
       for (const [versionWord, flag] of Object.entries(VERSION_TYPO_FLAGS)) {
         if (token !== versionWord && token.length >= 4 && sameLengthOneTypo(token, versionWord)) flags.add(flag);
       }
@@ -498,6 +499,14 @@ export function adaptedModelScore(candidate, result) {
   if (catalog.featuredArtists.length) {
     modelScore = Math.max(modelScore, scoreSongPair(
       candidate.title,
+      candidate.artist,
+      stripFeaturedCredit(result.trackName),
+      result.artistName,
+    ));
+  }
+  if (hasFeaturedCredit(candidate.title) && artistIncludesFeaturedCredit(candidate.title, result.artistName)) {
+    modelScore = Math.max(modelScore, scoreSongPair(
+      stripFeaturedCredit(candidate.title),
       candidate.artist,
       stripFeaturedCredit(result.trackName),
       result.artistName,
