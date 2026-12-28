@@ -407,20 +407,25 @@ def evaluate_dataframe(df: pd.DataFrame, artifact: dict) -> tuple[dict, pd.DataF
     ], dtype=np.float32)
     trained_scores = artifact["estimator"].predict_proba(x)[:, 1]
     trained = [int(score >= artifact["threshold"]) for score in trained_scores]
-    live = [int(prototype_catalog_match(row["title_a"], row["artist_a"], row["title_b"], row["artist_b"])[0]) for row in rows]
+    live_forward = [int(prototype_catalog_match(row["title_a"], row["artist_a"], row["title_b"], row["artist_b"])[0]) for row in rows]
+    live_reverse = [int(prototype_catalog_match(row["title_b"], row["artist_b"], row["title_a"], row["artist_a"])[0]) for row in rows]
     spotify = [int(prototype_spotify_match(row["title_a"], row["artist_a"], row["title_b"], row["artist_b"])[0]) for row in rows]
     strict = [int(documented_rules_match(row["title_a"], row["artist_a"], row["title_b"], row["artist_b"])) for row in rows]
+    live_labels = labels + labels
+    live_predictions = live_forward + live_reverse
     systems = {
-        "trained_small_model": trained,
-        "banger_live_apple_rules": live,
-        "banger_live_spotify_rules_supplementary": spotify,
-        "strict_documented_rules": strict,
+        "trained_small_model": (labels, trained, df.copy()),
+        "banger_live_apple_rules": (live_labels, live_predictions, pd.concat([df, df], ignore_index=True)),
+        "banger_live_spotify_rules_supplementary": (labels, spotify, df.copy()),
+        "strict_documented_rules": (labels, strict, df.copy()),
     }
     results = {}
-    for name, predictions in systems.items():
-        results[name] = system_metrics(labels, predictions)
+    for name, (system_labels, predictions, system_rows) in systems.items():
+        results[name] = system_metrics(system_labels, predictions)
+        if name == "banger_live_apple_rules":
+            results[name]["orientation_note"] = "the directional live scorer is evaluated in both request/catalog orientations because the real pairs are unordered"
         by_case = {}
-        scored = df.copy()
+        scored = system_rows.copy()
         scored["prediction"] = predictions
         for case_type, part in scored.groupby("case_type"):
             by_case[case_type] = {
@@ -431,9 +436,15 @@ def evaluate_dataframe(df: pd.DataFrame, artifact: dict) -> tuple[dict, pd.DataF
     errors = df.copy()
     errors["trained_score"] = trained_scores
     errors["trained_prediction"] = trained
-    errors["live_apple_prediction"] = live
+    errors["live_apple_forward_prediction"] = live_forward
+    errors["live_apple_reverse_prediction"] = live_reverse
     errors["strict_prediction"] = strict
-    errors = errors[(errors["trained_prediction"] != errors["label"]) | (errors["live_apple_prediction"] != errors["label"]) | (errors["strict_prediction"] != errors["label"])]
+    errors = errors[
+        (errors["trained_prediction"] != errors["label"])
+        | (errors["live_apple_forward_prediction"] != errors["label"])
+        | (errors["live_apple_reverse_prediction"] != errors["label"])
+        | (errors["strict_prediction"] != errors["label"])
+    ]
     return results, errors
 
 
@@ -441,7 +452,7 @@ def write_report(path: Path, metrics: dict, *, metrics_name: str = "real_metrics
     lines = [
         "# Real catalog listing evaluation",
         "",
-        "MusicBrainz track appearances are real catalog listings. Positive pairs are different appearances of the same ISRC; negative pairs are different ISRCs with the same normalized core title and primary artist. Labels come from MusicBrainz ISRC/recording identity, not from the training transformations.",
+        "MusicBrainz track appearances are real catalog listings. Positive pairs are different appearances of the same ISRC; negative pairs are different ISRCs with the same normalized core title and primary artist. Labels come from MusicBrainz ISRC/recording identity, not from the training transformations. Because these pairs are unordered, the directional live Apple scorer is evaluated in both request/catalog orientations; its counts are directional evaluation cases.",
         "",
     ]
     data = metrics.get("data") or {}
