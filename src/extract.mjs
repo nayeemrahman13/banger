@@ -382,7 +382,7 @@ function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   const wanted = parseListing(candidate.title, candidate.artist).normCoreTitle;
   const catalog = parseListing(result.trackName, result.artistName).normCoreTitle;
   const shortest = Math.min([...wanted].length, [...catalog].length);
-  return shortest > 4 || wanted === catalog;
+  return shortest > 4 || wanted === catalog || vector[7] >= 0.85;
 }
 
 function hasMixedMarker(title) {

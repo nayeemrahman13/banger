@@ -206,6 +206,16 @@ test('slashes inside live recording dates are not medleys', async () => {
   assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Mr. Brightside (Live at Connect / 2004)', '83']]);
 });
 
+
+test('short-title typos still canonicalize without accepting fragments', async () => {
+  const typoHtml = appleSearchHtml([{ trackName: 'Stay', artistName: 'Zedd & Alessia Cara', trackId: 84 }]);
+  const typo = await extractSongs('Stayy - Zedd & Alessia Cara', { fetchImpl: async () => new Response(typoHtml, { status: 200 }) });
+  assert.deepEqual(typo.songs.map((song) => [song.title, song.catalogId]), [['Stay', '84']]);
+  const fragmentHtml = appleSearchHtml([{ trackName: 'One', artistName: 'U2', trackId: 85 }]);
+  const fragment = await extractSongs('One Tree Hill - U2', { fetchImpl: async () => new Response(fragmentHtml, { status: 200 }) });
+  assert.deepEqual(fragment.songs, []);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
