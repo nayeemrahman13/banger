@@ -174,8 +174,8 @@ def seed_from_row(row) -> Seed:
 
 
 def redundant_version_variant(title: str) -> str:
-    pattern = r"\b(acoustic|unplugged|sped up|instrumental|karaoke|demo)\b(?!\s+version)(?=\s*(?:\)|$))"
-    return re.sub(pattern, lambda match: f"{match.group(1)} Version", title, count=1, flags=re.IGNORECASE)
+    pattern = r"([\(\[]\s*|\s+-\s+)(acoustic|unplugged|sped up|instrumental|karaoke|demo)\b(?!\s+version)(\s*\)|\s*$)"
+    return re.sub(pattern, lambda match: f"{match.group(1)}{match.group(2)} Version{match.group(3)}", title, count=1, flags=re.IGNORECASE)
 
 
 def positive_pair(seed: Seed, rng: random.Random, feature_source: Seed | None = None) -> tuple[tuple[str, str], tuple[str, str], str]:
