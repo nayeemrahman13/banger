@@ -73,12 +73,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 247,
           "wrong_version_pick_rate": 0.5,
@@ -110,12 +110,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 5417,
           "wrong_version_pick_rate": 0.6384959924563886,
@@ -157,12 +157,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -194,12 +194,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -231,12 +231,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         }
@@ -292,27 +292,27 @@
           "correct": 0,
           "accuracy_interval95": [
             0.0,
-            0.0
+            0.023669148372542748
           ],
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 247,
           "wrong_version_pick_rate": 1.0,
           "wrong_version_pick_interval95": [
-            1.0,
+            0.9763308516274573,
             1.0
           ],
           "wrong_version_rejection_interval95": [
             0.0,
-            0.0
+            0.023669148372542748
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -334,12 +334,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 2490,
           "wrong_version_pick_rate": 0.5869872701555869,
@@ -381,12 +381,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -418,12 +418,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -455,12 +455,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         }
@@ -521,12 +521,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 170,
           "wrong_version_pick_rate": 0.6882591093117408,
@@ -558,12 +558,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 18,
           "wrong_version_pick_rate": 0.004243281471004243,
@@ -589,28 +589,28 @@
           "fn": 0,
           "correct": 1670,
           "accuracy_interval95": [
-            1.0,
+            0.9976350989631549,
             1.0
           ],
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
             0.0,
-            0.0
+            0.0023649010368450574
           ],
           "right_song_recall_interval95": [
-            1.0,
+            0.9976350989631549,
             1.0
           ],
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -642,12 +642,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -664,27 +664,27 @@
           "correct": 0,
           "accuracy_interval95": [
             0.0,
-            0.0
+            0.006296666789643246
           ],
           "right_song_missed": 655,
           "right_song_miss_rate": 1.0,
           "right_song_miss_interval95": [
-            1.0,
+            0.9937033332103568,
             1.0
           ],
           "right_song_recall_interval95": [
             0.0,
-            0.0
+            0.006296666789643246
           ],
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         }
@@ -745,12 +745,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 220,
           "wrong_version_pick_rate": 0.8906882591093117,
@@ -782,12 +782,12 @@
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "right_song_recall_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_picked": 123,
           "wrong_version_pick_rate": 0.028995756718528994,
@@ -813,28 +813,28 @@
           "fn": 0,
           "correct": 1670,
           "accuracy_interval95": [
-            1.0,
+            0.9976350989631549,
             1.0
           ],
           "right_song_missed": 0,
           "right_song_miss_rate": 0.0,
           "right_song_miss_interval95": [
             0.0,
-            0.0
+            0.0023649010368450574
           ],
           "right_song_recall_interval95": [
-            1.0,
+            0.9976350989631549,
             1.0
           ],
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -866,12 +866,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         },
@@ -903,12 +903,12 @@
           "wrong_version_picked": 0,
           "wrong_version_pick_rate": 0.0,
           "wrong_version_pick_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "wrong_version_rejection_interval95": [
-            0.0,
-            0.0
+            null,
+            null
           ],
           "interval_method": "cluster_bootstrap95"
         }
