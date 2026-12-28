@@ -113,9 +113,10 @@ def feature_texts(title: object, artist: object) -> list[str]:
     for segment in bracket_segments(title):
         if has_feature_marker(segment):
             chunks.append(FEATURE_RE.sub(" ", segment))
-    title_tail = re.search(r"\s+-\s+((?:feat\.?|featuring|ft\.?)\s+.+)$", str(title or ""), flags=re.IGNORECASE)
-    if title_tail:
-        chunks.append(FEATURE_RE.sub(" ", title_tail.group(1)))
+    unbracketed_title = BRACKET_RE.sub(" ", str(title or ""))
+    embedded_feature = FEATURE_RE.search(unbracketed_title)
+    if embedded_feature:
+        chunks.append(unbracketed_title[embedded_feature.end():])
     artist_text = str(artist or "")
     parts = FEATURE_RE.split(artist_text, maxsplit=1)
     if len(parts) == 2:
@@ -196,10 +197,11 @@ def version_detail_tokens(title: object) -> frozenset[str]:
     if dash and version_flags(dash.group(1)):
         chunks.append(dash.group(1))
     for chunk in chunks:
+        chunk = FEATURE_RE.split(chunk, maxsplit=1)[0]
         for token in normalize_text(chunk).split():
             if token not in VERSION_STOPWORDS and ((token.isdigit() and len(token) <= 2) or (not token.isdigit() and len(token) > 1)):
                 tokens.add(token)
-    text = normalize_text(title)
+    text = normalize_text(FEATURE_RE.split(str(title or ""), maxsplit=1)[0])
     live_detail = re.search(r"\blive\s+(?:at|from|in)\s+(.+)$", text)
     if live_detail:
         for token in live_detail.group(1).split():
