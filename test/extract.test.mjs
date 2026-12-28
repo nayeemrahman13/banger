@@ -294,6 +294,13 @@ test('artist names outside guest credits do not hide version typos', async () =>
   assert.deepEqual(result.songs, []);
 });
 
+
+test('parenthesized catalog artist names do not trigger version typo filters', async () => {
+  const html = appleSearchHtml([{ trackName: 'Solo', artistName: 'Main Artist · Demi Lovato', trackId: 99 }]);
+  const result = await extractSongs('Solo (Demi Lovato) - Main Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });
+  assert.deepEqual(result.songs.map((song) => [song.title, song.catalogId]), [['Solo', '99']]);
+});
+
 test('non-Latin vowel marks distinguish different titles', async () => {
   const html = appleSearchHtml([{ trackName: 'दिल', artistName: 'Artist', trackId: 40 }]);
   const result = await extractSongs('दाल - Artist', { fetchImpl: async () => new Response(html, { status: 200 }) });

@@ -435,8 +435,9 @@ function oneRepeatedLetterTypo(left, right) {
 
 function sameShortTitleOrFuzzyEnough(vector, candidate, result) {
   if (vector[7] < 0.3) return false;
-  const wanted = guardCoreTitle(candidate.title, candidate.artist);
-  const catalog = guardCoreTitle(result.trackName, result.artistName);
+  const creditNames = catalogCreditNameSet(result);
+  const wanted = guardCoreTitle(stripCatalogArtistParentheses(candidate.title, creditNames), candidate.artist);
+  const catalog = guardCoreTitle(stripCatalogArtistParentheses(result.trackName, creditNames), result.artistName);
   const shortest = Math.min([...wanted].length, [...catalog].length);
   const plausibleTypo = oneRepeatedLetterTypo(wanted, catalog);
   return shortest > 4 || wanted === catalog || plausibleTypo;
@@ -488,11 +489,29 @@ const VERSION_TYPO_FLAGS = {
   extended: 'extended',
 };
 
-function intendedVersionTypoFlags(title, catalogText = '') {
+function catalogCreditNameSet(result) {
+  const names = new Set([normalize(result.artistName)]);
+  for (const part of splitCatalogArtistCredit(result.artistName)) {
+    for (const person of part.split(/\s+&\s+/i).map((piece) => piece.trim()).filter(Boolean)) {
+      names.add(normalize(person));
+    }
+  }
+  return names;
+}
+
+function stripCatalogArtistParentheses(title, creditNames) {
+  return String(title || '').replace(/[([]([^\])]+)[\])]/g, (whole, inner) => (
+    creditNames.has(normalize(inner)) ? ' ' : whole
+  ));
+}
+
+function intendedVersionTypoFlags(title, result) {
   const flags = new Set();
-  const catalogTokens = new Set(normalize(catalogText).split(' ').filter(Boolean));
+  const catalogTokens = new Set(normalize(`${result.trackName} ${result.artistName}`).split(' ').filter(Boolean));
+  const catalogCreditNames = catalogCreditNameSet(result);
   for (const match of String(title || '').matchAll(/[([]([^\])]+)[\])]/g)) {
     const inner = match[1];
+    if (catalogCreditNames.has(normalize(inner))) continue;
     const pieces = [];
     const feature = inner.match(/\b(?:feat(?:uring)?|ft)\b\.?\s*/i);
     if (feature) {
@@ -523,7 +542,7 @@ export function adaptedModelScore(candidate, result) {
   const catalogMedley = medleyParts(result.trackName);
   if (!medleyPartsMatch(wantedMedley, catalogMedley)) return 0;
   const catalogParsed = parseListing(result.trackName, result.artistName);
-  for (const flag of intendedVersionTypoFlags(candidate.title, `${result.trackName} ${result.artistName}`)) {
+  for (const flag of intendedVersionTypoFlags(candidate.title, result)) {
     if (!catalogParsed.flags.has(flag)) return 0;
   }
   const vector = featureVector(candidate.title, candidate.artist, result.trackName, result.artistName);
