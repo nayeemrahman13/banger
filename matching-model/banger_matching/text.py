@@ -32,7 +32,7 @@ VERSION_STOPWORDS = {
 }
 
 REDUNDANT_VERSION_RE = re.compile(
-    r"\b(?:(?:remix|rework|live|acoustic|unplugged|sped\s+up|nightcore|slowed|remaster(?:ed)?|instrumental|karaoke|demo|extended)\s+version|(?:club|extended)\s+mix\s+version|slowed\s*(?:\+|and)?\s*reverb\s+version)\b",
+    r"\b(?:(?:remix|rework|live|acoustic|unplugged|sped\s+up|nightcore|slowed|remaster(?:ed)?|instrumental|karaoke|demo|extended)\s+version|(?:club|extended)\s+mix\s+version|slowed\s*(?:\+|and)?\s*reverb\s+version)(?!\s+(?:\d+|nude|rude|original|alternate)\b)\b",
     re.IGNORECASE,
 )
 
