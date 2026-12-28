@@ -206,7 +206,16 @@ def version_detail_tokens(title: object) -> frozenset[str]:
         for token in normalize_text(chunk).split():
             if token not in VERSION_STOPWORDS and ((token.isdigit() and len(token) <= 2) or (not token.isdigit() and len(token) > 1)):
                 tokens.add(token)
-    text = normalize_text(FEATURE_RE.split(str(title or ""), maxsplit=1)[0])
+    def replace_feature_bracket(match: re.Match[str]) -> str:
+        inner = match.group(1)
+        if not has_feature_marker(inner):
+            return match.group(0)
+        version_part = FEATURE_RE.split(inner, maxsplit=1)[0].strip()
+        return f"({version_part})" if version_part else " "
+
+    featureless_title = BRACKET_RE.sub(replace_feature_bracket, str(title or ""))
+    featureless_title = FEATURE_RE.split(featureless_title, maxsplit=1)[0]
+    text = normalize_text(featureless_title)
     live_detail = re.search(r"\blive\s+(?:at|from|in)\s+(.+)$", text)
     if live_detail:
         for token in live_detail.group(1).split():
