@@ -492,4 +492,8 @@ CHALLENGE_CASES = [
     row("Espresso (Mark Ronson Remix)", "Sabrina Carpenter", "Espresso (Mark Ronson Remix)", "sabrina carpenter", 1, "same_remix_case"),
     row("Song (Version 1)", "Artist", "Song (Version 2)", "Artist", 0, "different_version_numbers"),
     row("Song (Nude Version)", "Artist", "Song (Rude Version)", "Artist", 0, "different_named_versions"),
+    row("Song (Acoustic)", "Artist", "Song (Acoustic Version)", "Artist", 1, "redundant_acoustic_version"),
+    row("Song - Version 1", "Artist", "Song - Version 2", "Artist", 0, "different_dash_version_numbers"),
+    row("Song — 2011 Remaster", "Artist", "Song - 2015 Remaster", "Artist", 0, "different_dash_remaster_years"),
+    row("Get That Rhythm Right", "!!!", "Get That Rhythm Right", "!!!", 1, "symbol_only_artist"),
 ]

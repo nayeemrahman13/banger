@@ -20,6 +20,9 @@ CASES = [
     ("Calm Down", "Rema feat. Selena Gomez", "Calm Down", "Rema feat. Ozuna", False),
     ("Calm Down", "Rema feat. Selena Gomez", "Calm Down", "Rema", False),
     ("Song (Version 1)", "Artist", "Song (Version 2)", "Artist", False),
+    ("Song (Acoustic)", "Artist", "Song (Acoustic Version)", "Artist", True),
+    ("Song - Version 1", "Artist", "Song - Version 2", "Artist", False),
+    ("Get That Rhythm Right", "!!!", "Get That Rhythm Right", "!!!", True),
 ]
 
 
