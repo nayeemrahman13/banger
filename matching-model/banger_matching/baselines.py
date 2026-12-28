@@ -198,12 +198,20 @@ def prototype_catalog_match(title_a: object, artist_a: object, title_b: object, 
     return accepted, score, title_score, artist_score
 
 
+def spotify_normalize(value: object) -> str:
+    """Python port of normalize() in the live worker's src/spotify.mjs."""
+    text = unicodedata.normalize("NFKD", str(value or "").lower())
+    text = "".join(char for char in text if not 0x0300 <= ord(char) <= 0x036F)
+    text = re.sub(r"['’‘`]", "", text)
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
 def prototype_spotify_match(title_a: object, artist_a: object, title_b: object, artist_b: object) -> tuple[bool, int]:
     """Binary form of the prototype branch's additive Spotify substring scorer."""
-    wanted_title = live_normalize(title_a)
-    wanted_artist = live_normalize(artist_a)
-    got_title = live_normalize(title_b)
-    got_artists = live_normalize(artist_b)
+    wanted_title = spotify_normalize(title_a)
+    wanted_artist = spotify_normalize(artist_a)
+    got_title = spotify_normalize(title_b)
+    got_artists = spotify_normalize(artist_b)
     score = 0
     if got_title == wanted_title:
         score += 5
