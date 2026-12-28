@@ -36,6 +36,13 @@ BRACKET_RE = re.compile(r"[\(\[]([^\]\)]+)[\]\)]")
 FEATURE_SPLIT_RE = re.compile(r"\s*(?:,|;|·|\+|&|＆|\bx\b|\band\b|\bwith\b)\s*", re.IGNORECASE)
 
 
+def canonical_dashes(value: object) -> str:
+    text = str(value or "")
+    for char in DASHES:
+        text = text.replace(char, "-")
+    return text
+
+
 def normalize_text(value: object) -> str:
     text = str(value or "")
     for char in APOSTROPHES:
@@ -75,7 +82,7 @@ def _versionish(segment: str) -> bool:
 
 
 def strip_version_segments(title: object, *, strip_features: bool = True) -> str:
-    text = str(title or "")
+    text = canonical_dashes(title)
 
     def replace_bracket(match: re.Match[str]) -> str:
         inner = match.group(1)
@@ -85,7 +92,7 @@ def strip_version_segments(title: object, *, strip_features: bool = True) -> str
 
     text = BRACKET_RE.sub(replace_bracket, text)
     text = re.sub(
-        r"\s+-\s+(?=[^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo)\b).*$",
+        r"\s+-\s+(?=[^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b).*$",
         " ",
         text,
         flags=re.IGNORECASE,
@@ -155,9 +162,10 @@ def parse_artist_credit(artist: object) -> tuple[tuple[str, ...], tuple[str, ...
 def version_years(title: object) -> frozenset[str]:
     years: set[str] = set()
     chunks = [segment for segment in bracket_segments(title) if version_flags(segment)]
+    dashed = canonical_dashes(title)
     dash = re.search(
-        r"\s+-\s+([^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo)\b.*)$",
-        str(title or ""),
+        r"\s+-\s+([^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
+        dashed,
         flags=re.IGNORECASE,
     )
     if dash and version_flags(dash.group(1)):
@@ -169,10 +177,20 @@ def version_years(title: object) -> frozenset[str]:
 
 def version_detail_tokens(title: object) -> frozenset[str]:
     tokens: set[str] = set()
+    chunks = []
     for segment in bracket_segments(title):
-        if not version_flags(segment):
-            continue
-        for token in normalize_text(segment).split():
+        if version_flags(segment):
+            chunks.append(segment)
+    dashed = canonical_dashes(title)
+    dash = re.search(
+        r"\s+-\s+([^\-]*(?:remix|live|acoustic|unplugged|sped\s+up|slowed|remaster|radio edit|extended|instrumental|karaoke|cover|demo|version|edit|deluxe)\b.*)$",
+        dashed,
+        flags=re.IGNORECASE,
+    )
+    if dash and version_flags(dash.group(1)):
+        chunks.append(dash.group(1))
+    for chunk in chunks:
+        for token in normalize_text(chunk).split():
             if token not in VERSION_STOPWORDS and ((token.isdigit() and len(token) <= 2) or (not token.isdigit() and len(token) > 1)):
                 tokens.add(token)
     text = normalize_text(title)
@@ -185,8 +203,8 @@ def version_detail_tokens(title: object) -> frozenset[str]:
 
 
 def parse_listing(title: object, artist: object) -> ParsedListing:
-    title = str(title or "").strip()
-    artist = str(artist or "").strip()
+    title = canonical_dashes(title).strip()
+    artist = canonical_dashes(artist).strip()
     primaries, features = parse_artist_credit(artist)
     title_features: list[str] = []
     for chunk in feature_texts(title, ""):
