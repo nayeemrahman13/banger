@@ -51,9 +51,13 @@ def normalize_text(value: object) -> str:
         text = text.replace(char, "-")
     text = unicodedata.normalize("NFKD", text.lower())
     text = "".join(char for char in text if unicodedata.category(char) != "Mn")
+    symbol_text = text
     text = re.sub(r"[^\w\s&+]", " ", text, flags=re.UNICODE)
     text = re.sub(r"[_]+", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    normalized = re.sub(r"\s+", " ", text).strip()
+    if normalized:
+        return normalized
+    return re.sub(r"\s+", "", symbol_text)
 
 
 def compact_text(value: object) -> str:
