@@ -74,6 +74,8 @@ def version_flags(value: object) -> frozenset[str]:
     for flag, patterns in VERSION_PATTERNS.items():
         if any(re.search(pattern, text) for pattern in patterns):
             flags.add(flag)
+    if "edit" in flags and len(flags) > 1 and not re.search(r"\bedit\b", text):
+        flags.remove("edit")
     return frozenset(flags)
 
 
