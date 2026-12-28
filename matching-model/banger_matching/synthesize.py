@@ -506,4 +506,7 @@ CHALLENGE_CASES = [
     row("Song - Version 1", "Artist", "Song - Version 2", "Artist", 0, "different_dash_version_numbers"),
     row("Song — 2011 Remaster", "Artist", "Song - 2015 Remaster", "Artist", 0, "different_dash_remaster_years"),
     row("Get That Rhythm Right", "!!!", "Get That Rhythm Right", "!!!", 1, "symbol_only_artist"),
+    row("Song - Live at Wembley feat. Guest", "Host", "Song - Live at Wembley", "Host feat. Guest", 1, "embedded_feature_moved_to_artist"),
+    row("Theme - End Credit", "Artist", "Theme", "Artist", 0, "partial_keyword_subtitle"),
+    row("Live Song", "Artist", "Live Song (Version)", "Artist", 0, "standalone_version_marker"),
 ]

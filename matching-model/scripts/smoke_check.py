@@ -23,6 +23,9 @@ CASES = [
     ("Song (Acoustic)", "Artist", "Song (Acoustic Version)", "Artist", True),
     ("Song - Version 1", "Artist", "Song - Version 2", "Artist", False),
     ("Get That Rhythm Right", "!!!", "Get That Rhythm Right", "!!!", True),
+    ("Song - Live at Wembley feat. Guest", "Host", "Song - Live at Wembley", "Host feat. Guest", True),
+    ("Theme - End Credit", "Artist", "Theme", "Artist", False),
+    ("Live Song", "Artist", "Live Song (Version)", "Artist", False),
 ]
 
 
