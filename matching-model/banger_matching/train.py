@@ -333,8 +333,8 @@ The held-out test rows use the same transformation families as training but disj
 | Model | Test accuracy | Test F1 | Challenge accuracy | Speed |
 |---|---:|---:|---:|---:|
 | Trained small model | {trained['test']['accuracy']:.3f} | {trained['test']['f1']:.3f} | {trained['challenge']['accuracy']:.3f} | {speed_line} |
-| Banger prototype Apple scorer | {prototype['accuracy']:.3f} | {prototype['f1']:.3f} | {metrics['fast_baselines']['banger_prototype_apple_scorer_challenge']['accuracy']:.3f} | see metrics.json |
-| Banger prototype Spotify scorer | {spotify['accuracy']:.3f} | {spotify['f1']:.3f} | {metrics['fast_baselines']['banger_prototype_spotify_scorer_challenge']['accuracy']:.3f} | see metrics.json |
+| Banger live worker Apple scorer | {prototype['accuracy']:.3f} | {prototype['f1']:.3f} | {metrics['fast_baselines']['banger_prototype_apple_scorer_challenge']['accuracy']:.3f} | see metrics.json |
+| Banger live worker Spotify scorer | {spotify['accuracy']:.3f} | {spotify['f1']:.3f} | {metrics['fast_baselines']['banger_prototype_spotify_scorer_challenge']['accuracy']:.3f} | see metrics.json |
 | Strict documented rules | {documented['accuracy']:.3f} | {documented['f1']:.3f} | {metrics['fast_baselines']['banger_documented_rules_challenge']['accuracy']:.3f} | see metrics.json |
 """
     if existing:
@@ -355,7 +355,7 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/pip install torch --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/pip install -r requirements-eval.txt
-.venv/bin/python -m banger_matching.train --data-dir /tmp/banger-matching-data --output-dir artifacts
+.venv/bin/python -m banger_matching.train --data-dir ~/.cache/banger-matching-data --output-dir artifacts
 ```
 
 The script downloads pinned MusicBrainz mirror revision `d53149c3f1764dd5161d974b367e9cf3415abb4b`, regenerates deterministic pairs, trains both candidate estimators, selects on validation, evaluates on untouched test and challenge rows, and rewrites `metrics.json`. Small CSVs of validation/test/challenge mistakes are written beside the metrics.
