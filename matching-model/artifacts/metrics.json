@@ -2,66 +2,66 @@
   "best_existing_model": {
     "batch_speed": {
       "batch_size": 24,
-      "microseconds_per_pair": 5540.72838600041,
+      "microseconds_per_pair": 6201.240155666407,
       "pairs": 3000,
-      "seconds": 16.62218515800123
+      "seconds": 18.60372046699922
     },
     "challenge": {
-      "accuracy": 0.8444444444444444,
-      "f1": 0.7741935483870969,
-      "fn": 4,
+      "accuracy": 0.78,
+      "f1": 0.6857142857142857,
+      "fn": 8,
       "fp": 3,
       "precision": 0.8,
-      "recall": 0.75,
-      "tn": 26,
+      "recall": 0.6,
+      "tn": 27,
       "tp": 12
     },
     "model_name": "cross-encoder/ms-marco-MiniLM-L6-v2",
     "test": {
-      "accuracy": 0.715,
-      "f1": 0.57356608478803,
-      "fn": 372,
+      "accuracy": 0.7153333333333334,
+      "f1": 0.5742771684945165,
+      "fn": 371,
       "fp": 483,
-      "precision": 0.5434782608695652,
-      "recall": 0.6071805702217529,
+      "precision": 0.5439093484419264,
+      "recall": 0.6082365364308342,
       "tn": 1570,
-      "tp": 575
+      "tp": 576
     },
     "test_rows": 3000,
     "threshold_tuned_on_validation": 0.9998423576362417,
-    "total_eval_seconds_including_download_and_validation": 36.01200364599936,
-    "validation_accuracy_at_threshold": 0.7172222222222222
+    "total_eval_seconds_including_download_and_validation": 33.9044312799997,
+    "validation_accuracy_at_threshold": 0.7177777777777777
   },
   "candidate_validation": {
     "hist_gradient_boosting": {
-      "accuracy": 0.9990094339622642,
-      "f1": 0.9984992496248123,
-      "fit_seconds": 1.856311231997097,
-      "fn": 14,
-      "fp": 7,
-      "precision": 0.998998998998999,
-      "recall": 0.998,
-      "threshold": 0.6570913210067562,
-      "tn": 14193,
-      "tp": 6986
+      "accuracy": 0.9990566037735849,
+      "f1": 0.9985697940503433,
+      "fit_seconds": 1.908196782998857,
+      "fn": 18,
+      "fp": 2,
+      "precision": 0.9997136311569301,
+      "recall": 0.9974285714285714,
+      "threshold": 0.8235616672638353,
+      "tn": 14198,
+      "tp": 6982
     },
     "logistic_regression": {
-      "accuracy": 0.9958490566037735,
-      "f1": 0.9937070938215103,
-      "fit_seconds": 1.3519980419987405,
-      "fn": 52,
+      "accuracy": 0.9960849056603773,
+      "f1": 0.9940667667452999,
+      "fit_seconds": 0.8904166469983466,
+      "fn": 47,
       "fp": 36,
-      "precision": 0.9948453608247423,
-      "recall": 0.9925714285714285,
-      "threshold": 0.5058934092521667,
+      "precision": 0.9948490485047933,
+      "recall": 0.9932857142857143,
+      "threshold": 0.4740871489048004,
       "tn": 14164,
-      "tp": 6948
+      "tp": 6953
     }
   },
   "data": {
     "baseline_reference": "Banger live worker branch devin/1766466040-banger-prototype at c3167e5e573f5b658a6854de66ed07c01b38a367 (src/extract.mjs Apple scorer and src/spotify.mjs substring scorer)",
     "catalog_rows": 156906,
-    "challenge_rows": 45,
+    "challenge_rows": 50,
     "license_note": "MusicBrainz core recording and artist-credit metadata is CC0/public-domain per https://musicbrainz.org/doc/MusicBrainz_Database#License. The Hugging Face mirror contains other supplementary tables under CC-BY-NC-SA, but this training pipeline downloads and uses only the core recording and artist_credit tables. No Spotify data or real user messages are used.",
     "positive_rate_test": 0.32983084389577344,
     "positive_rate_train": 0.33060713639118694,
@@ -72,86 +72,86 @@
   },
   "fast_baselines": {
     "banger_documented_rules_challenge": {
-      "accuracy": 0.9777777777777777,
-      "f1": 0.9696969696969697,
+      "accuracy": 0.98,
+      "f1": 0.975609756097561,
       "fn": 0,
       "fp": 1,
-      "precision": 0.9411764705882353,
+      "precision": 0.9523809523809523,
       "recall": 1.0,
-      "tn": 28,
-      "tp": 16
+      "tn": 29,
+      "tp": 20
     },
     "banger_documented_rules_test": {
-      "accuracy": 0.940300617254865,
-      "f1": 0.9022150189086979,
-      "fn": 1155,
-      "fp": 112,
-      "precision": 0.981198589894242,
-      "recall": 0.835,
-      "tn": 14111,
-      "tp": 5845
+      "accuracy": 0.940724685482731,
+      "f1": 0.9028871391076115,
+      "fn": 1152,
+      "fp": 106,
+      "precision": 0.9821968424588512,
+      "recall": 0.8354285714285714,
+      "tn": 14117,
+      "tp": 5848
     },
     "banger_prototype_apple_scorer_challenge": {
-      "accuracy": 0.6444444444444445,
-      "f1": 0.6363636363636364,
-      "fn": 2,
-      "fp": 14,
+      "accuracy": 0.6,
+      "f1": 0.6,
+      "fn": 5,
+      "fp": 15,
       "precision": 0.5,
-      "recall": 0.875,
+      "recall": 0.75,
       "tn": 15,
-      "tp": 14
+      "tp": 15
     },
     "banger_prototype_apple_scorer_test": {
-      "accuracy": 0.7144136078782453,
-      "f1": 0.6701496598639456,
-      "fn": 843,
+      "accuracy": 0.7143193704942751,
+      "f1": 0.6700048984923529,
+      "fn": 845,
       "fp": 5218,
-      "precision": 0.5412747252747253,
-      "recall": 0.8795714285714286,
+      "precision": 0.5411940560977754,
+      "recall": 0.8792857142857143,
       "tn": 9005,
-      "tp": 6157
+      "tp": 6155
     },
     "banger_prototype_spotify_scorer_challenge": {
-      "accuracy": 0.6444444444444445,
-      "f1": 0.6666666666666666,
+      "accuracy": 0.68,
+      "f1": 0.7142857142857143,
       "fn": 0,
       "fp": 16,
-      "precision": 0.5,
+      "precision": 0.5555555555555556,
       "recall": 1.0,
-      "tn": 13,
-      "tp": 16
+      "tn": 14,
+      "tp": 20
     },
     "banger_prototype_spotify_scorer_test": {
-      "accuracy": 0.6312962352165103,
-      "f1": 0.6177519417712862,
-      "fn": 677,
-      "fp": 7148,
-      "precision": 0.46937866528097394,
-      "recall": 0.9032857142857142,
-      "tn": 7075,
-      "tp": 6323
+      "accuracy": 0.6194223248362626,
+      "f1": 0.6110656329753936,
+      "fn": 655,
+      "fp": 7422,
+      "precision": 0.460884724340815,
+      "recall": 0.9064285714285715,
+      "tn": 6801,
+      "tp": 6345
     }
   },
   "speed": {
     "documented_rules_single_pair": {
-      "microseconds_per_pair": 246.70464200001638,
+      "microseconds_per_pair": 236.56799766710415,
       "pairs": 3000,
-      "seconds": 0.7401139260000491
+      "seconds": 0.7097039930013125
     },
     "prototype_scorer_single_pair": {
-      "microseconds_per_pair": 109.37260466744192,
+      "microseconds_per_pair": 105.57256233369117,
       "pairs": 3000,
-      "seconds": 0.32811781400232576
+      "seconds": 0.3167176870010735
     },
     "trained_model_batch_end_to_end": {
-      "microseconds_per_pair": 374.0673619977315,
+      "microseconds_per_pair": 356.2051720000454,
       "pairs": 1000,
-      "seconds": 0.3740673619977315
+      "seconds": 0.3562051720000454
     },
     "trained_model_single_pair": {
-      "microseconds_per_pair": 2277.789423778207,
+      "microseconds_per_pair": 1819.6858226664417,
       "pairs": 4500,
-      "seconds": 10.250052407001931
+      "seconds": 8.188586201998987
     }
   },
   "trained_model": {
@@ -332,6 +332,17 @@
         "tn": 0,
         "tp": 1
       },
+      "feature_credit_before_live_venues": {
+        "accuracy": 1.0,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "rows": 1,
+        "tn": 1,
+        "tp": 0
+      },
       "feature_missing_in_metadata": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -420,6 +431,17 @@
         "tn": 1,
         "tp": 0
       },
+      "parenthesized_guest_name": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
       "partial_keyword_subtitle": {
         "accuracy": 1.0,
         "f1": 0.0,
@@ -454,6 +476,17 @@
         "tp": 0
       },
       "redundant_acoustic_version": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
+      "redundant_club_mix_version": {
         "accuracy": 1.0,
         "f1": 1.0,
         "fn": 0,
@@ -618,6 +651,28 @@
         "tn": 1,
         "tp": 0
       },
+      "typographic_dash_redundant_version": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
+      "version_bracket_feature_moved": {
+        "accuracy": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "rows": 1,
+        "tn": 0,
+        "tp": 1
+      },
       "whitespace_punctuation": {
         "accuracy": 1.0,
         "f1": 1.0,
@@ -764,14 +819,14 @@
         "tp": 0
       },
       "collaborator_substitution": {
-        "accuracy": 0.997179125528914,
+        "accuracy": 0.9992947813822285,
         "f1": 0.0,
         "fn": 0,
-        "fp": 4,
+        "fp": 1,
         "precision": 0.0,
         "recall": 0.0,
         "rows": 1418,
-        "tn": 1414,
+        "tn": 1417,
         "tp": 0
       },
       "demo_vs_acoustic": {
@@ -1853,15 +1908,15 @@
         "tp": 0
       },
       "same_recording_formatting": {
-        "accuracy": 0.9985714285714286,
-        "f1": 0.9992852037169406,
-        "fn": 10,
+        "accuracy": 0.9982857142857143,
+        "f1": 0.9991421218187019,
+        "fn": 12,
         "fp": 0,
         "precision": 1.0,
-        "recall": 0.9985714285714286,
+        "recall": 0.9982857142857143,
         "rows": 7000,
         "tn": 0,
-        "tp": 6990
+        "tp": 6988
       },
       "same_title_different_primary": {
         "accuracy": 0.998551774076756,
@@ -2113,8 +2168,8 @@
       "fp": 0,
       "precision": 1.0,
       "recall": 1.0,
-      "tn": 29,
-      "tp": 16
+      "tn": 30,
+      "tp": 20
     },
     "challenge_error_rows": 0,
     "error_example_files": [
@@ -2122,34 +2177,34 @@
       "test_error_examples.csv",
       "challenge_error_examples.csv"
     ],
-    "model_file_bytes": 202534,
+    "model_file_bytes": 192498,
     "selected": "hist_gradient_boosting",
     "test": {
-      "accuracy": 0.9992461009282382,
-      "f1": 0.9988568162332094,
-      "fn": 10,
-      "fp": 6,
-      "precision": 0.9991423670668954,
-      "recall": 0.9985714285714286,
-      "tn": 14217,
-      "tp": 6990
+      "accuracy": 0.9992932196202233,
+      "f1": 0.9989278822099922,
+      "fn": 12,
+      "fp": 3,
+      "precision": 0.9995708768416536,
+      "recall": 0.9982857142857143,
+      "tn": 14220,
+      "tp": 6988
     },
-    "test_error_rows": 16,
-    "threshold": 0.6570913210067562,
+    "test_error_rows": 15,
+    "threshold": 0.8235616672638353,
     "validation": {
-      "accuracy": 0.9990094339622642,
-      "f1": 0.9984992496248123,
-      "fn": 14,
-      "fp": 7,
-      "precision": 0.998998998998999,
-      "recall": 0.998,
-      "tn": 14193,
-      "tp": 6986
+      "accuracy": 0.9990566037735849,
+      "f1": 0.9985697940503433,
+      "fn": 18,
+      "fp": 2,
+      "precision": 0.9997136311569301,
+      "recall": 0.9974285714285714,
+      "tn": 14198,
+      "tp": 6982
     },
-    "validation_error_rows": 21
+    "validation_error_rows": 20
   },
   "training_seconds": {
-    "candidate_fitting": 3.4015756340013468,
-    "feature_extraction": 64.12933339899973
+    "candidate_fitting": 2.9918568709981628,
+    "feature_extraction": 65.10848577899742
   }
 }
