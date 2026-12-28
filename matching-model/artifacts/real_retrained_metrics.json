@@ -1,0 +1,968 @@
+{
+  "data": {
+    "license_note": "MusicBrainz core recording, track, ISRC, and artist-credit metadata is CC0/public-domain per https://musicbrainz.org/doc/MusicBrainz_Database#License. The Hugging Face mirror contains other supplementary tables under CC-BY-NC-SA, but this training pipeline downloads and uses only core MusicBrainz tables. No Spotify data or real user messages are used.",
+    "real_train_rows": 18082,
+    "real_validation_rows": 10340,
+    "real_test_rows": 10672,
+    "synthetic_train_rows": 30000,
+    "real_train_weight": 1.0,
+    "test_positive_rows": 6183,
+    "test_negative_rows": 4489,
+    "case_counts": {
+      "negative_visible_wrong_version": 4242,
+      "positive_real_listing_variation": 3858,
+      "positive_formatting_only": 1670,
+      "positive_visible_metadata_difference": 655,
+      "negative_ambiguous_different_recording": 247
+    }
+  },
+  "systems": {
+    "banger_live_apple_rules": {
+      "accuracy": 0.5024362818590704,
+      "precision": 0.5667737494263424,
+      "recall": 0.5992236778262979,
+      "f1": 0.5825471698113208,
+      "tp": 7410,
+      "tn": 3314,
+      "fp": 5664,
+      "fn": 4956,
+      "rows": 21344,
+      "correct": 10724,
+      "accuracy_interval95": [
+        0.4889574550374425,
+        0.5149979719346157
+      ],
+      "right_song_missed": 4956,
+      "right_song_miss_rate": 0.40077632217370207,
+      "right_song_miss_interval95": [
+        0.38800032837188814,
+        0.4131828602453236
+      ],
+      "right_song_recall_interval95": [
+        0.5868171397546764,
+        0.6119996716281119
+      ],
+      "wrong_version_picked": 5664,
+      "wrong_version_pick_rate": 0.6308754733793718,
+      "wrong_version_pick_interval95": [
+        0.6081094397747363,
+        0.6546933302002166
+      ],
+      "wrong_version_rejection_interval95": [
+        0.34530666979978347,
+        0.39189056022526364
+      ],
+      "interval_method": "cluster_bootstrap95",
+      "orientation_note": "the directional live scorer is evaluated in both request/catalog orientations because the real pairs are unordered",
+      "case_breakdown": {
+        "negative_ambiguous_different_recording": {
+          "rows": 494,
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 247,
+          "fp": 247,
+          "fn": 0,
+          "correct": 247,
+          "accuracy_interval95": [
+            0.44715447154471544,
+            0.5466122304293346
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 247,
+          "wrong_version_pick_rate": 0.5,
+          "wrong_version_pick_interval95": [
+            0.45338776957066546,
+            0.5528455284552846
+          ],
+          "wrong_version_rejection_interval95": [
+            0.44715447154471544,
+            0.5466122304293346
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "negative_visible_wrong_version": {
+          "rows": 8484,
+          "accuracy": 0.3615040075436115,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 3067,
+          "fp": 5417,
+          "fn": 0,
+          "correct": 3067,
+          "accuracy_interval95": [
+            0.34142568125537354,
+            0.3841317147303188
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 5417,
+          "wrong_version_pick_rate": 0.6384959924563886,
+          "wrong_version_pick_interval95": [
+            0.6158682852696813,
+            0.6585743187446265
+          ],
+          "wrong_version_rejection_interval95": [
+            0.34142568125537354,
+            0.3841317147303188
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_formatting_only": {
+          "rows": 3340,
+          "accuracy": 0.9994011976047904,
+          "precision": 1.0,
+          "recall": 0.9994011976047904,
+          "f1": 0.9997005091344713,
+          "tp": 3338,
+          "tn": 0,
+          "fp": 0,
+          "fn": 2,
+          "correct": 3338,
+          "accuracy_interval95": [
+            0.9981894990947495,
+            1.0
+          ],
+          "right_song_missed": 2,
+          "right_song_miss_rate": 0.0005988023952095808,
+          "right_song_miss_interval95": [
+            0.0,
+            0.0018105009052504525
+          ],
+          "right_song_recall_interval95": [
+            0.9981894990947495,
+            1.0
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_real_listing_variation": {
+          "rows": 7716,
+          "accuracy": 0.4142042509072058,
+          "precision": 1.0,
+          "recall": 0.4142042509072058,
+          "f1": 0.5857771260997067,
+          "tp": 3196,
+          "tn": 0,
+          "fp": 0,
+          "fn": 4520,
+          "correct": 3196,
+          "accuracy_interval95": [
+            0.39867197151978995,
+            0.4309720565929712
+          ],
+          "right_song_missed": 4520,
+          "right_song_miss_rate": 0.5857957490927942,
+          "right_song_miss_interval95": [
+            0.5690279434070288,
+            0.60132802848021
+          ],
+          "right_song_recall_interval95": [
+            0.39867197151978995,
+            0.4309720565929712
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_visible_metadata_difference": {
+          "rows": 1310,
+          "accuracy": 0.6687022900763359,
+          "precision": 1.0,
+          "recall": 0.6687022900763359,
+          "f1": 0.8014638609332113,
+          "tp": 876,
+          "tn": 0,
+          "fp": 0,
+          "fn": 434,
+          "correct": 876,
+          "accuracy_interval95": [
+            0.6302630182130362,
+            0.7050691244239631
+          ],
+          "right_song_missed": 434,
+          "right_song_miss_rate": 0.33129770992366414,
+          "right_song_miss_interval95": [
+            0.29493087557603687,
+            0.3697369817869638
+          ],
+          "right_song_recall_interval95": [
+            0.6302630182130362,
+            0.7050691244239631
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        }
+      }
+    },
+    "banger_live_spotify_rules_supplementary": {
+      "accuracy": 0.6211581709145427,
+      "precision": 0.6405306015235094,
+      "recall": 0.7887756752385573,
+      "f1": 0.7069652823077481,
+      "tp": 4877,
+      "tn": 1752,
+      "fp": 2737,
+      "fn": 1306,
+      "rows": 10672,
+      "correct": 6629,
+      "accuracy_interval95": [
+        0.6093528420619074,
+        0.6318779363468424
+      ],
+      "right_song_missed": 1306,
+      "right_song_miss_rate": 0.21122432476144268,
+      "right_song_miss_interval95": [
+        0.19944384803200849,
+        0.22273004401468097
+      ],
+      "right_song_recall_interval95": [
+        0.777269955985319,
+        0.8005561519679916
+      ],
+      "wrong_version_picked": 2737,
+      "wrong_version_pick_rate": 0.6097126308754733,
+      "wrong_version_pick_interval95": [
+        0.5866867514745554,
+        0.6333234387857777
+      ],
+      "wrong_version_rejection_interval95": [
+        0.3666765612142223,
+        0.4133132485254446
+      ],
+      "interval_method": "cluster_bootstrap95",
+      "case_breakdown": {
+        "negative_ambiguous_different_recording": {
+          "rows": 247,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 0,
+          "fp": 247,
+          "fn": 0,
+          "correct": 0,
+          "accuracy_interval95": [
+            0.0,
+            0.023669148372542748
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 247,
+          "wrong_version_pick_rate": 1.0,
+          "wrong_version_pick_interval95": [
+            0.9763308516274573,
+            1.0
+          ],
+          "wrong_version_rejection_interval95": [
+            0.0,
+            0.023669148372542748
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "negative_visible_wrong_version": {
+          "rows": 4242,
+          "accuracy": 0.413012729844413,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 1752,
+          "fp": 2490,
+          "fn": 0,
+          "correct": 1752,
+          "accuracy_interval95": [
+            0.3892688661109744,
+            0.43479875776397514
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 2490,
+          "wrong_version_pick_rate": 0.5869872701555869,
+          "wrong_version_pick_interval95": [
+            0.5652012422360249,
+            0.6107311338890257
+          ],
+          "wrong_version_rejection_interval95": [
+            0.3892688661109744,
+            0.43479875776397514
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_formatting_only": {
+          "rows": 1670,
+          "accuracy": 0.9970059880239521,
+          "precision": 1.0,
+          "recall": 0.9970059880239521,
+          "f1": 0.9985007496251874,
+          "tp": 1665,
+          "tn": 0,
+          "fp": 0,
+          "fn": 5,
+          "correct": 1665,
+          "accuracy_interval95": [
+            0.9940334128878282,
+            0.9993997689057627
+          ],
+          "right_song_missed": 5,
+          "right_song_miss_rate": 0.0029940119760479044,
+          "right_song_miss_interval95": [
+            0.000600231094237335,
+            0.0059665871121718375
+          ],
+          "right_song_recall_interval95": [
+            0.9940334128878282,
+            0.9993997689057627
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_real_listing_variation": {
+          "rows": 3858,
+          "accuracy": 0.6918092275790565,
+          "precision": 1.0,
+          "recall": 0.6918092275790565,
+          "f1": 0.8178336142178642,
+          "tp": 2669,
+          "tn": 0,
+          "fp": 0,
+          "fn": 1189,
+          "correct": 2669,
+          "accuracy_interval95": [
+            0.6758277565854844,
+            0.7077660514649616
+          ],
+          "right_song_missed": 1189,
+          "right_song_miss_rate": 0.3081907724209435,
+          "right_song_miss_interval95": [
+            0.29223394853503826,
+            0.32417224341451556
+          ],
+          "right_song_recall_interval95": [
+            0.6758277565854844,
+            0.7077660514649616
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_visible_metadata_difference": {
+          "rows": 655,
+          "accuracy": 0.8290076335877863,
+          "precision": 1.0,
+          "recall": 0.8290076335877863,
+          "f1": 0.9065108514190318,
+          "tp": 543,
+          "tn": 0,
+          "fp": 0,
+          "fn": 112,
+          "correct": 543,
+          "accuracy_interval95": [
+            0.7990651049271481,
+            0.8593393638000515
+          ],
+          "right_song_missed": 112,
+          "right_song_miss_rate": 0.17099236641221374,
+          "right_song_miss_interval95": [
+            0.14066063619994856,
+            0.2009348950728519
+          ],
+          "right_song_recall_interval95": [
+            0.7990651049271481,
+            0.8593393638000515
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        }
+      }
+    },
+    "strict_documented_rules": {
+      "accuracy": 0.6079460269865068,
+      "precision": 0.9208421052631579,
+      "recall": 0.3537117903930131,
+      "f1": 0.5111007244683338,
+      "tp": 2187,
+      "tn": 4301,
+      "fp": 188,
+      "fn": 3996,
+      "rows": 10672,
+      "correct": 6488,
+      "accuracy_interval95": [
+        0.5949604468104877,
+        0.6209751982262597
+      ],
+      "right_song_missed": 3996,
+      "right_song_miss_rate": 0.6462882096069869,
+      "right_song_miss_interval95": [
+        0.6341030195381883,
+        0.6590161321467963
+      ],
+      "right_song_recall_interval95": [
+        0.34098386785320367,
+        0.36589698046181174
+      ],
+      "wrong_version_picked": 188,
+      "wrong_version_pick_rate": 0.041880151481398974,
+      "wrong_version_pick_interval95": [
+        0.03203284356541369,
+        0.052422727634542865
+      ],
+      "wrong_version_rejection_interval95": [
+        0.9475772723654571,
+        0.9679671564345863
+      ],
+      "interval_method": "cluster_bootstrap95",
+      "case_breakdown": {
+        "negative_ambiguous_different_recording": {
+          "rows": 247,
+          "accuracy": 0.3117408906882591,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 77,
+          "fp": 170,
+          "fn": 0,
+          "correct": 77,
+          "accuracy_interval95": [
+            0.2357080883061795,
+            0.40082733684810484
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 170,
+          "wrong_version_pick_rate": 0.6882591093117408,
+          "wrong_version_pick_interval95": [
+            0.5991726631518951,
+            0.7642919116938205
+          ],
+          "wrong_version_rejection_interval95": [
+            0.2357080883061795,
+            0.40082733684810484
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "negative_visible_wrong_version": {
+          "rows": 4242,
+          "accuracy": 0.9957567185289957,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 4224,
+          "fp": 18,
+          "fn": 0,
+          "correct": 4224,
+          "accuracy_interval95": [
+            0.9927845740941486,
+            0.9982612539224541
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 18,
+          "wrong_version_pick_rate": 0.004243281471004243,
+          "wrong_version_pick_interval95": [
+            0.0017387460775459412,
+            0.007215425905851526
+          ],
+          "wrong_version_rejection_interval95": [
+            0.9927845740941486,
+            0.9982612539224541
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_formatting_only": {
+          "rows": 1670,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 1670,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "correct": 1670,
+          "accuracy_interval95": [
+            0.9976350989631549,
+            1.0
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            0.0,
+            0.0023649010368450574
+          ],
+          "right_song_recall_interval95": [
+            0.9976350989631549,
+            1.0
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_real_listing_variation": {
+          "rows": 3858,
+          "accuracy": 0.13400725764644894,
+          "precision": 1.0,
+          "recall": 0.13400725764644894,
+          "f1": 0.23634285714285713,
+          "tp": 517,
+          "tn": 0,
+          "fp": 0,
+          "fn": 3341,
+          "correct": 517,
+          "accuracy_interval95": [
+            0.12295661558992828,
+            0.14588213767900057
+          ],
+          "right_song_missed": 3341,
+          "right_song_miss_rate": 0.8659927423535511,
+          "right_song_miss_interval95": [
+            0.8541178623209994,
+            0.8770433844100717
+          ],
+          "right_song_recall_interval95": [
+            0.12295661558992828,
+            0.14588213767900057
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_visible_metadata_difference": {
+          "rows": 655,
+          "accuracy": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 0,
+          "fp": 0,
+          "fn": 655,
+          "correct": 0,
+          "accuracy_interval95": [
+            0.0,
+            0.006296666789643246
+          ],
+          "right_song_missed": 655,
+          "right_song_miss_rate": 1.0,
+          "right_song_miss_interval95": [
+            0.9937033332103568,
+            1.0
+          ],
+          "right_song_recall_interval95": [
+            0.0,
+            0.006296666789643246
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        }
+      }
+    },
+    "retrained_small_model": {
+      "accuracy": 0.9062031484257871,
+      "precision": 0.9415473755964554,
+      "recall": 0.893579168688339,
+      "f1": 0.9169363538295576,
+      "tp": 5525,
+      "tn": 4146,
+      "fp": 343,
+      "fn": 658,
+      "rows": 10672,
+      "correct": 9671,
+      "accuracy_interval95": [
+        0.8990463032105552,
+        0.9133695510523229
+      ],
+      "right_song_missed": 658,
+      "right_song_miss_rate": 0.10642083131166101,
+      "right_song_miss_interval95": [
+        0.09811773163417672,
+        0.11448581961323996
+      ],
+      "right_song_recall_interval95": [
+        0.88551418038676,
+        0.9018822683658232
+      ],
+      "wrong_version_picked": 343,
+      "wrong_version_pick_rate": 0.07640899977723324,
+      "wrong_version_pick_interval95": [
+        0.06451595619650734,
+        0.08815463382707024
+      ],
+      "wrong_version_rejection_interval95": [
+        0.9118453661729298,
+        0.9354840438034926
+      ],
+      "interval_method": "cluster_bootstrap95",
+      "case_breakdown": {
+        "negative_ambiguous_different_recording": {
+          "rows": 247,
+          "accuracy": 0.10931174089068826,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 27,
+          "fp": 220,
+          "fn": 0,
+          "correct": 27,
+          "accuracy_interval95": [
+            0.07112311797845354,
+            0.15421147115072348
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 220,
+          "wrong_version_pick_rate": 0.8906882591093117,
+          "wrong_version_pick_interval95": [
+            0.8457885288492766,
+            0.9288768820215464
+          ],
+          "wrong_version_rejection_interval95": [
+            0.07112311797845354,
+            0.15421147115072348
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "negative_visible_wrong_version": {
+          "rows": 4242,
+          "accuracy": 0.9710042432814711,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "tp": 0,
+          "tn": 4119,
+          "fp": 123,
+          "fn": 0,
+          "correct": 4119,
+          "accuracy_interval95": [
+            0.9645462201462975,
+            0.9770307154262429
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            null,
+            null
+          ],
+          "right_song_recall_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_picked": 123,
+          "wrong_version_pick_rate": 0.028995756718528994,
+          "wrong_version_pick_interval95": [
+            0.022969284573757145,
+            0.035453779853702384
+          ],
+          "wrong_version_rejection_interval95": [
+            0.9645462201462975,
+            0.9770307154262429
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_formatting_only": {
+          "rows": 1670,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "tp": 1670,
+          "tn": 0,
+          "fp": 0,
+          "fn": 0,
+          "correct": 1670,
+          "accuracy_interval95": [
+            0.9976350989631549,
+            1.0
+          ],
+          "right_song_missed": 0,
+          "right_song_miss_rate": 0.0,
+          "right_song_miss_interval95": [
+            0.0,
+            0.0023649010368450574
+          ],
+          "right_song_recall_interval95": [
+            0.9976350989631549,
+            1.0
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_real_listing_variation": {
+          "rows": 3858,
+          "accuracy": 0.9517884914463453,
+          "precision": 1.0,
+          "recall": 0.9517884914463453,
+          "f1": 0.9752988047808765,
+          "tp": 3672,
+          "tn": 0,
+          "fp": 0,
+          "fn": 186,
+          "correct": 3672,
+          "accuracy_interval95": [
+            0.9443531113824946,
+            0.9587021025950432
+          ],
+          "right_song_missed": 186,
+          "right_song_miss_rate": 0.04821150855365474,
+          "right_song_miss_interval95": [
+            0.04129789740495684,
+            0.055646888617505365
+          ],
+          "right_song_recall_interval95": [
+            0.9443531113824946,
+            0.9587021025950432
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        },
+        "positive_visible_metadata_difference": {
+          "rows": 655,
+          "accuracy": 0.27938931297709924,
+          "precision": 1.0,
+          "recall": 0.27938931297709924,
+          "f1": 0.43675417661097854,
+          "tp": 183,
+          "tn": 0,
+          "fp": 0,
+          "fn": 472,
+          "correct": 183,
+          "accuracy_interval95": [
+            0.24072968490878938,
+            0.3171537979522599
+          ],
+          "right_song_missed": 472,
+          "right_song_miss_rate": 0.7206106870229008,
+          "right_song_miss_interval95": [
+            0.68284620204774,
+            0.7592703150912107
+          ],
+          "right_song_recall_interval95": [
+            0.24072968490878938,
+            0.3171537979522599
+          ],
+          "wrong_version_picked": 0,
+          "wrong_version_pick_rate": 0.0,
+          "wrong_version_pick_interval95": [
+            null,
+            null
+          ],
+          "wrong_version_rejection_interval95": [
+            null,
+            null
+          ],
+          "interval_method": "cluster_bootstrap95"
+        }
+      }
+    }
+  },
+  "synthetic_challenge_guard": {
+    "accuracy": 0.864406779661017,
+    "precision": 0.7714285714285715,
+    "recall": 1.0,
+    "f1": 0.870967741935484,
+    "tp": 27,
+    "tn": 24,
+    "fp": 8,
+    "fn": 0
+  },
+  "speed": {
+    "trained_model_single_pair": {
+      "pairs": 4500,
+      "seconds": 8.231928939000682,
+      "microseconds_per_pair": 1829.3175420001517
+    },
+    "trained_model_batch_end_to_end": {
+      "pairs": 1000,
+      "seconds": 0.3285088269994958,
+      "microseconds_per_pair": 328.5088269994958
+    },
+    "documented_rules_single_pair": {
+      "pairs": 3000,
+      "seconds": 0.669544334999955,
+      "microseconds_per_pair": 223.18144499998502
+    },
+    "prototype_scorer_single_pair": {
+      "pairs": 3000,
+      "seconds": 0.3146219119998932,
+      "microseconds_per_pair": 104.87397066663107
+    }
+  },
+  "validation": {
+    "hist_gradient_boosting": {
+      "accuracy": 0.9036750483558994,
+      "precision": 0.9432648799164636,
+      "recall": 0.8899835796387521,
+      "f1": 0.9158499493071984,
+      "tp": 5420,
+      "tn": 3924,
+      "fp": 326,
+      "fn": 670,
+      "threshold": 0.16117311143546648,
+      "fit_seconds": 0.7303511379996053
+    }
+  },
+  "selected_model": "hist_gradient_boosting",
+  "model_file_bytes": 196055,
+  "seconds": 39.54874099399967,
+  "verdict": "**Verdict:** Banger should use the trained model for candidate-pair reranking on this real-listing evaluation. Accuracy ordering is trained 0.9062, strict 0.6079, live Apple 0.5024."
+}

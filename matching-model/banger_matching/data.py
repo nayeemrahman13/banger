@@ -17,10 +17,10 @@ RECORDING_URL = f"{HF_BASE}/data/recording/recording-00000.parquet"
 ARTIST_CREDIT_URL = f"{HF_BASE}/data/artist_credit/artist_credit-00000.parquet"
 
 LICENSE_NOTE = (
-    "MusicBrainz core recording and artist-credit metadata is CC0/public-domain per "
+    "MusicBrainz core recording, track, ISRC, and artist-credit metadata is CC0/public-domain per "
     "https://musicbrainz.org/doc/MusicBrainz_Database#License. The Hugging Face mirror "
     "contains other supplementary tables under CC-BY-NC-SA, but this training pipeline "
-    "downloads and uses only the core recording and artist_credit tables. No Spotify "
+    "downloads and uses only core MusicBrainz tables. No Spotify "
     "data or real user messages are used."
 )
 
@@ -99,8 +99,12 @@ def extract_catalog(data_dir: Path, *, sample_mod: int = 997, sample_lt: int = 1
       ORDER BY r.id
     ) TO '{out}' (FORMAT PARQUET, COMPRESSION ZSTD)
     """
-    duckdb.sql(query)
-    count = duckdb.execute(f"SELECT count(*) FROM read_parquet('{out}')").fetchone()[0]
+    connection = duckdb.connect()
+    try:
+        connection.execute(query)
+        count = connection.execute(f"SELECT count(*) FROM read_parquet('{out}')").fetchone()[0]
+    finally:
+        connection.close()
     meta.write_text(json.dumps({
         "source": "MusicBrainz core database mirror tompipe/musicbrainz",
         "revision": MUSICBRAINZ_REVISION,

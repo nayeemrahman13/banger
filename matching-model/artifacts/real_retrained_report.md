@@ -1,0 +1,18 @@
+# Real catalog listing evaluation
+
+MusicBrainz track appearances are real catalog listings. Positive pairs are different appearances of the same ISRC; negative pairs are recordings with disjoint ISRC sets clustered by the same normalized core title and primary artist. Labels come from MusicBrainz ISRC/recording identity, not from the training transformations. Because these pairs are unordered, the directional live Apple scorer is evaluated in both request/catalog orientations; its counts are directional evaluation cases.
+
+Primary held-out rows: 10672 (6183 positive, 4489 negative). Train/validation/test splits are disjoint by connected ISRC/recording component; rows overlapping the synthetic train/validation catalog universe are excluded. Exact same-string different-recording controls are counted separately and excluded rather than scored as learnable binary cases.
+
+Intervals are 95% cluster-bootstrap intervals over connected ISRC/recording components, accounting for repeated listings; synthetic rows without component metadata use Wilson intervals.
+
+| system | accuracy [95% interval] | wrong version picked | right song missed |
+|---|---:|---:|---:|
+| banger_live_apple_rules | 0.5024 [0.4890, 0.5150] | 5664 (0.6309) | 4956 (0.4008) |
+| banger_live_spotify_rules_supplementary | 0.6212 [0.6094, 0.6319] | 2737 (0.6097) | 1306 (0.2112) |
+| strict_documented_rules | 0.6079 [0.5950, 0.6210] | 188 (0.0419) | 3996 (0.6463) |
+| retrained_small_model | 0.9062 [0.8990, 0.9134] | 343 (0.0764) | 658 (0.1064) |
+
+**Verdict:** Banger should use the trained model for candidate-pair reranking on this real-listing evaluation. Accuracy ordering is trained 0.9062, strict 0.6079, live Apple 0.5024.
+
+See `real_retrained_metrics.json` for case breakdowns and `real_retrained_error_examples.csv` for examples.
