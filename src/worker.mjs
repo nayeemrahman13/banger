@@ -38,7 +38,8 @@ function error(message, status = 400, extra = {}) {
 
 async function readJson(request) {
   try {
-    return await request.json();
+    const body = await request.json();
+    return body && typeof body === 'object' && !Array.isArray(body) ? body : {};
   } catch {
     return {};
   }

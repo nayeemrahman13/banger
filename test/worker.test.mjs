@@ -60,6 +60,18 @@ test('extract endpoint returns candidates and Apple query text', async () => {
   assert.match(data.appleQueriesText, /Cut To The Feeling Carly Rae Jepsen/);
 });
 
+test('extract endpoint rejects non-object JSON as a client error', async () => {
+  for (const body of ['null', '[]', '0', '"x"']) {
+    const response = await worker.fetch(request('/api/extract', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+    }), {});
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, 'text_required');
+  }
+});
+
 test('Apple shortcut template carries extraction and Music actions', async () => {
   const { SHORTCUT_TEMPLATES } = await import('../src/shortcut-templates.mjs');
   const xml = SHORTCUT_TEMPLATES.apple;
